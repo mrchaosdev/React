@@ -1,0 +1,91 @@
+/* ---------------------------------------------------------------
+   Chaos UI — design tokens
+   Every color/spacing/radius used by components resolves here.
+   Never hardcode a hex inside a component.
+---------------------------------------------------------------- */
+
+:root {
+  /* surface scale */
+  --background: #050505;
+  --foreground: #f5f5f6;
+  --muted: #8a8a94;
+  --surface: #0b0b0d;
+  --surface-2: #131316;
+  --surface-3: #1c1c21;
+
+  /* brand */
+  --primary: #8b5cf6;
+  --primary-soft: #a78bfa;
+  --secondary: #06b6d4;
+  --accent: #f43f5e;
+
+  /* lines */
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --ring: rgba(139, 92, 246, 0.55);
+
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  /* rhythm */
+  --section-space: 120px;
+  --container: 1240px;
+
+  /* elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 40px -8px var(--primary);
+}
+
+/* ---------------- light ---------------- */
+html.light {
+  --background: #fbfbfc;
+  --foreground: #0a0a0b;
+  --muted: #61616b;
+  --surface: #ffffff;
+  --surface-2: #f4f4f6;
+  --surface-3: #e9e9ee;
+  --border: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 12px 32px -16px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------------- theme presets ---------------- */
+[data-preset="web3"] {
+  --primary: #a855f7;
+  --secondary: #22d3ee;
+  --accent: #f0abfc;
+}
+[data-preset="cyber"] {
+  --primary: #22d3ee;
+  --secondary: #f0abfc;
+  --accent: #facc15;
+}
+[data-preset="terminal"] {
+  --primary: #4ade80;
+  --secondary: #a3e635;
+  --accent: #facc15;
+}
+[data-preset="ai-saas"] {
+  --primary: #6366f1;
+  --secondary: #14b8a6;
+  --accent: #f59e0b;
+}
+[data-preset="neon"] {
+  --primary: #f43f5e;
+  --secondary: #8b5cf6;
+  --accent: #22d3ee;
+}
+[data-preset="monochrome"] {
+  --primary: #e4e4e7;
+  --secondary: #a1a1aa;
+  --accent: #ffffff;
+}
+[data-preset="luxury"] {
+  --primary: #d4af37;
+  --secondary: #b8860b;
+  --accent: #f5deb3;
+}

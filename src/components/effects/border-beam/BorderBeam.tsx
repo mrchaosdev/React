@@ -1,0 +1,54 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
+
+export type BorderBeamProps = {
+  className?: string;
+  /** Length of the travelling light, in % of the perimeter. */
+  size?: number;
+  duration?: number;
+  delay?: number;
+  color?: string;
+  secondaryColor?: string;
+  borderWidth?: number;
+  reverse?: boolean;
+};
+
+/**
+ * A light that runs around the border of the nearest positioned parent.
+ * Drop it inside any `relative` box — it positions itself.
+ */
+export function BorderBeam({
+  className,
+  size = 28,
+  duration = 6,
+  delay = 0,
+  color = "var(--primary)",
+  secondaryColor = "var(--secondary)",
+  borderWidth = 1,
+  reverse = false,
+}: BorderBeamProps) {
+  const style = {
+    "--beam-size": `${size}%`,
+    "--beam-duration": `${duration}s`,
+    "--beam-delay": `${-delay}s`,
+    "--beam-color": color,
+    "--beam-color-2": secondaryColor,
+    padding: borderWidth,
+    animationDirection: reverse ? "reverse" : "normal",
+  } as CSSProperties;
+
+  return (
+    <span
+      aria-hidden
+      style={style}
+      className={cn(
+        "pointer-events-none absolute inset-0 rounded-[inherit]",
+        "[background:conic-gradient(from_var(--beam-angle),transparent_0,var(--beam-color)_calc(var(--beam-size)*0.5),var(--beam-color-2)_var(--beam-size),transparent_calc(var(--beam-size)*1.2))]",
+        "[mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [mask-composite:exclude]",
+        "[-webkit-mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [-webkit-mask-composite:xor]",
+        "animate-[chaos-beam-spin_var(--beam-duration)_linear_infinite] [animation-delay:var(--beam-delay)]",
+        className,
+      )}
+    />
+  );
+}

@@ -1,0 +1,712 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "chaos-ui",
+  "homepage": "https://chaos-ui.vercel.app",
+  "items": [
+    {
+      "name": "animated-gradient",
+      "type": "registry:component",
+      "title": "Animated Gradient",
+      "description": "Moving gradient in three flavours: panning linear, rotating conic, or a soft mesh of blobs.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/animated-gradient/AnimatedGradient.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "animated-tabs",
+      "type": "registry:component",
+      "title": "Animated Tabs",
+      "description": "Tab row with a sliding active indicator, built from a shared layoutId. Pill or underline variant, controlled or uncontrolled.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/animated-tabs/AnimatedTabs.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "aurora",
+      "type": "registry:component",
+      "title": "Aurora",
+      "description": "Three blurred colour fields drifting over each other, with optional grain to kill banding. No WebGL.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/aurora/Aurora.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:component",
+      "title": "Badge",
+      "description": "Small status pill with an optional pulsing dot.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/badge/Badge.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "blur-text",
+      "type": "registry:component",
+      "title": "Blur Text",
+      "description": "Words or characters resolve out of a blur as they enter the viewport.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/blur-text/BlurText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "border-beam",
+      "type": "registry:component",
+      "title": "Border Beam",
+      "description": "A light travelling around the border of its parent, built from an animated conic gradient and a mask.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/border-beam/BorderBeam.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:component",
+      "title": "Button",
+      "description": "Six-variant button built on class-variance-authority. The base every fancier button composes onto.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button/Button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:component",
+      "title": "Card",
+      "description": "Base surface card with a padding scale, glass mode and an interactive lift.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/card/Card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "container",
+      "type": "registry:component",
+      "title": "Container",
+      "description": "Centred max-width wrapper. Owns page gutters so no section has to guess them.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/container/Container.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "count-up",
+      "type": "registry:component",
+      "title": "Count Up",
+      "description": "Number that animates from one value to another when it enters the viewport. Intl formatting built in.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/data/count-up/CountUp.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dna-helix",
+      "type": "registry:component",
+      "title": "DNA Helix",
+      "description": "Double helix that twists as the page scrolls past it — a fake-3D canvas effect where rotation is driven by scroll progress, not a clock.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/dna-helix/DnaHelix.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "type": "registry:component",
+      "title": "Dock",
+      "description": "macOS-style icon dock — items magnify based on distance from the pointer along the x axis.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/dock/Dock.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dot-cursor",
+      "type": "registry:component",
+      "title": "Dot Cursor",
+      "description": "Two-part custom cursor: an exact-tracking dot plus a spring-trailing ring that grows over interactive elements.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/cursor/dot-cursor/DotCursor.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dot-grid",
+      "type": "registry:component",
+      "title": "Dot Grid",
+      "description": "Dot field from a single radial gradient, with a static fade or a cursor-revealed mask.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/dot-grid/DotGrid.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "flip-card",
+      "type": "registry:component",
+      "title": "Flip Card",
+      "description": "3D flip card — front and back positioned back-to-back with backface-visibility hidden. Hover or click, horizontal or vertical axis.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/cards/flip-card/FlipCard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "glow-border",
+      "type": "registry:component",
+      "title": "Glow Border",
+      "description": "Conic gradient border with a blurred halo behind it. Wraps any child, always-on or hover-only.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/glow-border/GlowBorder.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gradient-text",
+      "type": "registry:component",
+      "title": "Gradient Text",
+      "description": "Animated background-clip gradient headline. Zero JS, theme colours by default.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/text/gradient-text/GradientText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "grid-background",
+      "type": "registry:component",
+      "title": "Grid Background",
+      "description": "Repeating line grid with a radial fade and an optional one-cell drift. Two gradients, nothing else.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/grid-background/GridBackground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "hold-button",
+      "type": "registry:component",
+      "title": "Hold Button",
+      "description": "Press-and-hold confirmation button. A CSS-driven fill bar tracks the hold; releasing early cancels it.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/buttons/hold-button/HoldButton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:component",
+      "title": "Image Compare",
+      "description": "Drag-to-reveal before/after slider. before and after accept any ReactNode — an <img>, a video, or a plain colour.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/image-compare/ImageCompare.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "magnetic",
+      "type": "registry:component",
+      "title": "Magnetic",
+      "description": "Spring-pulls its child toward the pointer, with an invisible padding that widens the hit area.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/effects/magnetic/Magnetic.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:component",
+      "title": "Marquee",
+      "description": "Seamless infinite scroller in any of four directions, with edge fade and pause on hover.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/marquee/Marquee.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "meteors",
+      "type": "registry:component",
+      "title": "Meteors",
+      "description": "Randomised falling streaks with glowing tails. Drop into any positioned box.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/meteors/Meteors.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "noise",
+      "type": "registry:component",
+      "title": "Noise",
+      "description": "Inline SVG turbulence grain overlay. Kills gradient banding and adds texture to flat surfaces.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/noise/Noise.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "parallax",
+      "type": "registry:component",
+      "title": "Parallax",
+      "description": "Transform-only scroll parallax with an optional zoom. Negative speed moves against the page.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/parallax/Parallax.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "particles",
+      "type": "registry:component",
+      "title": "Particles",
+      "description": "Canvas particle field with optional proximity lines and pointer repulsion. Pauses when off-screen.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/particles/Particles.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:component",
+      "title": "Progress Bar",
+      "description": "Determinate progress with a smoothed width transition, or an indeterminate sliding band for unknown durations.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/loaders/progress-bar/ProgressBar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "progressive-blur",
+      "type": "registry:component",
+      "title": "Progressive Blur",
+      "description": "Gradient blur toward one edge, built from stacked masked backdrop-filter layers.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/progressive-blur/ProgressiveBlur.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "reveal",
+      "type": "registry:component",
+      "title": "Reveal",
+      "description": "Directional enter animation on scroll, with optional blur and scale. The default wrapper for section content.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/reveal/Reveal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ripple",
+      "type": "registry:component",
+      "title": "Ripple",
+      "description": "Click ripple that expands from the pointer and cleans itself up on animation end.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/ripple/Ripple.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "rotating-words",
+      "type": "registry:component",
+      "title": "Rotating Words",
+      "description": "In-place word swap with slide, 3D flip or blur transitions. The classic headline trick.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/rotating-words/RotatingWords.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scramble-text",
+      "type": "registry:component",
+      "title": "Scramble Text",
+      "description": "Hacker decode: characters churn through noise then lock into place, left to right.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/text/scramble-text/ScrambleText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-progress",
+      "type": "registry:component",
+      "title": "Scroll Progress",
+      "description": "Spring-smoothed reading progress as a top bar or an SVG ring. Page or any scroll container.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/scroll-progress/ScrollProgress.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-reveal-text",
+      "type": "registry:component",
+      "title": "Scroll Reveal Text",
+      "description": "Paragraph that lights up word by word, driven by the block position in the viewport.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/scroll-reveal-text/ScrollRevealText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-velocity",
+      "type": "registry:component",
+      "title": "Scroll Velocity",
+      "description": "Marquee driven by scroll velocity: it accelerates as you scroll and reverses when you scroll back.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/scroll-velocity/ScrollVelocity.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "section",
+      "type": "registry:component",
+      "title": "Section",
+      "description": "Page section with vertical rhythm and an optional eyebrow / title / description header.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/section/Section.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-button",
+      "type": "registry:component",
+      "title": "Shimmer Button",
+      "description": "Self-contained button with a rotating conic-gradient border — no wrapper effect needed.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/buttons/shimmer-button/ShimmerButton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-text",
+      "type": "registry:component",
+      "title": "Shimmer Text",
+      "description": "Muted text with a highlight sweeping across it — ideal for pending or teaser states.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/text/shimmer-text/ShimmerText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shine",
+      "type": "registry:component",
+      "title": "Shine",
+      "description": "Diagonal light sweep across any surface, on hover or on a loop.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/shine/Shine.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:component",
+      "title": "Skeleton",
+      "description": "Loading placeholder with a shimmer sweep, a soft pulse, or no motion at all.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/loaders/skeleton/Skeleton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:component",
+      "title": "Sparkline",
+      "description": "Inline mini line chart with an optional gradient fill and end dot. Pure SVG, auto-scaled to the data range.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/data/sparkline/Sparkline.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:component",
+      "title": "Spinner",
+      "description": "Minimal loading indicator in three flavours: ring, dots, bars.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/loaders/spinner/Spinner.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "split-text",
+      "type": "registry:component",
+      "title": "Split Text",
+      "description": "Character, word or line reveal with a 3D tilt and configurable stagger. Fires when it scrolls into view.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/split-text/SplitText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "spotlight",
+      "type": "registry:component",
+      "title": "Spotlight",
+      "description": "Pointer-tracking radial light with a matching border highlight. Wraps any content.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/spotlight/Spotlight.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "spotlight-background",
+      "type": "registry:component",
+      "title": "Spotlight Background",
+      "description": "Wide blurred beam falling from the top of a hero, with a slow sweep.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/spotlight-background/SpotlightBackground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "spotlight-card",
+      "type": "registry:component",
+      "title": "Spotlight Card",
+      "description": "Tilt over glow border over spotlight — the composition example, shipped as one component with every layer toggleable.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/cards/spotlight-card/SpotlightCard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "starfield",
+      "type": "registry:component",
+      "title": "Starfield",
+      "description": "Perspective starfield flying toward the camera, with an optional hyperspace streak mode.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/starfield/Starfield.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sticky-stack",
+      "type": "registry:component",
+      "title": "Sticky Stack",
+      "description": "Cards that pin in sequence and scale down as the next one slides over them.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/sticky-stack/StickyStack.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tilt",
+      "type": "registry:component",
+      "title": "Tilt",
+      "description": "3D perspective tilt driven by pointer position, with an optional specular glare.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/effects/tilt/Tilt.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "trail-cursor",
+      "type": "registry:component",
+      "title": "Trail Cursor",
+      "description": "Canvas ribbon that chases the pointer, tapering as it goes. Window-wide or confined to a box.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/cursor/trail-cursor/TrailCursor.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "typewriter-text",
+      "type": "registry:component",
+      "title": "Typewriter Text",
+      "description": "Types, holds, deletes and moves to the next phrase. A single string types once and stops.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/text/typewriter-text/TypewriterText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Terminal } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { getComponent, registry } from "@/registry/components";
+import { categoryById } from "@/registry/categories";
+import { Badge } from "@/components/ui/badge/Badge";
+import { PreviewFrame } from "@/components/site/PreviewFrame";
+import { CodeBlock } from "@/components/site/CodeBlock";
+import { MetaChips } from "@/components/site/MetaChips";
+import NotFoundPage from "./NotFoundPage";
+
+type SourceFile = { file: string; code: string; lang: string };
+
+export default function ComponentDetailPage() {
+  const { id = "" } = useParams();
+  const entry = getComponent(id);
+  const [sources, setSources] = useState<SourceFile[]>([]);
+  const [activeFile, setActiveFile] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    setSources([]);
+    setActiveFile(0);
+    entry?.loadSource().then((files) => {
+      if (alive) setSources(files);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [entry]);
+
+  const loadDemo = useCallback(
+    () => (entry ? entry.loadDemo() : Promise.resolve(() => null)),
+    [entry],
+  );
+
+  if (!entry) return <NotFoundPage />;
+
+  const { meta } = entry;
+  const index = registry.findIndex((e) => e.meta.id === meta.id);
+  const prev = registry[index - 1];
+  const next = registry[index + 1];
+  const category = categoryById.get(meta.category);
+  const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
+
+  return (
+    <div className="py-8 sm:py-10">
+      <Link
+        to={`/components${category ? `?category=${meta.category}` : ""}`}
+        className="inline-flex items-center gap-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+      >
+        <ArrowLeft className="size-3.5" />
+        {category?.label ?? "Components"}
+      </Link>
+
+      <header className="mt-6 mb-8 flex flex-col gap-4 border-b border-[var(--border)] pb-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {meta.name}
+          </h1>
+          <Badge variant={meta.status === "stable" ? "success" : "warning"} dot>
+            {meta.status}
+          </Badge>
+          {meta.difficulty ? (
+            <Badge variant="outline">{meta.difficulty}</Badge>
+          ) : null}
+        </div>
+        <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          {meta.description}
+        </p>
+        <MetaChips meta={meta} />
+        <div className="flex flex-wrap gap-1.5">
+          {meta.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 font-mono text-[10px] text-[var(--muted)]"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </header>
+
+      <PreviewFrame load={loadDemo} minHeight={340} />
+
+      <section className="mt-12 grid gap-10 xl:grid-cols-[1fr_280px]">
+        <div className="min-w-0 space-y-10">
+          <div>
+            <h2 className="mb-3 text-sm font-semibold tracking-tight">Usage</h2>
+            <CodeBlock
+              lang="tsx"
+              filename="usage.tsx"
+              code={`import { ${meta.name.replace(/\s+/g, "")} } from "${importPath}";`}
+            />
+          </div>
+
+          <div>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <h2 className="mr-2 text-sm font-semibold tracking-tight">Source</h2>
+              {sources.map((source, i) => (
+                <button
+                  key={source.file}
+                  onClick={() => setActiveFile(i)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                    i === activeFile
+                      ? "border-[var(--primary)] text-[var(--primary)]"
+                      : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]",
+                  )}
+                >
+                  {source.file}
+                </button>
+              ))}
+            </div>
+            {sources[activeFile] ? (
+              <CodeBlock
+                code={sources[activeFile].code}
+                lang={sources[activeFile].lang}
+                filename={sources[activeFile].file}
+              />
+            ) : (
+              <div className="h-40 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-2)]" />
+            )}
+            <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
+              Loaded straight from the file with Vite&apos;s ?raw import — this is
+              the exact code that runs above.
+            </p>
+          </div>
+
+          {meta.props?.length ? (
+            <div>
+              <h2 className="mb-3 text-sm font-semibold tracking-tight">Props</h2>
+              <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="bg-[var(--surface-2)] font-mono text-[11px] tracking-wider text-[var(--muted)] uppercase">
+                    <tr>
+                      <th className="px-4 py-2.5 font-normal">Prop</th>
+                      <th className="px-4 py-2.5 font-normal">Type</th>
+                      <th className="px-4 py-2.5 font-normal">Default</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)]">
+                    {meta.props.map((prop) => (
+                      <tr key={prop.name} className="align-top">
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--primary)]">
+                          {prop.name}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="font-mono text-xs text-[var(--muted)]">
+                            {prop.type}
+                          </span>
+                          {prop.description ? (
+                            <span className="mt-1 block text-xs text-[var(--muted)]">
+                              {prop.description}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--muted)]">
+                          {prop.default ?? "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="space-y-6 text-sm">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
+            <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+              <Terminal className="size-3.5" /> Dependencies
+            </h3>
+            {meta.dependencies.length ? (
+              <ul className="mt-3 space-y-1.5">
+                {meta.dependencies.map((dep) => (
+                  <li key={dep} className="font-mono text-xs text-[var(--muted)]">
+                    {dep}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-xs text-[var(--muted)]">
+                None. Copy the file and go.
+              </p>
+            )}
+          </div>
+
+          {meta.notes?.length ? (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
+              <h3 className="text-xs font-semibold tracking-wider uppercase">
+                Performance notes
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {meta.notes.map((note) => (
+                  <li key={note} className="text-xs leading-relaxed text-[var(--muted)]">
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {meta.a11y?.length ? (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
+              <h3 className="text-xs font-semibold tracking-wider uppercase">
+                Accessibility
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {meta.a11y.map((item) => (
+                  <li key={item} className="text-xs leading-relaxed text-[var(--muted)]">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {meta.inspiredBy?.length ? (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
+              <h3 className="text-xs font-semibold tracking-wider uppercase">
+                Inspired by
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {meta.inspiredBy.map((url) => (
+                  <li key={url}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs break-all text-[var(--primary)] hover:underline"
+                    >
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </aside>
+      </section>
+
+      <nav className="mt-16 flex items-center justify-between gap-4 border-t border-[var(--border)] pt-6">
+        {prev ? (
+          <Link
+            to={`/components/${prev.meta.id}`}
+            className="group flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+            {prev.meta.name}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link
+            to={`/components/${next.meta.id}`}
+            className="group flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+          >
+            {next.meta.name}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </div>
+  );
+}
