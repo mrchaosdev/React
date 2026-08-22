@@ -34,7 +34,7 @@ export function DocsLayout({ kind }: { kind: NavKind }) {
   }, [open]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] px-5 sm:px-6">
+    <div className="mx-auto flex w-full max-w-[1600px] px-5 sm:px-6">
       <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 py-8 pr-6 lg:block xl:w-64">
         <DocsSidebar kind={kind} />
       </aside>

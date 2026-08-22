@@ -4,8 +4,10 @@ import { ArrowLeft, ArrowRight, Code2, Eye } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { getSection, sections } from "@/registry/sections";
 import { registryById } from "@/registry/components";
+import { SECTION_GROUP_LABELS } from "@/registry/navigation";
 import { PreviewFrame } from "@/components/site/PreviewFrame";
 import { CodeBlock } from "@/components/site/CodeBlock";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import NotFoundPage from "./NotFoundPage";
 
 export default function SectionDetailPage() {
@@ -44,15 +46,17 @@ export default function SectionDetailPage() {
     .map((componentId) => registryById.get(componentId))
     .filter(Boolean);
 
+  const groupLabel = SECTION_GROUP_LABELS[section.group] ?? section.group;
+
   return (
     <div className="py-8 sm:py-10">
-      <Link
-        to="/sections"
-        className="inline-flex items-center gap-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
-      >
-        <ArrowLeft className="size-3.5" />
-        Sections
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Sections", to: "/sections" },
+          { label: groupLabel },
+          { label: section.name },
+        ]}
+      />
 
       <header className="mt-6 mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
         <div>

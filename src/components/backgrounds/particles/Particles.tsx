@@ -67,7 +67,7 @@ export function Particles({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const resolved = color || readToken("--primary", "#8b5cf6");
+    const resolved = color || readToken("--primary", "#994ff3");
     const pointer = { x: -9999, y: -9999 };
     let particles: Particle[] = [];
     let width = 0;

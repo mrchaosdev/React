@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge/Badge";
 import { PreviewFrame } from "@/components/site/PreviewFrame";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { MetaChips } from "@/components/site/MetaChips";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import NotFoundPage from "./NotFoundPage";
 
 type SourceFile = { file: string; code: string; lang: string };
@@ -38,21 +39,24 @@ export default function ComponentDetailPage() {
   if (!entry) return <NotFoundPage />;
 
   const { meta } = entry;
-  const index = registry.findIndex((e) => e.meta.id === meta.id);
-  const prev = registry[index - 1];
-  const next = registry[index + 1];
   const category = categoryById.get(meta.category);
+  const siblings = registry.filter((e) => e.meta.category === meta.category);
+  const siblingIndex = siblings.findIndex((e) => e.meta.id === meta.id);
+  const prev = siblings[siblingIndex - 1];
+  const next = siblings[siblingIndex + 1];
   const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
 
   return (
     <div className="py-8 sm:py-10">
-      <Link
-        to={`/components${category ? `?category=${meta.category}` : ""}`}
-        className="inline-flex items-center gap-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
-      >
-        <ArrowLeft className="size-3.5" />
-        {category?.label ?? "Components"}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Components", to: "/components" },
+          category
+            ? { label: category.label, to: `/components?category=${meta.category}` }
+            : { label: "All" },
+          { label: meta.name },
+        ]}
+      />
 
       <header className="mt-6 mb-8 flex flex-col gap-4 border-b border-[var(--border)] pb-8">
         <div className="flex flex-wrap items-center gap-3">
@@ -246,10 +250,15 @@ export default function ComponentDetailPage() {
         {prev ? (
           <Link
             to={`/components/${prev.meta.id}`}
-            className="group flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+            className="group flex flex-col items-start gap-0.5"
           >
-            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
-            {prev.meta.name}
+            <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
+              Previous in {category?.label ?? "category"}
+            </span>
+            <span className="flex items-center gap-2 text-sm text-[var(--foreground)] transition-colors group-hover:text-[var(--primary)]">
+              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+              {prev.meta.name}
+            </span>
           </Link>
         ) : (
           <span />
@@ -257,10 +266,15 @@ export default function ComponentDetailPage() {
         {next ? (
           <Link
             to={`/components/${next.meta.id}`}
-            className="group flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+            className="group flex flex-col items-end gap-0.5 text-right"
           >
-            {next.meta.name}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
+              Next in {category?.label ?? "category"}
+            </span>
+            <span className="flex items-center gap-2 text-sm text-[var(--foreground)] transition-colors group-hover:text-[var(--primary)]">
+              {next.meta.name}
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
         ) : (
           <span />

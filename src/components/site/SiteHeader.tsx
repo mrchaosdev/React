@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Command, Github, Menu, Moon, Palette, Sun, X } from "lucide-react";
+import { Command, Github, Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { navigation, site, themePresets } from "@/config/site";
 import { useThemeContext } from "@/app/providers";
@@ -65,14 +65,21 @@ export function SiteHeader() {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      "rounded-[var(--radius-sm)] px-3 py-2 text-sm transition-colors",
+                      "relative rounded-[var(--radius-sm)] px-3 py-2 text-sm transition-colors",
                       isActive
                         ? "text-[var(--foreground)]"
                         : "text-[var(--muted)] hover:text-[var(--foreground)]",
                     )
                   }
                 >
-                  {item.label}
+                  {({ isActive }) => (
+                    <>
+                      {item.label}
+                      {isActive ? (
+                        <span className="absolute inset-x-2 -bottom-[1px] h-[2px] rounded-full bg-[var(--primary)]" />
+                      ) : null}
+                    </>
+                  )}
                 </NavLink>
               ))}
             </nav>
@@ -80,6 +87,7 @@ export function SiteHeader() {
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPaletteOpen(true)}
+                aria-label="Search"
                 className="hidden items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] py-1.5 pr-1.5 pl-3 text-xs text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)] sm:flex"
               >
                 <Command className="size-3.5" />
@@ -87,6 +95,13 @@ export function SiteHeader() {
                 <kbd className="rounded bg-[var(--surface-3)] px-1.5 py-0.5 font-mono text-[10px]">
                   ⌘K
                 </kbd>
+              </button>
+              <button
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Search"
+                className="grid size-9 place-items-center rounded-[var(--radius-sm)] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)] sm:hidden"
+              >
+                <Search className="size-4" />
               </button>
 
               <div className="relative">
@@ -169,9 +184,23 @@ export function SiteHeader() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-[var(--radius-sm)] px-2 py-2.5 text-sm text-[var(--muted)]"
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-2.5 text-sm",
+                        isActive
+                          ? "text-[var(--foreground)]"
+                          : "text-[var(--muted)]",
+                      )
+                    }
                   >
-                    {item.label}
+                    {({ isActive }) => (
+                      <>
+                        {item.label}
+                        {isActive ? (
+                          <span className="size-1.5 rounded-full bg-[var(--primary)]" />
+                        ) : null}
+                      </>
+                    )}
                   </NavLink>
                 ))}
               </nav>

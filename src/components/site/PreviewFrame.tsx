@@ -73,6 +73,7 @@ export function PreviewFrame({
               <button
                 key={key}
                 aria-label={key}
+                title={key}
                 onClick={() => setDevice(key)}
                 className={cn(
                   "grid size-7 place-items-center rounded-[6px] transition-colors",

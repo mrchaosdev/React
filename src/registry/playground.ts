@@ -55,7 +55,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "boolean", name: "connect", value: true },
       { kind: "number", name: "connectDistance", min: 40, max: 220, step: 10, value: 120 },
       { kind: "boolean", name: "repel", value: true },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -71,7 +71,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "boolean", name: "fade", value: true },
       { kind: "boolean", name: "animate", value: false },
       { kind: "number", name: "speed", min: 2, max: 40, step: 1, value: 12 },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -86,7 +86,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "number", name: "dotSize", min: 0.5, max: 4, step: 0.1, value: 1.2 },
       { kind: "boolean", name: "fade", value: true },
       { kind: "boolean", name: "spotlight", value: false },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -100,7 +100,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "number", name: "count", min: 4, max: 60, step: 2, value: 16 },
       { kind: "number", name: "duration", min: 2, max: 14, step: 0.5, value: 5 },
       { kind: "number", name: "angle", min: 180, max: 260, step: 5, value: 215 },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -117,7 +117,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "number", name: "size", min: 30, max: 160, step: 5, value: 90 },
       { kind: "number", name: "intensity", min: 0.05, max: 1, step: 0.05, value: 0.28 },
       { kind: "boolean", name: "animate", value: true },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -192,8 +192,8 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "number", name: "blur", min: 0, max: 60, step: 2, value: 18 },
       { kind: "number", name: "intensity", min: 0, max: 1, step: 0.05, value: 0.7 },
       { kind: "boolean", name: "hoverOnly", value: false },
-      { kind: "color", name: "color", value: "#8b5cf6" },
-      { kind: "color", name: "secondaryColor", value: "#06b6d4" },
+      { kind: "color", name: "color", value: "#994ff3" },
+      { kind: "color", name: "secondaryColor", value: "#4fc4cf" },
     ],
   },
   {
@@ -268,7 +268,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "select", name: "variant", options: ["ring", "dots", "bars"], value: "ring" },
       { kind: "number", name: "size", min: 12, max: 64, step: 2, value: 24 },
       { kind: "number", name: "speed", min: 0.3, max: 2, step: 0.1, value: 0.8 },
-      { kind: "color", name: "color", value: "#8b5cf6" },
+      { kind: "color", name: "color", value: "#994ff3" },
     ],
   },
   {
@@ -295,8 +295,8 @@ export const playgrounds: PlaygroundConfig[] = [
     controls: [
       { kind: "text", name: "children", label: "text", value: "Get started" },
       { kind: "number", name: "speed", min: 0.8, max: 8, step: 0.2, value: 3 },
-      { kind: "color", name: "color", value: "#8b5cf6" },
-      { kind: "color", name: "secondaryColor", value: "#06b6d4" },
+      { kind: "color", name: "color", value: "#994ff3" },
+      { kind: "color", name: "secondaryColor", value: "#4fc4cf" },
     ],
   },
   {

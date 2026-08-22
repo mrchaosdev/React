@@ -147,7 +147,7 @@
       "name": "dna-helix",
       "type": "registry:component",
       "title": "DNA Helix",
-      "description": "Double helix that twists as the page scrolls past it — a fake-3D canvas effect where rotation is driven by scroll progress, not a clock.",
+      "description": "A scrollbar shaped like a double helix — two solid ribbon strands, not a scatter of dots. Pins to a viewport edge (or a nested scroll box) and shows the current scroll position as a highlighted thumb stretch.",
       "dependencies": [
         "motion"
       ],

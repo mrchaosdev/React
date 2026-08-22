@@ -9,7 +9,7 @@ export type ContainerProps = HTMLAttributes<HTMLElement> & {
 const SIZES = {
   sm: "max-w-3xl",
   md: "max-w-5xl",
-  lg: "max-w-[1240px]",
+  lg: "max-w-[var(--container)]",
   full: "max-w-none",
 } as const;
 

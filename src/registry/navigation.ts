@@ -22,7 +22,7 @@ export type NavGroup = {
 
 export type NavKind = "components" | "sections" | "playground";
 
-const SECTION_GROUP_LABELS: Record<string, string> = {
+export const SECTION_GROUP_LABELS: Record<string, string> = {
   navbar: "Navigation",
   hero: "Hero",
   logos: "Social proof",

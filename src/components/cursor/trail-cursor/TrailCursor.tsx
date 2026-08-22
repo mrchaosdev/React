@@ -44,7 +44,7 @@ export function TrailCursor({
 
     const host = contained ? canvas.parentElement : null;
     const dpr = capDpr(2);
-    const stroke = color || readToken("--primary", "#8b5cf6");
+    const stroke = color || readToken("--primary", "#994ff3");
     const points = Array.from({ length }, () => ({ x: -100, y: -100 }));
     const target = { x: -100, y: -100 };
     let active = false;
