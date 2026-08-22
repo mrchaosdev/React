@@ -26,7 +26,13 @@
 }
 
 @utility mask-fade-b {
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
 }
 
 @utility no-scrollbar {

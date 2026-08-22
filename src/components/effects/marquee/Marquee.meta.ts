@@ -23,5 +23,9 @@ export const marqueeMeta: ComponentMeta = {
     { name: "gap", type: "number", default: "24" },
   ],
   a11y: ["The duplicated track is aria-hidden so content is announced once."],
-  notes: ["Transform-only animation — the compositor handles it without repaints."],
+  notes: [
+    "Transform-only animation — the compositor handles it without repaints.",
+    "Item spacing is a trailing margin, not flex gap — that's what keeps the -50% loop exact instead of stuttering once per pass.",
+    "Each item wrapper is flex, which blockifies its child — a padded inline element (a pill badge) would otherwise get clipped top and bottom, since inline padding doesn't count toward the height a block ancestor measures.",
+  ],
 };
