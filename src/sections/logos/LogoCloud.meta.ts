@@ -4,8 +4,8 @@ export const logoCloudMeta: SectionMeta = {
   id: "logo-cloud",
   name: "Logo Cloud",
   description:
-    "Infinite wordmark marquee with edge fade and hover emphasis. Swap the strings for SVGs when you have real logos.",
+    "Infinite marquee of real brand marks (simple-icons, CC0) with edge fade and hover emphasis — pass your own SimpleIcon[] to swap the set.",
   group: "logos",
-  tags: ["logos", "social-proof", "marquee"],
+  tags: ["logos", "social-proof", "marquee", "brands"],
   uses: ["marquee"],
 };

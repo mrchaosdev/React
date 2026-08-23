@@ -116,6 +116,21 @@
       ]
     },
     {
+      "name": "card-3d",
+      "type": "registry:component",
+      "title": "Card 3D",
+      "description": "A card with real depth, not just a tilt. Each layer sits on its own translateZ plane and visibly separates from the backdrop as the pointer moves.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/cards/card-3d/Card3D.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "container",
       "type": "registry:component",
       "title": "Container",
@@ -215,6 +230,38 @@
       ]
     },
     {
+      "name": "glitch-text",
+      "type": "registry:component",
+      "title": "Glitch Text",
+      "description": "Hover-to-decrypt heading built on GSAP's ScrambleTextPlugin — still-scrambling characters glow, settled ones don't, which is what reads as glitch rather than plain cycling.",
+      "dependencies": [
+        "gsap"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/glitch-text/GlitchText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "globe",
+      "type": "registry:component",
+      "title": "Globe",
+      "description": "Dot-matrix globe on an even Fibonacci-sphere layout, auto-rotating with drag to spin it further. The one component here that actually needs Three.js.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber",
+        "@react-three/drei"
+      ],
+      "files": [
+        {
+          "path": "src/components/3d/globe/Globe.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "glow-border",
       "type": "registry:component",
       "title": "Glow Border",
@@ -284,6 +331,36 @@
       ]
     },
     {
+      "name": "kanban-board",
+      "type": "registry:component",
+      "title": "Kanban Board",
+      "description": "Trello-style board — drag to reorder within a column, or drag across columns and it hands the card off between them.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/data/kanban-board/KanbanBoard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "line-reveal-text",
+      "type": "registry:component",
+      "title": "Line Reveal Text",
+      "description": "Each line slides up out of its own mask as the block scrolls into view — the agency-site heading reveal, powered by GSAP's real SplitText.",
+      "dependencies": [
+        "gsap"
+      ],
+      "files": [
+        {
+          "path": "src/components/text/line-reveal-text/LineRevealText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "magnetic",
       "type": "registry:component",
       "title": "Magnetic",
@@ -315,7 +392,7 @@
       "name": "meteors",
       "type": "registry:component",
       "title": "Meteors",
-      "description": "Randomised falling streaks with glowing tails. Drop into any positioned box.",
+      "description": "Randomised falling streaks with a white-hot glowing head and a tail that trails correctly behind it. Drop into any positioned box.",
       "dependencies": [],
       "files": [
         {

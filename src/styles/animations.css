@@ -65,10 +65,18 @@
 }
 
 @keyframes chaos-meteor {
-  0% { transform: rotate(var(--meteor-angle)) translateX(0); opacity: 0; }
+  /* Rotation is not repeated here — Meteors.tsx applies it once via the
+     `rotate-[...]` utility, which sets the standalone CSS `rotate`
+     property. That property composes *underneath* this `transform`
+     (per the CSS Transforms Level 2 order: individual properties, then
+     `transform`), so animating `rotate()` again in here on top of it
+     doubles the angle — 215° become 430° = 70°, and the fall direction
+     flips backwards. This keyframe only ever moves the element along its
+     own already-rotated X axis. */
+  0% { transform: translateX(0); opacity: 0; }
   10% { opacity: 1; }
   90% { opacity: 1; }
-  100% { transform: rotate(var(--meteor-angle)) translateX(-820px); opacity: 0; }
+  100% { transform: translateX(-820px); opacity: 0; }
 }
 
 @keyframes chaos-aurora-drift {

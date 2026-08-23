@@ -55,73 +55,75 @@ export function PreviewFrame({
 
   return (
     <div
-      className={cn(
-        "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]",
-        className,
-      )}
+      className="mx-auto w-full transition-[max-width] duration-300"
+      style={{ maxWidth: WIDTHS[device] }}
     >
-      {toolbar ? (
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2">
-          <div className="flex items-center gap-1">
-            {(
-              [
-                ["desktop", Monitor],
-                ["tablet", Tablet],
-                ["mobile", Smartphone],
-              ] as const
-            ).map(([key, Icon]) => (
-              <button
-                key={key}
-                aria-label={key}
-                title={key}
-                onClick={() => setDevice(key)}
-                className={cn(
-                  "grid size-7 place-items-center rounded-[6px] transition-colors",
-                  device === key
-                    ? "bg-[var(--surface-3)] text-[var(--foreground)]"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]",
-                )}
-              >
-                <Icon className="size-3.5" />
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            {toolbarExtra}
-            <button
-              onClick={() => setNonce((n) => n + 1)}
-              className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 font-mono text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
-            >
-              <RotateCcw className="size-3" />
-              replay
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       <div
         className={cn(
-          "relative isolate flex items-center justify-center overflow-hidden",
-          padded && "p-6 sm:p-10",
+          "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]",
+          className,
         )}
-        // Registry demos may intentionally use `position: fixed` (navbars,
-        // cursors, overlays). Layout containment turns this preview surface
-        // into their containing block so they cannot escape into the site UI.
-        style={{ minHeight, contain: "layout paint" }}
       >
+        {toolbar ? (
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2">
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  ["desktop", Monitor],
+                  ["tablet", Tablet],
+                  ["mobile", Smartphone],
+                ] as const
+              ).map(([key, Icon]) => (
+                <button
+                  key={key}
+                  aria-label={key}
+                  title={key}
+                  onClick={() => setDevice(key)}
+                  className={cn(
+                    "grid size-7 place-items-center rounded-[6px] transition-colors",
+                    device === key
+                      ? "bg-[var(--surface-3)] text-[var(--foreground)]"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]",
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              {toolbarExtra}
+              <button
+                onClick={() => setNonce((n) => n + 1)}
+                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 font-mono text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+              >
+                <RotateCcw className="size-3" />
+                replay
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <div
-          className="w-full transition-[max-width] duration-300"
-          style={{ maxWidth: WIDTHS[device] }}
+          className={cn(
+            "relative isolate flex items-center justify-center overflow-hidden",
+            padded && "p-6 sm:p-10",
+          )}
+          // Registry demos may intentionally use `position: fixed` (navbars,
+          // cursors, overlays). Layout containment turns this preview surface
+          // into their containing block so they cannot escape into the site UI.
+          style={{ minHeight, contain: "layout paint" }}
         >
-          <Suspense fallback={<RouteFallback label="preview" />}>
-            {Demo ? (
-              <div key={nonce} className="flex w-full justify-center">
-                <Demo />
-              </div>
-            ) : (
-              <RouteFallback label="preview" />
-            )}
-          </Suspense>
+          <div className="w-full">
+            <Suspense fallback={<RouteFallback label="preview" />}>
+              {Demo ? (
+                <div key={nonce} className="flex w-full justify-center">
+                  <Demo />
+                </div>
+              ) : (
+                <RouteFallback label="preview" />
+              )}
+            </Suspense>
+          </div>
         </div>
       </div>
     </div>

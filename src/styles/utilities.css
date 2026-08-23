@@ -39,3 +39,17 @@
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
+
+/* GlitchText: GSAP's ScrambleTextPlugin sets these as literal class names
+   on the characters it generates, so they can't be Tailwind utilities
+   composed inline — this is the one place that string has to exist. */
+@utility chaos-glitch-scrambling {
+  color: var(--primary);
+  text-shadow:
+    0 0 6px var(--primary),
+    0 0 12px color-mix(in oklab, var(--secondary) 60%, transparent);
+}
+
+@utility chaos-glitch-settled {
+  color: inherit;
+}

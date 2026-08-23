@@ -14,20 +14,26 @@
     "verify": "npm run typecheck && npm run smoke && npm run build"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.8",
+    "@react-three/fiber": "^9.7.0",
     "@types/node": "^26.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.0",
     "lucide-react": "^0.545.0",
     "motion": "^12.23.12",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.1",
-    "tailwind-merge": "^3.3.1"
+    "simple-icons": "^16.28.0",
+    "tailwind-merge": "^3.3.1",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
+    "@types/three": "^0.185.4",
     "@vitejs/plugin-react": "^5.0.2",
     "jsdom": "^30.0.1",
     "tailwindcss": "^4.1.13",

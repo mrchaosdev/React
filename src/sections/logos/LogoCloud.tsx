@@ -1,25 +1,48 @@
+import {
+  siClerk,
+  siLinear,
+  siNeon,
+  siRaycast,
+  siResend,
+  siStripe,
+  siSupabase,
+  siVercel,
+  type SimpleIcon,
+} from "simple-icons";
 import { Marquee } from "@/components/effects/marquee/Marquee";
 import { Container } from "@/components/ui/container/Container";
 
 export type LogoCloudProps = {
   label?: string;
-  logos?: string[];
+  logos?: SimpleIcon[];
 };
 
-const DEFAULT_LOGOS = [
-  "VERCEL",
-  "LINEAR",
-  "RAYCAST",
-  "SUPABASE",
-  "RESEND",
-  "CLERK",
-  "NEON",
-  "STRIPE",
+const DEFAULT_LOGOS: SimpleIcon[] = [
+  siVercel,
+  siLinear,
+  siRaycast,
+  siSupabase,
+  siResend,
+  siClerk,
+  siNeon,
+  siStripe,
 ];
 
+function LogoMark({ icon }: { icon: SimpleIcon }) {
+  return (
+    <span className="flex items-center gap-2.5 text-[var(--muted)] opacity-60 transition-opacity duration-300 hover:opacity-100">
+      <svg viewBox="0 0 24 24" className="size-5 fill-current sm:size-6" aria-hidden>
+        <path d={icon.path} />
+      </svg>
+      <span className="text-lg font-semibold tracking-[0.1em] sm:text-xl">{icon.title}</span>
+    </span>
+  );
+}
+
 /**
- * Wordmark cloud on an infinite track. Text logos keep the section
- * dependency-free — swap in SVGs when you have real brands.
+ * Real brand marks on an infinite track — path data from simple-icons
+ * (CC0), rendered monochrome via currentColor rather than each brand's own
+ * colour so the row reads as one set instead of a logo soup.
  */
 export function LogoCloud({
   label = "Trusted by teams shipping fast",
@@ -33,13 +56,8 @@ export function LogoCloud({
         </p>
       </Container>
       <Marquee speed={34}>
-        {logos.map((logo) => (
-          <span
-            key={logo}
-            className="text-xl font-semibold tracking-[0.15em] text-[var(--muted)] opacity-60 transition-opacity duration-300 hover:opacity-100 sm:text-2xl"
-          >
-            {logo}
-          </span>
+        {logos.map((icon) => (
+          <LogoMark key={icon.slug} icon={icon} />
         ))}
       </Marquee>
     </section>
