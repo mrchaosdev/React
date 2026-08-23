@@ -1,18 +1,38 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, LayoutGrid } from "lucide-react";
 
-/** Floating "back to gallery" pill shown over a full-page template preview. */
+/**
+ * Floating exit affordance over a full-page template preview. Two segments
+ * on purpose — templates render with no site header at all (they're meant
+ * to read as a real, standalone page), so this is the only way out, and a
+ * single small link to just "/templates" was easy to miss on a long scroll.
+ *
+ * Colours are hardcoded, not theme tokens: this has to read as chrome sitting
+ * ON TOP of the template, not as part of it. Using `var(--surface)` made it
+ * nearly disappear into the page underneath, since presets only ever touch
+ * brand colour — surface stays whatever the site's own light/dark mode set,
+ * so the pill just blended in either way.
+ */
 export function TemplateChrome({ name }: { name: string }) {
   return (
-    <div className="fixed bottom-5 left-1/2 z-[80] -translate-x-1/2">
-      <Link
-        to="/templates"
-        className="flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[color-mix(in_oklab,var(--surface)_85%,transparent)] py-2 pr-4 pl-3 text-xs backdrop-blur-xl transition-colors hover:border-[var(--primary)]"
-      >
-        <ArrowLeft className="size-3.5" />
-        <span className="text-[var(--muted)]">Template preview ·</span>
-        <span className="font-medium">{name}</span>
-      </Link>
+    <div className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2">
+      <div className="flex items-center gap-1 rounded-full border border-white/10 bg-black/85 p-1 text-xs text-white shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <Link
+          to="/"
+          className="flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 font-medium transition-colors hover:bg-white/10"
+        >
+          <ArrowLeft className="size-3.5" />
+          Chaos UI
+        </Link>
+        <span className="h-4 w-px bg-white/15" />
+        <Link
+          to="/templates"
+          className="flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <LayoutGrid className="size-3.5" />
+          {name}
+        </Link>
+      </div>
     </div>
   );
 }

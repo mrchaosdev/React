@@ -17,6 +17,7 @@ export default defineConfig({
           if (id.includes("node_modules")) {
             if (id.includes("three") || id.includes("@react-three")) return "three";
             if (id.includes("gsap")) return "gsap";
+            if (id.includes("ogl")) return "ogl";
             if (id.includes("motion")) return "motion";
             if (id.includes("react-router")) return "router";
             if (id.includes("lucide-react")) return "icons";

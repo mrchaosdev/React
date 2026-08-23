@@ -1,8 +1,29 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Boxes, Layers, Sparkles, Wand2 } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Box,
+  Boxes,
+  Component,
+  CreditCard,
+  Film,
+  FlaskConical,
+  Image,
+  Layers,
+  LoaderCircle,
+  MousePointer2,
+  MousePointerClick,
+  ScrollText,
+  Sparkles,
+  SquareMenu,
+  Type,
+  Wand2,
+  type LucideIcon,
+} from "lucide-react";
 import { site } from "@/config/site";
-import { counts, featured } from "@/registry/components";
+import { counts, registryById } from "@/registry/components";
 import { categories } from "@/registry/categories";
+import type { ComponentCategory } from "@/types/component";
 import { templates } from "@/registry/templates";
 import { HeroAurora } from "@/sections/hero/HeroAurora";
 import { ComponentCard } from "@/components/site/ComponentCard";
@@ -12,6 +33,19 @@ import { Reveal } from "@/components/scroll/reveal/Reveal";
 import { ScrollVelocity } from "@/components/scroll/scroll-velocity/ScrollVelocity";
 import { Spotlight } from "@/components/effects/spotlight/Spotlight";
 import { buttonVariants } from "@/components/ui/button/Button";
+
+// Curated, not `featured.slice(0, 6)` — that was picking alphabetically
+// and landing hover-only effects (Card 3D, Tilt) on the homepage, which
+// show almost nothing in a static thumbnail. These six all animate or read
+// on their own, no pointer required, and span backgrounds/effects/3d/data.
+const HOMEPAGE_PICKS = [
+  "aurora",
+  "border-beam",
+  "marquee",
+  "meteors",
+  "globe",
+  "kanban-board",
+];
 
 const PILLARS = [
   {
@@ -31,7 +65,28 @@ const PILLARS = [
   },
 ];
 
+const CATEGORY_ICONS: Record<ComponentCategory, LucideIcon> = {
+  primitive: Component,
+  text: Type,
+  effects: Sparkles,
+  background: Image,
+  cursor: MousePointer2,
+  scroll: ScrollText,
+  card: CreditCard,
+  button: MousePointerClick,
+  navigation: SquareMenu,
+  media: Film,
+  loader: LoaderCircle,
+  data: BarChart3,
+  "3d": Box,
+  experimental: FlaskConical,
+};
+
 export default function HomePage() {
+  const picks = HOMEPAGE_PICKS.map((id) => registryById.get(id)).filter(
+    (entry) => entry !== undefined,
+  );
+
   return (
     <>
       <HeroAurora />
@@ -57,7 +112,7 @@ export default function HomePage() {
         description={`${counts.total} components in the registry, ${counts.stable} marked stable.`}
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.slice(0, 6).map((entry) => (
+          {picks.map((entry) => (
             <ComponentCard key={entry.meta.id} entry={entry} />
           ))}
         </div>
@@ -94,24 +149,32 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {categories
             .filter((category) => counts.byCategory[category.id])
-            .map((category, index) => (
-              <Reveal key={category.id} delay={index * 0.04}>
-                <Link
-                  to={`/components?category=${category.id}`}
-                  className="group flex items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-5 py-4 transition-colors hover:border-[var(--primary)]"
-                >
-                  <span>
-                    <span className="text-sm font-medium">{category.label}</span>
-                    <span className="mt-1 block text-xs text-[var(--muted)]">
-                      {category.description}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-xs text-[var(--muted)] transition-colors group-hover:text-[var(--primary)]">
-                    {counts.byCategory[category.id]}
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
+            .map((category, index) => {
+              const Icon = CATEGORY_ICONS[category.id];
+              return (
+                <Reveal key={category.id} delay={index * 0.04}>
+                  <Link
+                    to={`/components?category=${category.id}`}
+                    className="group flex h-full flex-col gap-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-[var(--shadow-md)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="grid size-9 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-2)] text-[var(--primary)] transition-colors duration-300 group-hover:bg-[var(--primary)] group-hover:text-white">
+                        <Icon className="size-4" />
+                      </span>
+                      <span className="font-mono text-xs text-[var(--muted)] transition-colors group-hover:text-[var(--primary)]">
+                        {counts.byCategory[category.id]}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{category.label}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+                        {category.description}
+                      </p>
+                    </div>
+                  </Link>
+                </Reveal>
+              );
+            })}
         </div>
       </Section>
 

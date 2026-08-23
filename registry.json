@@ -4,6 +4,21 @@
   "homepage": "https://chaos-ui.vercel.app",
   "items": [
     {
+      "name": "accordion-gallery",
+      "type": "registry:component",
+      "title": "Accordion Gallery",
+      "description": "Panels expand on hover or focus, revealing parallax imagery and a caption — arrow keys move focus between panels.",
+      "dependencies": [
+        "gsap"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/accordion-gallery/AccordionGallery.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "animated-gradient",
       "type": "registry:component",
       "title": "Animated Gradient",
@@ -154,6 +169,21 @@
       "files": [
         {
           "path": "src/components/data/count-up/CountUp.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "depth-carousel",
+      "type": "registry:component",
+      "title": "Depth Carousel",
+      "description": "Cards recede into depth on a 3D rail, with drag, keyboard and auto-advance — click a background card to bring it forward.",
+      "dependencies": [
+        "gsap"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/depth-carousel/DepthCarousel.tsx",
           "type": "registry:component"
         }
       ]
@@ -361,6 +391,19 @@
       ]
     },
     {
+      "name": "line-sidebar",
+      "type": "registry:component",
+      "title": "Line Sidebar",
+      "description": "Static list navigation with a cursor-proximity effect — nearby items shift right, brighten toward the accent colour and grow their tick marker.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/navigation/line-sidebar/LineSidebar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "magnetic",
       "type": "registry:component",
       "title": "Magnetic",
@@ -397,6 +440,22 @@
       "files": [
         {
           "path": "src/components/effects/meteors/Meteors.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "morph-slider",
+      "type": "registry:component",
+      "title": "Morph Slider",
+      "description": "WebGL slider that melts between images with a displacement transition — drag, arrow keys or the dots to switch, four distortion modes built in.",
+      "dependencies": [
+        "ogl",
+        "gsap"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/morph-slider/MorphSlider.tsx",
           "type": "registry:component"
         }
       ]
@@ -520,6 +579,19 @@
       "files": [
         {
           "path": "src/components/text/scramble-text/ScrambleText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-expand",
+      "type": "registry:component",
+      "title": "Scroll Expand",
+      "description": "A rounded media frame that grows to full bleed as it scrolls through the viewport, with a title that fades out and a caption that fades in as it opens.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/scroll/scroll-expand/ScrollExpand.tsx",
           "type": "registry:component"
         }
       ]
@@ -740,6 +812,21 @@
       "files": [
         {
           "path": "src/components/scroll/sticky-stack/StickyStack.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "swarm-cursor",
+      "type": "registry:component",
+      "title": "Swarm Cursor",
+      "description": "A flocking particle swarm that chases the pointer, jostles for space and drifts apart at rest — click to scatter it.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/cursor/swarm-cursor/SwarmCursor.tsx",
           "type": "registry:component"
         }
       ]
