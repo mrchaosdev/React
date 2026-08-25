@@ -1,0 +1,71 @@
+.chaos-morphing-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 32% 68% 55% 45% / 42% 36% 64% 58%;
+  animation: chaos-morphing-frame var(--fx-speed) ease-in-out infinite;
+}
+
+.chaos-morphing-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+  opacity: var(--fx-opacity);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.chaos-morphing-frame::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 68%);
+  opacity: calc(var(--fx-opacity) * 0.72);
+  filter: blur(24px);
+}
+
+.chaos-morphing-frame__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-morphing-frame.is-disabled {
+  animation: none;
+  border-radius: var(--radius-xl);
+}
+
+.chaos-morphing-frame.is-disabled::before,
+.chaos-morphing-frame.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-morphing-frame {
+  0%,
+  100% {
+    border-radius: 32% 68% 55% 45% / 42% 36% 64% 58%;
+  }
+
+  45% {
+    border-radius: 64% 36% 42% 58% / 58% 62% 38% 42%;
+  }
+
+  75% {
+    border-radius: 46% 54% 70% 30% / 36% 42% 58% 64%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-morphing-frame {
+    animation: none;
+  }
+}

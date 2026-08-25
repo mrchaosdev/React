@@ -18,7 +18,10 @@ const demoModules = import.meta.glob("../components/**/*.demo.tsx") as Record<
   () => Promise<{ default: ComponentType }>
 >;
 
-const sourceModules = import.meta.glob("../components/**/*.{tsx,ts,css}", {
+const sourceModules = import.meta.glob([
+  "../components/**/*.{tsx,ts,css}",
+  "../hooks/useBackgroundShader.ts",
+], {
   query: "?raw",
   import: "default",
 }) as Record<string, () => Promise<string>>;
@@ -56,7 +59,6 @@ function buildRegistry(): RegistryEntry[] {
       .filter((p) => p.startsWith(`../components/${dir}/`))
       .filter(
         (p) =>
-          !p.endsWith(".meta.ts") &&
           !p.endsWith(".demo.tsx") &&
           !p.endsWith("/index.ts"),
       )
@@ -66,6 +68,14 @@ function buildRegistry(): RegistryEntry[] {
         if (b.endsWith(`/${file}`)) return 1;
         return a.localeCompare(b);
       });
+
+    if (
+      meta.category === "background" &&
+      meta.dependencies.includes("ogl") &&
+      sourceModules["../hooks/useBackgroundShader.ts"]
+    ) {
+      sourcePaths.push("../hooks/useBackgroundShader.ts");
+    }
 
     entries.push({
       meta,

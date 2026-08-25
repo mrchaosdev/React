@@ -1,0 +1,64 @@
+.chaos-radar-ping {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-radar-ping::before,
+.chaos-radar-ping::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(11rem, 42%, 14rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+}
+
+.chaos-radar-ping::before {
+  opacity: var(--fx-opacity);
+  background: conic-gradient(
+    from -35deg,
+    transparent 0 72%,
+    color-mix(in oklab, var(--secondary) 8%, transparent) 80%,
+    color-mix(in oklab, var(--primary) 48%, transparent) 98%,
+    transparent 100%
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: chaos-radar-ping var(--fx-speed) linear infinite;
+}
+
+.chaos-radar-ping::after {
+  opacity: calc(var(--fx-opacity) * 0.82);
+  border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+  background:
+    radial-gradient(circle at 68% 32%, color-mix(in oklab, var(--secondary) 72%, transparent) 0 2px, transparent 3px),
+    linear-gradient(transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
+    repeating-radial-gradient(circle, transparent 0 31px, color-mix(in oklab, var(--secondary) 34%, transparent) 32px 33px, transparent 34px 63px);
+  transform: translate(-50%, -50%);
+}
+
+.chaos-radar-ping__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-radar-ping.is-disabled::before,
+.chaos-radar-ping.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-radar-ping {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-radar-ping::before {
+    animation: none;
+  }
+}

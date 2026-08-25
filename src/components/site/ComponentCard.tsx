@@ -33,11 +33,11 @@ export function ComponentCard({ entry }: { entry: RegistryEntry }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]",
-        "transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md)]",
+        "group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--surface)_92%,transparent),color-mix(in_oklab,var(--surface-2)_78%,transparent))] shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_7%,transparent)_inset]",
+        "transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-[var(--border-strong)] hover:shadow-[0_24px_70px_-34px_var(--primary)]",
       )}
     >
-      <div className="relative grid h-52 place-items-center overflow-hidden border-b border-[var(--border)] bg-[var(--surface-2)] p-5">
+      <div className="@container relative grid h-56 place-items-center overflow-hidden border-b border-[var(--border)] bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_58%),var(--surface-2)] p-5 before:absolute before:inset-0 before:bg-[linear-gradient(120deg,transparent,color-mix(in_oklab,var(--foreground)_6%,transparent),transparent)] before:opacity-0 before:transition-opacity before:duration-300 group-hover:before:opacity-100">
         <div
           className={cn(
             "pointer-events-none w-full origin-center scale-90 transition-opacity duration-500",
@@ -54,7 +54,7 @@ export function ComponentCard({ entry }: { entry: RegistryEntry }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-semibold tracking-tight">
             {entry.meta.name}

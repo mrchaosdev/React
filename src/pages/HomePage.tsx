@@ -106,12 +106,13 @@ export default function HomePage() {
         </ScrollVelocity>
       </div>
 
-      <Section
-        eyebrow="Featured"
-        title="Start with these"
-        description={`${counts.total} components in the registry, ${counts.stable} marked stable.`}
-      >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+       <Section
+         eyebrow="Featured"
+         title="Start with these"
+         description={`${counts.total} components in the registry, ${counts.stable} marked stable.`}
+         align="center"
+       >
+         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {picks.map((entry) => (
             <ComponentCard key={entry.meta.id} entry={entry} />
           ))}
@@ -127,8 +128,8 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section eyebrow="Structure" title="Three layers, one direction">
-        <div className="grid gap-4 sm:grid-cols-3">
+       <Section eyebrow="Structure" title="Three layers, one direction" align="center">
+         <div className="grid gap-5 sm:grid-cols-3">
           {PILLARS.map((pillar, index) => (
             <Reveal key={pillar.title} delay={index * 0.08}>
               <Spotlight className="h-full">
@@ -153,10 +154,10 @@ export default function HomePage() {
               const Icon = CATEGORY_ICONS[category.id];
               return (
                 <Reveal key={category.id} delay={index * 0.04}>
-                  <Link
-                    to={`/components?category=${category.id}`}
-                    className="group flex h-full flex-col gap-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-[var(--shadow-md)]"
-                  >
+                   <Link
+                     to={`/components?category=${category.id}`}
+                     className="group flex h-full flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--surface)_90%,transparent),color-mix(in_oklab,var(--surface-2)_70%,transparent))] p-5 shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_7%,transparent)_inset] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_22px_58px_-34px_var(--primary)]"
+                   >
                     <div className="flex items-center justify-between">
                       <span className="grid size-9 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-2)] text-[var(--primary)] transition-colors duration-300 group-hover:bg-[var(--primary)] group-hover:text-white">
                         <Icon className="size-4" />
@@ -178,17 +179,18 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section
-        eyebrow="Templates"
-        title="Pages, not screenshots"
-        description="Each template is composed entirely from the sections in this library."
-      >
+       <Section
+         eyebrow="Templates"
+         title="Pages, not screenshots"
+         description="Each template is composed entirely from the sections in this library."
+         align="center"
+       >
         <div className="grid gap-4 sm:grid-cols-2">
           {templates.map((template, index) => (
             <Reveal key={template.id} delay={index * 0.08}>
               <Link
                 to={`/templates/${template.id}`}
-                className="group block overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)]"
+                 className="group block overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[linear-gradient(180deg,var(--surface),color-mix(in_oklab,var(--surface-2)_82%,transparent))] shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_7%,transparent)_inset] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-[0_24px_70px_-34px_var(--primary)]"
               >
                 <div
                   className="h-36 w-full opacity-80 transition-opacity duration-300 group-hover:opacity-100"

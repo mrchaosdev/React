@@ -1,0 +1,67 @@
+.chaos-neon-rings {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-neon-rings::before,
+.chaos-neon-rings::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(6rem, 30%, 10rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid color-mix(in oklab, var(--primary) 72%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow:
+    0 0 22px color-mix(in oklab, var(--primary) 46%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--secondary) 30%, transparent);
+  transform: translate(-50%, -50%) scale(0.58);
+  animation: chaos-neon-rings-pulse var(--fx-speed) ease-out infinite;
+}
+
+.chaos-neon-rings::after {
+  width: clamp(4.5rem, 22%, 7rem);
+  border-color: color-mix(in oklab, var(--secondary) 78%, transparent);
+  animation-delay: calc(var(--fx-speed) * -0.5);
+}
+
+.chaos-neon-rings__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-neon-rings.is-disabled::before,
+.chaos-neon-rings.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-neon-rings-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.58);
+  }
+
+  18% {
+    opacity: var(--fx-opacity);
+  }
+
+  72%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.68);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-neon-rings::before,
+  .chaos-neon-rings::after {
+    animation: none;
+    opacity: calc(var(--fx-opacity) * 0.55);
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

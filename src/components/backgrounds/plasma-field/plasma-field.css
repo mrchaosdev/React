@@ -1,0 +1,68 @@
+.chaos-plasma-field {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 18% 22%, color-mix(in oklab, var(--primary) 78%, transparent), transparent 28%),
+    radial-gradient(circle at 82% 18%, color-mix(in oklab, var(--secondary) 72%, transparent), transparent 30%),
+    radial-gradient(circle at 50% 86%, color-mix(in oklab, var(--accent) 56%, transparent), transparent 34%),
+    radial-gradient(circle at 46% 45%, color-mix(in oklab, var(--primary) 42%, var(--secondary)), transparent 38%),
+    var(--background);
+  background-size: 140% 140%, 130% 130%, 150% 150%, 180% 180%, 100% 100%;
+  animation: chaos-plasma-field-move var(--pf-speed) ease-in-out infinite alternate;
+}
+
+.chaos-plasma-field::before,
+.chaos-plasma-field::after,
+.chaos-plasma-field__noise {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chaos-plasma-field::before {
+  opacity: var(--pf-opacity);
+  background: conic-gradient(from 90deg at 50% 50%, transparent, color-mix(in oklab, var(--foreground) 22%, transparent), transparent, color-mix(in oklab, var(--primary) 28%, transparent), transparent);
+  mix-blend-mode: overlay;
+  animation: chaos-plasma-field-spin calc(var(--pf-speed) * 1.4) linear infinite;
+}
+
+.chaos-plasma-field::after {
+  background: radial-gradient(circle at 50% 50%, transparent, color-mix(in oklab, var(--background) 75%, transparent));
+}
+
+.chaos-plasma-field__noise {
+  z-index: 1;
+  opacity: 0.18;
+  background-image: repeating-radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--foreground) 20%, transparent) 0 1px, transparent 1px 4px);
+  mix-blend-mode: overlay;
+}
+
+.chaos-plasma-field__content {
+  position: relative;
+  z-index: 2;
+}
+
+.chaos-plasma-field.is-disabled,
+.chaos-plasma-field.is-disabled::before {
+  animation: none;
+}
+
+@keyframes chaos-plasma-field-move {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%, 50% 50%, 0 0; filter: hue-rotate(0deg); }
+  100% { background-position: 80% 55%, 20% 75%, 80% 10%, 20% 80%, 0 0; filter: hue-rotate(28deg); }
+}
+
+@keyframes chaos-plasma-field-spin {
+  to { transform: rotate(1turn) scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-plasma-field,
+  .chaos-plasma-field::before {
+    animation: none;
+  }
+}

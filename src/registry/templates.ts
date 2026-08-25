@@ -43,6 +43,25 @@ export const templates: TemplateEntry[] = [
     accent: "linear-gradient(135deg, #6366f1, #14b8a6)",
     load: () => import("@/templates/ai-saas/AiSaasTemplate"),
   },
+  {
+    id: "developer-portfolio",
+    name: "Developer Portfolio",
+    description:
+      "Personal portfolio page: animated intro, profile card, skills grid, selected work, timeline and contact CTA.",
+    stack: ["Aurora", "Grid Background", "Gradient Text", "Spotlight", "Scramble Text"],
+    sections: [
+      "Floating navbar",
+      "Intro hero",
+      "Profile card",
+      "Skills",
+      "Selected work",
+      "Timeline",
+      "Contact CTA",
+      "Footer",
+    ],
+    accent: "linear-gradient(135deg, #4ade80, #22d3ee)",
+    load: () => import("@/templates/developer-portfolio/DeveloperPortfolioTemplate"),
+  },
 ];
 
 export function getTemplate(id: string) {

@@ -1,0 +1,49 @@
+.chaos-prismatic-border {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--pb-radius);
+  padding: 1px;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.chaos-prismatic-border::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  opacity: var(--pb-opacity);
+  background: conic-gradient(from 0deg, transparent 0deg, var(--primary) 72deg, var(--secondary) 144deg, var(--accent) 216deg, var(--primary) 288deg, transparent 360deg);
+  animation: chaos-prismatic-spin var(--pb-speed) linear infinite;
+}
+
+.chaos-prismatic-border::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: calc(var(--pb-radius) - 1px);
+  background: radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 42%), var(--surface);
+}
+
+.chaos-prismatic-border__content {
+  position: relative;
+  border-radius: calc(var(--pb-radius) - 1px);
+}
+
+.chaos-prismatic-border.is-disabled::before {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes chaos-prismatic-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-prismatic-border::before {
+    animation: none;
+  }
+}

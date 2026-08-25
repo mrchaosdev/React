@@ -1,0 +1,73 @@
+.chaos-hologram-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 34%),
+    radial-gradient(circle at 86% 12%, color-mix(in oklab, var(--secondary) 12%, transparent), transparent 30%),
+    linear-gradient(145deg, color-mix(in oklab, var(--surface-2) 88%, transparent), color-mix(in oklab, var(--surface) 94%, transparent));
+  box-shadow:
+    0 30px 90px -56px var(--primary),
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 11%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--background) 72%, transparent);
+}
+
+.chaos-hologram-card::before,
+.chaos-hologram-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chaos-hologram-card::before {
+  opacity: calc(var(--hc-opacity) * 0.72);
+  background:
+    linear-gradient(105deg, transparent 0 30%, color-mix(in oklab, white 22%, transparent) 42%, transparent 54% 100%),
+    linear-gradient(120deg, color-mix(in oklab, var(--primary) 10%, transparent), transparent 28%, color-mix(in oklab, var(--secondary) 10%, transparent) 58%, transparent 82%),
+    repeating-linear-gradient(115deg, transparent 0 13px, color-mix(in oklab, white 5%, transparent) 14px 15px, transparent 16px 32px);
+  background-size: 220% 100%, 100% 100%, 100% 100%;
+  mix-blend-mode: screen;
+  animation: chaos-hologram-sheen var(--hc-speed) ease-in-out infinite;
+}
+
+.chaos-hologram-card::after {
+  inset: 1px;
+  border-radius: calc(var(--radius-xl) - 1px);
+  opacity: calc(var(--hc-opacity) * 0.55);
+  background:
+    radial-gradient(circle at 16% 18%, color-mix(in oklab, white 20%, transparent), transparent 2px),
+    radial-gradient(circle at 78% 22%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 3px),
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 6%, transparent), transparent);
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.chaos-hologram-card__content {
+  position: relative;
+  z-index: 2;
+}
+
+.chaos-hologram-card.is-disabled::before,
+.chaos-hologram-card.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-hologram-sheen {
+  0%,
+  100% {
+    background-position: 140% 0, 0 0, 0 0;
+  }
+
+  48% {
+    background-position: -60% 0, 0 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-hologram-card::before {
+    animation: none;
+  }
+}

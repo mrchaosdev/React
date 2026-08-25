@@ -88,15 +88,23 @@ void main() {
 }
 `;
 
-const hexToRgb = (hex: string): [number, number, number] => {
-  let h = (hex || "").replace("#", "").trim();
-  if (h.length === 3)
-    h = h
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  const n = parseInt(h || "000000", 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+const colorToRgb = (
+  value: string,
+  context: CanvasRenderingContext2D,
+  host: HTMLElement,
+): [number, number, number] => {
+  let resolved = value.trim();
+  const token = resolved.match(/^var\((--[^),\s]+)/)?.[1];
+  if (token) {
+    resolved = getComputedStyle(host).getPropertyValue(token).trim() || "#ffffff";
+  }
+
+  context.clearRect(0, 0, 1, 1);
+  context.fillStyle = "#ffffff";
+  context.fillStyle = resolved;
+  context.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+  return [red / 255, green / 255, blue / 255];
 };
 
 const buildPerm = () => {
@@ -178,16 +186,16 @@ const noise3 = (perm: Uint16Array, x: number, y: number, z: number) => {
 export function SwarmCursor({
   color = "#ffffff",
   accentColor = "#ffffff",
-  count = 10,
-  size = 10,
-  merge = 0.77,
-  glow = 0.75,
+  count = 18,
+  size = 4.5,
+  merge = 0.7,
+  glow = 0.85,
   opacity = 1,
-  spread = 100,
-  separation = 0.15,
-  speed = 2.5,
-  wander = 0.25,
-  trail = 0.75,
+  spread = 120,
+  separation = 0.22,
+  speed = 1.9,
+  wander = 0.28,
+  trail = 0.28,
   scatterOnClick = true,
   enabled = true,
   children,
@@ -239,8 +247,18 @@ export function SwarmCursor({
     const renderer = new Renderer({ alpha: true, dpr: Math.min(window.devicePixelRatio || 1, 1.75) });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
-    gl.canvas.className = "absolute inset-0 block size-full pointer-events-none select-none";
+    gl.canvas.className = "pointer-events-none absolute inset-0 z-0 block size-full select-none";
     container.appendChild(gl.canvas);
+
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = 1;
+    colorCanvas.height = 1;
+    const colorContext = colorCanvas.getContext("2d", { willReadFrequently: true });
+    if (!colorContext) {
+      gl.canvas.remove();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return;
+    }
 
     const MAX = 120;
     const MAX_QUADS = 6000;
@@ -279,8 +297,8 @@ export function SwarmCursor({
       fragment: COMP_FRAG,
       uniforms: {
         tField: { value: null },
-        uColor: { value: hexToRgb(propsRef.current.color) },
-        uAccent: { value: hexToRgb(propsRef.current.accentColor) },
+        uColor: { value: colorToRgb(propsRef.current.color, colorContext, container) },
+        uAccent: { value: colorToRgb(propsRef.current.accentColor, colorContext, container) },
         uMerge: { value: propsRef.current.merge },
         uGlow: { value: propsRef.current.glow },
         uOpacity: { value: propsRef.current.opacity },
@@ -349,18 +367,30 @@ export function SwarmCursor({
       noiseY[i] = Math.random() * 260;
     }
 
-    const cursor = { x: cssW * 0.5, y: cssH * 0.5, has: false };
+    const cursor = {
+      x: cssW * 0.5,
+      y: cssH * 0.5,
+      targetX: cssW * 0.5,
+      targetY: cssH * 0.5,
+      has: false,
+    };
     let burst = 0;
     let activeCount = Math.max(1, Math.min(MAX, Math.round(propsRef.current.count)));
 
     const onMove = (e: PointerEvent) => {
       const r = container.getBoundingClientRect();
-      cursor.x = e.clientX - r.left;
-      cursor.y = e.clientY - r.top;
+      cursor.targetX = e.clientX - r.left;
+      cursor.targetY = e.clientY - r.top;
+      if (!cursor.has) {
+        cursor.x = cursor.targetX;
+        cursor.y = cursor.targetY;
+      }
       cursor.has = true;
     };
     const onLeave = () => {
       cursor.has = false;
+      cursor.targetX = cssW * 0.5;
+      cursor.targetY = cssH * 0.5;
     };
     const onDown = (e: PointerEvent) => {
       if (!propsRef.current.scatterOnClick || !propsRef.current.enabled) return;
@@ -391,21 +421,26 @@ export function SwarmCursor({
 
     let raf = 0;
     let last = performance.now();
+    let lastColor = "";
+    let lastAccent = "";
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
+      if (!reduceMotion) raf = requestAnimationFrame(frame);
       const p = propsRef.current;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      if (!p.enabled || reduceMotion || !target) {
-        renderer.render({ scene: compMesh });
+      if (!p.enabled || !target) {
+        gl.clear(gl.COLOR_BUFFER_BIT);
         return;
       }
 
       const n = Math.max(1, Math.min(MAX, Math.round(p.count)));
-      const anchorX = cursor.has ? cursor.x : cssW * 0.5;
-      const anchorY = cursor.has ? cursor.y : cssH * 0.5;
+      const pointerEase = 1 - Math.exp(-dt * 12);
+      cursor.x += (cursor.targetX - cursor.x) * pointerEase;
+      cursor.y += (cursor.targetY - cursor.y) * pointerEase;
+      const anchorX = cursor.x;
+      const anchorY = cursor.y;
 
       for (let i = activeCount; i < n; i++) spawn(i, anchorX, anchorY);
       activeCount = n;
@@ -482,6 +517,13 @@ export function SwarmCursor({
           }
         }
 
+        const returnForce = maxSpeed * 4.5;
+        const margin = Math.max(60, p.spread);
+        if (px[i] < -margin) ax += returnForce;
+        else if (px[i] > cssW + margin) ax -= returnForce;
+        if (py[i] < -margin) ay += returnForce;
+        else if (py[i] > cssH + margin) ay -= returnForce;
+
         const al = Math.hypot(ax, ay);
         const cap = maxForce * (1 + burst * 4);
         if (al > cap) {
@@ -520,7 +562,7 @@ export function SwarmCursor({
         if (histLen < HISTORY) histLen++;
       }
 
-      const trailAge = p.trail * 0.85;
+      const trailAge = reduceMotion ? 0 : p.trail * 0.85;
       const perAgent = Math.max(0, Math.floor(MAX_QUADS / n) - 1);
       const maxStamps = Math.min(46, perAgent);
 
@@ -594,8 +636,14 @@ export function SwarmCursor({
       geometry.attributes.aWeight.needsUpdate = true;
       geometry.setDrawRange(0, quad * 6);
 
-      compProgram.uniforms.uColor.value = hexToRgb(p.color);
-      compProgram.uniforms.uAccent.value = hexToRgb(p.accentColor);
+      if (p.color !== lastColor) {
+        lastColor = p.color;
+        compProgram.uniforms.uColor.value = colorToRgb(p.color, colorContext, container);
+      }
+      if (p.accentColor !== lastAccent) {
+        lastAccent = p.accentColor;
+        compProgram.uniforms.uAccent.value = colorToRgb(p.accentColor, colorContext, container);
+      }
       compProgram.uniforms.uMerge.value = p.merge;
       compProgram.uniforms.uGlow.value = p.glow;
       compProgram.uniforms.uOpacity.value = p.opacity;
@@ -628,7 +676,7 @@ export function SwarmCursor({
       className={cn("relative size-full", className)}
     >
       {children ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
           {children}
         </div>
       ) : null}

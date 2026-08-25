@@ -1,0 +1,73 @@
+.chaos-energy-field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-energy-field::before,
+.chaos-energy-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chaos-energy-field::before {
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(90deg, var(--primary), transparent 20%, var(--secondary) 42%, transparent 62%, var(--accent), var(--primary));
+  background-size: 260% 100%;
+  opacity: var(--fx-opacity);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: chaos-energy-border var(--fx-speed) linear infinite;
+}
+
+.chaos-energy-field::after {
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 0 0, color-mix(in oklab, var(--primary) 58%, transparent), transparent 24%),
+    radial-gradient(circle at 100% 0, color-mix(in oklab, var(--secondary) 48%, transparent), transparent 22%),
+    radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 24%),
+    radial-gradient(circle at 0 100%, color-mix(in oklab, var(--secondary) 36%, transparent), transparent 22%);
+  opacity: calc(var(--fx-opacity) * 0.62);
+  filter: blur(14px);
+  animation: chaos-energy-flare calc(var(--fx-speed) * 0.55) ease-in-out infinite alternate;
+}
+
+.chaos-energy-field__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-energy-field.is-disabled::before,
+.chaos-energy-field.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-energy-border {
+  to {
+    background-position: -260% 0;
+  }
+}
+
+@keyframes chaos-energy-flare {
+  from {
+    opacity: calc(var(--fx-opacity) * 0.28);
+  }
+
+  to {
+    opacity: calc(var(--fx-opacity) * 0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-energy-field::before,
+  .chaos-energy-field::after {
+    animation: none;
+  }
+}

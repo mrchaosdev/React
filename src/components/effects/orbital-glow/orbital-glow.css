@@ -1,0 +1,77 @@
+.chaos-orbital-glow {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.chaos-orbital-glow__orb {
+  position: absolute;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--og-opacity);
+  filter: blur(28px);
+  transform-origin: 50% 50%;
+}
+
+.chaos-orbital-glow__orb--one {
+  top: -12%;
+  left: -12%;
+  background: var(--og-color);
+  animation: chaos-orbit-one var(--og-speed) ease-in-out infinite;
+}
+
+.chaos-orbital-glow__orb--two {
+  right: -14%;
+  bottom: -16%;
+  background: var(--og-color-2);
+  animation: chaos-orbit-two calc(var(--og-speed) * 1.25) ease-in-out infinite;
+}
+
+.chaos-orbital-glow__content {
+  position: relative;
+  z-index: 0;
+}
+
+.chaos-orbital-glow.is-disabled .chaos-orbital-glow__orb {
+  display: none;
+}
+
+@keyframes chaos-orbit-one {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  42% {
+    transform: translate3d(230%, 75%, 0) scale(1.2);
+  }
+
+  72% {
+    transform: translate3d(105%, 185%, 0) scale(0.82);
+  }
+}
+
+@keyframes chaos-orbit-two {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+
+  38% {
+    transform: translate3d(-185%, -80%, 0) scale(0.8);
+  }
+
+  76% {
+    transform: translate3d(-70%, -190%, 0) scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-orbital-glow__orb {
+    animation: none;
+  }
+}

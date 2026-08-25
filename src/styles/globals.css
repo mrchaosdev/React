@@ -43,12 +43,26 @@
   }
 
   body {
-    background-color: var(--background);
+    background:
+      radial-gradient(circle at 12% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 34rem),
+      radial-gradient(circle at 88% 4%, color-mix(in oklab, var(--secondary) 14%, transparent), transparent 30rem),
+      linear-gradient(180deg, color-mix(in oklab, var(--surface) 22%, var(--background)), var(--background) 38rem);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04";
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(to bottom, black, transparent 70%);
   }
 
   ::selection {

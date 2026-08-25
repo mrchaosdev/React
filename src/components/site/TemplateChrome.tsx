@@ -15,11 +15,11 @@ import { ArrowLeft, LayoutGrid } from "lucide-react";
  */
 export function TemplateChrome({ name }: { name: string }) {
   return (
-    <div className="fixed bottom-5 left-1/2 z-[90] -translate-x-1/2">
-      <div className="flex items-center gap-1 rounded-full border border-white/10 bg-black/85 p-1 text-xs text-white shadow-2xl shadow-black/40 backdrop-blur-xl">
+    <div className="fixed bottom-3 left-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-max -translate-x-1/2 sm:bottom-5 sm:w-auto">
+      <div className="flex w-full items-center justify-center gap-1 overflow-hidden rounded-full border border-white/10 bg-black/85 p-1 text-xs text-white shadow-2xl shadow-black/40 backdrop-blur-xl">
         <Link
           to="/"
-          className="flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 font-medium transition-colors hover:bg-white/10"
+          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 pr-3 pl-2.5 font-medium transition-colors hover:bg-white/10"
         >
           <ArrowLeft className="size-3.5" />
           Chaos UI
@@ -27,10 +27,10 @@ export function TemplateChrome({ name }: { name: string }) {
         <span className="h-4 w-px bg-white/15" />
         <Link
           to="/templates"
-          className="flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          className="flex min-w-0 items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <LayoutGrid className="size-3.5" />
-          {name}
+          <LayoutGrid className="size-3.5 shrink-0" />
+          <span className="truncate whitespace-nowrap">{name}</span>
         </Link>
       </div>
     </div>

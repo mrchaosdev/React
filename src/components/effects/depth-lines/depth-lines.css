@@ -1,0 +1,59 @@
+.chaos-depth-lines {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-depth-lines::before,
+.chaos-depth-lines::after {
+  content: "";
+  position: absolute;
+  inset: -24%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--fx-opacity);
+  background-image: linear-gradient(100deg, transparent 0 44px, color-mix(in oklab, var(--foreground) 11%, transparent) 45px 47px, transparent 48px);
+  background-size: 48px 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
+  animation: chaos-depth-lines var(--fx-speed) linear infinite;
+}
+
+.chaos-depth-lines::after {
+  opacity: calc(var(--fx-opacity) * 0.38);
+  background-image: linear-gradient(104deg, transparent 0 68px, color-mix(in oklab, var(--primary) 18%, transparent) 69px 71px, transparent 72px);
+  background-size: 72px 100%;
+  filter: blur(2px);
+  animation-name: chaos-depth-lines-far;
+  animation-duration: calc(var(--fx-speed) * 1.55);
+  animation-direction: reverse;
+}
+
+.chaos-depth-lines__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-depth-lines.is-disabled::before,
+.chaos-depth-lines.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-depth-lines {
+  to {
+    background-position: 48px 0;
+  }
+}
+
+@keyframes chaos-depth-lines-far {
+  to {
+    background-position: 72px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-depth-lines::before,
+  .chaos-depth-lines::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,73 @@
+.chaos-signal-waves {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-signal-waves::before,
+.chaos-signal-waves::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(3.75rem, 16%, 5.5rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid color-mix(in oklab, var(--secondary) 76%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow:
+    0 0 18px color-mix(in oklab, var(--secondary) 22%, transparent),
+    inset 0 0 12px color-mix(in oklab, var(--secondary) 18%, transparent);
+  transform: translate(-50%, -50%) scale(0.6);
+  animation: chaos-signal-waves var(--fx-speed) ease-out infinite;
+}
+
+.chaos-signal-waves::after {
+  border-color: color-mix(in oklab, var(--primary) 78%, transparent);
+  box-shadow:
+    0 0 18px color-mix(in oklab, var(--primary) 22%, transparent),
+    inset 0 0 12px color-mix(in oklab, var(--primary) 18%, transparent);
+  animation-delay: calc(var(--fx-speed) * -0.5);
+}
+
+.chaos-signal-waves__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-signal-waves.is-disabled::before,
+.chaos-signal-waves.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-signal-waves {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+
+  18% {
+    opacity: var(--fx-opacity);
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-signal-waves::before,
+  .chaos-signal-waves::after {
+    animation: none;
+    opacity: calc(var(--fx-opacity) * 0.42);
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+
+  .chaos-signal-waves::after {
+    transform: translate(-50%, -50%) scale(2.35);
+  }
+}

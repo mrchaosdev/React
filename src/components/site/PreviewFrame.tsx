@@ -106,14 +106,19 @@ export function PreviewFrame({
         <div
           className={cn(
             "relative isolate flex items-center justify-center overflow-hidden",
-            padded && "p-6 sm:p-10",
+            padded &&
+              (device === "mobile"
+                ? "p-4"
+                : device === "tablet"
+                  ? "p-6"
+                  : "p-6 sm:p-10"),
           )}
           // Registry demos may intentionally use `position: fixed` (navbars,
           // cursors, overlays). Layout containment turns this preview surface
           // into their containing block so they cannot escape into the site UI.
           style={{ minHeight, contain: "layout paint" }}
         >
-          <div className="w-full">
+          <div className="@container w-full min-w-0">
             <Suspense fallback={<RouteFallback label="preview" />}>
               {Demo ? (
                 <div key={nonce} className="flex w-full justify-center">

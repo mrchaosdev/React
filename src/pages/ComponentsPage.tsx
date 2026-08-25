@@ -112,7 +112,7 @@ export default function ComponentsPage() {
           ) : null}
         </div>
 
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex flex-wrap gap-2 pb-1 sm:flex-nowrap sm:overflow-x-auto">
           {engines
             .filter((item) => registry.some((entry) => entry.meta.engine === item))
             .map((item) => (

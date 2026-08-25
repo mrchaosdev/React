@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileCode2, Terminal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { getComponent, registry } from "@/registry/components";
 import { categoryById } from "@/registry/categories";
@@ -12,6 +12,7 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import NotFoundPage from "./NotFoundPage";
 
 type SourceFile = { file: string; code: string; lang: string };
+type SourceTab = SourceFile & { label: string; kind: "usage" | "tsx" | "css" | "meta" | "other" };
 
 export default function ComponentDetailPage() {
   const { id = "" } = useParams();
@@ -44,7 +45,18 @@ export default function ComponentDetailPage() {
   const siblingIndex = siblings.findIndex((e) => e.meta.id === meta.id);
   const prev = siblings[siblingIndex - 1];
   const next = siblings[siblingIndex + 1];
+  const componentName = meta.name.replace(/\s+/g, "");
   const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
+  const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n  return <${componentName} />;\n}`;
+  const sourceTabs: SourceTab[] = [
+    { file: "usage.tsx", code: usageSource, lang: "tsx", label: "Usage", kind: "usage" },
+    ...sources.map((source) => ({
+      ...source,
+      label: source.lang === "css" ? "CSS" : source.lang === "tsx" ? "TSX" : source.file.endsWith(".meta.ts") ? "Meta" : source.lang.toUpperCase(),
+      kind: source.lang === "css" ? "css" as const : source.lang === "tsx" ? "tsx" as const : source.file.endsWith(".meta.ts") ? "meta" as const : "other" as const,
+    })),
+  ];
+  const activeSource = sourceTabs[activeFile] ?? sourceTabs[0];
 
   return (
     <div className="py-8 sm:py-10">
@@ -91,44 +103,39 @@ export default function ComponentDetailPage() {
       <section className="mt-12 grid gap-10 xl:grid-cols-[1fr_280px]">
         <div className="min-w-0 space-y-10">
           <div>
-            <h2 className="mb-3 text-sm font-semibold tracking-tight">Usage</h2>
-            <CodeBlock
-              lang="tsx"
-              filename="usage.tsx"
-              code={`import { ${meta.name.replace(/\s+/g, "")} } from "${importPath}";`}
-            />
-          </div>
-
-          <div>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="mr-2 text-sm font-semibold tracking-tight">Source</h2>
-              {sources.map((source, i) => (
-                <button
-                  key={source.file}
-                  onClick={() => setActiveFile(i)}
-                  className={cn(
-                    "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors",
-                    i === activeFile
-                      ? "border-[var(--primary)] text-[var(--primary)]"
-                      : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]",
-                  )}
-                >
-                  {source.file}
-                </button>
-              ))}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+                <FileCode2 className="size-4 text-[var(--primary)]" /> Source
+              </h2>
+              <div className="flex flex-wrap gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1">
+                {sourceTabs.map((source, i) => (
+                  <button
+                    key={`${source.kind}-${source.file}`}
+                    onClick={() => setActiveFile(i)}
+                    className={cn(
+                      "rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors",
+                      i === activeFile
+                        ? "bg-[var(--primary)] text-white"
+                        : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
+                    )}
+                  >
+                    {source.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            {sources[activeFile] ? (
+            {activeSource ? (
               <CodeBlock
-                code={sources[activeFile].code}
-                lang={sources[activeFile].lang}
-                filename={sources[activeFile].file}
+                code={activeSource.code}
+                lang={activeSource.lang}
+                filename={activeSource.file}
+                className="rounded-[var(--radius-lg)]"
               />
             ) : (
               <div className="h-40 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-2)]" />
             )}
             <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
-              Loaded straight from the file with Vite&apos;s ?raw import — this is
-              the exact code that runs above.
+              Usage is generated; TSX/CSS are loaded from source files with Vite&apos;s ?raw import.
             </p>
           </div>
 

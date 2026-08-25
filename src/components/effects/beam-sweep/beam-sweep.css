@@ -1,0 +1,76 @@
+.chaos-beam-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chaos-beam-sweep::before,
+.chaos-beam-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -55% -50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 42%,
+    color-mix(in oklab, white 10%, transparent) 46%,
+    color-mix(in oklab, var(--primary) 30%, transparent) 49%,
+    color-mix(in oklab, white 28%, transparent) 50%,
+    color-mix(in oklab, var(--secondary) 18%, transparent) 53%,
+    transparent 58%
+  );
+  transform: translate3d(-25%, 0, 0);
+  animation: chaos-beam-sweep var(--fx-speed) ease-in-out infinite;
+}
+
+.chaos-beam-sweep::after {
+  inset: -55% -50%;
+  background: linear-gradient(
+    112deg,
+    transparent 47%,
+    color-mix(in oklab, var(--secondary) 20%, transparent) 49.5%,
+    color-mix(in oklab, white 20%, transparent) 50%,
+    transparent 53%
+  );
+  animation-delay: calc(var(--fx-speed) * -0.52);
+}
+
+.chaos-beam-sweep__content {
+  position: relative;
+  z-index: 1;
+}
+
+.chaos-beam-sweep.is-disabled::before,
+.chaos-beam-sweep.is-disabled::after {
+  display: none;
+}
+
+@keyframes chaos-beam-sweep {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translate3d(-25%, 0, 0);
+  }
+
+  28%,
+  54% {
+    opacity: var(--fx-opacity);
+  }
+
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate3d(25%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaos-beam-sweep::before,
+  .chaos-beam-sweep::after {
+    animation: none;
+    opacity: calc(var(--fx-opacity) * 0.45);
+    transform: translate3d(0, 0, 0);
+  }
+}
