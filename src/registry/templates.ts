@@ -62,6 +62,23 @@ export const templates: TemplateEntry[] = [
     accent: "linear-gradient(135deg, #4ade80, #22d3ee)",
     load: () => import("@/templates/developer-portfolio/DeveloperPortfolioTemplate"),
   },
+  {
+    id: "chaos-showcase",
+    name: "Chaos Showcase",
+    description:
+      "Interactive product-style template composed from SplashCursor, TrailCursor, Card3D, StickyStack, DepthCarousel and effect primitives.",
+    stack: ["Splash Cursor", "Trail Cursor", "Card 3D", "Sticky Stack", "Depth Carousel", "Liquid Metal"],
+    sections: [
+      "Fluid cursor hero",
+      "Feature cards",
+      "Sticky stack",
+      "Depth gallery",
+      "3D CTA",
+      "Footer",
+    ],
+    accent: "linear-gradient(135deg, #22d3ee, #a78bfa, #f472b6)",
+    load: () => import("@/templates/chaos-showcase/ChaosShowcaseTemplate"),
+  },
 ];
 
 export function getTemplate(id: string) {
