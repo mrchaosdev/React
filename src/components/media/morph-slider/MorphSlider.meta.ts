@@ -16,6 +16,18 @@ export const morphSliderMeta: ComponentMeta = {
   dependencies: ["ogl", "gsap"],
   featured: true,
   inspiredBy: ["React Bits — MorphSlider"],
+  usage: `  return (
+    <div style={{ height: 420 }}>
+      <MorphSlider
+        items={[
+          { image: "/one.jpg", caption: "One" },
+          { image: "/two.jpg", caption: "Two" },
+        ]}
+        transition="melt"
+        autoplay
+      />
+    </div>
+  );`,
   props: [
     { name: "items", type: "{ image: string; caption?: string }[]" },
     { name: "transition", type: '"melt" | "ripple" | "shear" | "swirl"', default: "melt" },

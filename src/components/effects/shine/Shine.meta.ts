@@ -15,6 +15,7 @@ export const shineMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: [],
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "mode", type: '"hover" | "loop"', default: '"hover"' },
     { name: "duration", type: "number", default: "1.1", description: "Seconds per sweep." },
     { name: "color", type: "string" },

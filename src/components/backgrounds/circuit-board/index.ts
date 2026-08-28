@@ -1,2 +1,2 @@
-export { CircuitBoard } from "./CircuitBoard";
+export * from "./CircuitBoard";
 export { circuitBoardMeta } from "./CircuitBoard.meta";

@@ -16,6 +16,7 @@ export const scrollVelocityMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "Items to repeat along the track." },
     { name: "baseSpeed", type: "number", default: "40", description: "px per second at rest." },
     { name: "boost", type: "number", default: "4", description: "Velocity multiplier ceiling." },
     { name: "direction", type: "1 | -1", default: "1" },

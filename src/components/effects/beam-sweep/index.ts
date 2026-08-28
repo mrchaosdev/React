@@ -1,2 +1,2 @@
-export { BeamSweep } from "./BeamSweep";
+export * from "./BeamSweep";
 export { beamSweepMeta } from "./BeamSweep.meta";

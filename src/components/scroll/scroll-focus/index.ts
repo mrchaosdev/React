@@ -1,2 +1,2 @@
-export { ScrollFocus } from "./ScrollFocus";
+export * from "./ScrollFocus";
 export { scrollFocusMeta } from "./ScrollFocus.meta";

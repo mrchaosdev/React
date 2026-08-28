@@ -1,2 +1,2 @@
-export { RetroGrid } from "./RetroGrid";
+export * from "./RetroGrid";
 export { retroGridMeta } from "./RetroGrid.meta";

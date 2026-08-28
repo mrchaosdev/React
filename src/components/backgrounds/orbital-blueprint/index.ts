@@ -1,2 +1,2 @@
-export { OrbitalBlueprint } from "./OrbitalBlueprint";
+export * from "./OrbitalBlueprint";
 export { orbitalBlueprintMeta } from "./OrbitalBlueprint.meta";

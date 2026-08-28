@@ -1,2 +1,2 @@
-export { LightRays } from "./LightRays";
+export * from "./LightRays";
 export { lightRaysMeta } from "./LightRays.meta";

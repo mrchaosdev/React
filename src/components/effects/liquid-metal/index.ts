@@ -1,2 +1,2 @@
-export { LiquidMetal } from "./LiquidMetal";
+export * from "./LiquidMetal";
 export { liquidMetalMeta } from "./LiquidMetal.meta";

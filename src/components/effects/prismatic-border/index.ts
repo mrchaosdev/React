@@ -1,2 +1,2 @@
-export { PrismaticBorder } from "./PrismaticBorder";
+export * from "./PrismaticBorder";
 export { prismaticBorderMeta } from "./PrismaticBorder.meta";

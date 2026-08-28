@@ -1,2 +1,2 @@
-export { MorphingFrame } from "./MorphingFrame";
+export * from "./MorphingFrame";
 export { morphingFrameMeta } from "./MorphingFrame.meta";

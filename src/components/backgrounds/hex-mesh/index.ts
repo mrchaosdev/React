@@ -1,2 +1,2 @@
-export { HexMesh } from "./HexMesh";
+export * from "./HexMesh";
 export { hexMeshMeta } from "./HexMesh.meta";

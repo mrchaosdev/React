@@ -15,6 +15,7 @@ export const rippleMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: [],
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "color", type: "string", description: "Any CSS colour; defaults to a translucent foreground." },
     { name: "duration", type: "number", default: "600", description: "ms." },
     { name: "disabled", type: "boolean", default: "false" },

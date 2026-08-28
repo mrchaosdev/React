@@ -1,2 +1,2 @@
-export { DashboardSidebar } from "./DashboardSidebar";
+export * from "./DashboardSidebar";
 export { dashboardSidebarMeta } from "./DashboardSidebar.meta";

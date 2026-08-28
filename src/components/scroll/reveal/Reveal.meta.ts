@@ -16,6 +16,7 @@ export const revealMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The content to reveal." },
     { name: "direction", type: '"up" | "down" | "left" | "right" | "none"', default: '"up"' },
     { name: "distance", type: "number", default: "24" },
     { name: "delay", type: "number", default: "0" },

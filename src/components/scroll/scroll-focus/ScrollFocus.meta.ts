@@ -15,6 +15,7 @@ export const scrollFocusMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The content to bring into focus." },
     { name: "children", type: "ReactNode | ReactNode[]" },
     { name: "container", type: "RefObject<HTMLElement | null>" },
     { name: "blur", type: "number", default: "8" },

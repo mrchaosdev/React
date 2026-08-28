@@ -1,0 +1,35 @@
+import type { ComponentMeta } from "@/types/component";
+
+export const splashCursorMeta: ComponentMeta = {
+  id: "splash-cursor",
+  name: "Splash Cursor",
+  description:
+    "ReactBits-style WebGL fluid cursor with dye splats, dissipation, shading, rainbow mode and custom color.",
+  category: "cursor",
+  tags: ["cursor", "splash", "fluid", "webgl", "shader", "reactbits"],
+  engine: "mixed",
+  difficulty: "hard",
+  status: "stable",
+  performance: "heavy",
+  mobile: "disabled",
+  reducedMotion: true,
+  dependencies: [],
+  featured: true,
+  props: [
+    { name: "SIM_RESOLUTION", type: "number", default: "128" },
+    { name: "DYE_RESOLUTION", type: "number", default: "1024" },
+    { name: "DENSITY_DISSIPATION", type: "number", default: "3.5" },
+    { name: "VELOCITY_DISSIPATION", type: "number", default: "2" },
+    { name: "PRESSURE", type: "number", default: "0.1" },
+    { name: "PRESSURE_ITERATIONS", type: "number", default: "20" },
+    { name: "CURL", type: "number", default: "3" },
+    { name: "SPLAT_RADIUS", type: "number", default: "0.22" },
+    { name: "SPLAT_FORCE", type: "number", default: "6000" },
+    { name: "SHADING", type: "boolean", default: "true" },
+    { name: "RAINBOW_MODE", type: "boolean", default: "true" },
+    { name: "COLOR", type: "string", default: "#ff0000" },
+    { name: "contained", type: "boolean", default: "false" },
+  ],
+  a11y: ["Decorative canvas is aria-hidden"],
+  notes: ["API mirrors ReactBits SplashCursor while implemented as a compact Chaos UI WebGL feedback simulation."],
+};

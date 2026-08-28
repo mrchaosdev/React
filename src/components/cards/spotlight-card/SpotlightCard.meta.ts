@@ -16,6 +16,7 @@ export const spotlightCardMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "Card content." },
     { name: "tilt", type: "boolean", default: "true" },
     { name: "glow", type: "boolean", default: "true" },
     { name: "beam", type: "boolean", default: "false" },

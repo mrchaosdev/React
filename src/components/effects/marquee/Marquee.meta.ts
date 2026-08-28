@@ -16,6 +16,7 @@ export const marqueeMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "Items to repeat along the track." },
     { name: "speed", type: "number", default: "28", description: "Seconds per pass." },
     { name: "direction", type: '"left" | "right" | "up" | "down"', default: '"left"' },
     { name: "pauseOnHover", type: "boolean", default: "true" },

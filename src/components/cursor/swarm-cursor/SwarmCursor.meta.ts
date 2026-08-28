@@ -16,6 +16,13 @@ export const swarmCursorMeta: ComponentMeta = {
   dependencies: ["ogl"],
   featured: true,
   inspiredBy: ["React Bits — SwarmCursor"],
+  usage: `  return (
+    <div style={{ position: "relative", width: "100%", height: 400 }}>
+      <SwarmCursor color="#ffffff" accentColor="#67e8f9" scatterOnClick>
+        <p>Move the pointer here</p>
+      </SwarmCursor>
+    </div>
+  );`,
   props: [
     { name: "color", type: "string", default: "#ffffff" },
     { name: "accentColor", type: "string", default: "#ffffff" },

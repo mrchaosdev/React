@@ -15,6 +15,7 @@ export const horizontalScrollMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The panels to scroll through." },
     { name: "children", type: "ReactNode" },
     { name: "height", type: "number", default: "460" },
     { name: "scrollDistance", type: "number", default: "2.4" },

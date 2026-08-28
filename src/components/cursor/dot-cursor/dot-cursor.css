@@ -1,0 +1,62 @@
+.chaos-dot-cursor {
+  pointer-events: none;
+  inset: 0;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  mix-blend-mode: screen;
+}
+
+.chaos-dot-cursor.is-fixed {
+  position: fixed;
+}
+
+.chaos-dot-cursor.is-contained {
+  position: absolute;
+}
+
+.chaos-dot-cursor.is-visible {
+  opacity: 1;
+}
+
+.chaos-dot-cursor__dot,
+.chaos-dot-cursor__ring,
+.chaos-dot-cursor__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  will-change: transform, width, height;
+}
+
+.chaos-dot-cursor__dot {
+  background: white;
+  box-shadow:
+    0 0 14px var(--dc-color),
+    0 0 34px color-mix(in oklab, var(--dc-color) 72%, transparent);
+}
+
+.chaos-dot-cursor__ring {
+  border: 1px solid color-mix(in oklab, var(--dc-color) 76%, transparent);
+  box-shadow:
+    0 0 20px color-mix(in oklab, var(--dc-color) 38%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--dc-secondary) 18%, transparent);
+  transition: border-color 180ms ease, opacity 180ms ease;
+  opacity: 0.78;
+}
+
+.chaos-dot-cursor__glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--dc-color) 42%, transparent), color-mix(in oklab, var(--dc-secondary) 18%, transparent) 42%, transparent 72%);
+  filter: blur(14px);
+  opacity: 0.55;
+  transition: opacity 180ms ease;
+}
+
+.chaos-dot-cursor.is-hovering .chaos-dot-cursor__ring {
+  border-color: white;
+  opacity: 0.95;
+}
+
+.chaos-dot-cursor.is-hovering .chaos-dot-cursor__glow {
+  opacity: 0.85;
+}

@@ -16,6 +16,17 @@ export const scrollExpandMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   inspiredBy: ["React Bits — ScrollExpand"],
+  usage: `  return (
+    <ScrollExpand
+      src="/hero.jpg"
+      title="Built to scale"
+      scrollHint="Scroll"
+      useWindowScroll
+    >
+      <h2>Every pixel, everywhere</h2>
+      <p>The frame opens up as you scroll and hands the whole stage to your media.</p>
+    </ScrollExpand>
+  );`,
   props: [
     { name: "src", type: "string", description: "Image or video URL." },
     { name: "mediaType", type: '"image" | "video"', default: "image" },

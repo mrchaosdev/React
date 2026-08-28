@@ -1,2 +1,2 @@
-export { OrbitalGlow } from "./OrbitalGlow";
+export * from "./OrbitalGlow";
 export { orbitalGlowMeta } from "./OrbitalGlow.meta";

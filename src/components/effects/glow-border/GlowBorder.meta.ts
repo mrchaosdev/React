@@ -16,6 +16,7 @@ export const glowBorderMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "color", type: "string", default: "var(--primary)" },
     { name: "secondaryColor", type: "string", default: "var(--secondary)" },
     { name: "width", type: "number", default: "1" },

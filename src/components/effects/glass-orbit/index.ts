@@ -1,2 +1,2 @@
-export { GlassOrbit } from "./GlassOrbit";
+export * from "./GlassOrbit";
 export { glassOrbitMeta } from "./GlassOrbit.meta";

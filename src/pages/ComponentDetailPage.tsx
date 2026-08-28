@@ -10,9 +10,50 @@ import { CodeBlock } from "@/components/site/CodeBlock";
 import { MetaChips } from "@/components/site/MetaChips";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import NotFoundPage from "./NotFoundPage";
+import type { PropDoc } from "@/types/component";
 
 type SourceFile = { file: string; code: string; lang: string };
 type SourceTab = SourceFile & { label: string; kind: "usage" | "tsx" | "css" | "meta" | "other" };
+
+function guessPropValue(prop: PropDoc): string {
+  if (/=>/.test(prop.type)) return `${prop.name}={() => {}}`;
+  if (/boolean/.test(prop.type)) return prop.name;
+  if (/\[\]/.test(prop.type)) return `${prop.name}={[]}`;
+  if (/\bnumber\b/.test(prop.type)) return `${prop.name}={0}`;
+  if (/^"[^"]*"(\s*\|\s*"[^"]*")*$/.test(prop.type.trim())) {
+    const first = prop.type.split("|")[0].trim().replace(/"/g, "");
+    return `${prop.name}="${first}"`;
+  }
+  if (/\bstring\b/.test(prop.type)) return `${prop.name}="..."`;
+  // ReactNode, callbacks, or anything else unguessable — a placeholder
+  // string is a valid value for all of these (ReactNode includes string;
+  // an unused callback prop is harmless), and unlike a bare comment inside
+  // `{}`, it's never invalid JSX in attribute position.
+  return `${prop.name}="..."`;
+}
+
+/**
+ * Fallback when a component's meta has no `usage` override: bare `<Name />`
+ * only compiles when every prop is optional or defaulted. `meta.props`
+ * already tracks which ones have a `default` — anything without one is
+ * required, so this fills those in with a type-guessed placeholder instead
+ * of shipping a Usage tab that doesn't actually work.
+ */
+function buildFallbackUsage(name: string, props: PropDoc[] = []): string {
+  const required = props.filter((p) => p.default === undefined && p.name !== "children");
+  const hasChildren = props.some((p) => p.name === "children" && p.default === undefined);
+
+  const attrs = required.map(guessPropValue);
+  const attrsBlock = attrs.length ? `\n      ${attrs.join("\n      ")}\n    ` : "";
+
+  if (hasChildren) {
+    return `  return (\n    <${name}${attrsBlock}>\n      Content\n    </${name}>\n  );`;
+  }
+  if (attrs.length) {
+    return `  return (\n    <${name}${attrsBlock}/>\n  );`;
+  }
+  return `  return <${name} />;`;
+}
 
 export default function ComponentDetailPage() {
   const { id = "" } = useParams();
@@ -47,7 +88,8 @@ export default function ComponentDetailPage() {
   const next = siblings[siblingIndex + 1];
   const componentName = meta.name.replace(/\s+/g, "");
   const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
-  const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n  return <${componentName} />;\n}`;
+  const usageBody = meta.usage ?? buildFallbackUsage(componentName, meta.props);
+  const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`;
   const sourceTabs: SourceTab[] = [
     { file: "usage.tsx", code: usageSource, lang: "tsx", label: "Usage", kind: "usage" },
     ...sources.map((source) => ({

@@ -16,6 +16,7 @@ export const spotlightMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "color", type: "string", default: "var(--primary)" },
     { name: "size", type: "number", default: "380", description: "Diameter of the light, in px." },
     { name: "intensity", type: "number", default: "0.16" },

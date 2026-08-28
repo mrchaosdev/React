@@ -1,2 +1,2 @@
-export { WaveField } from "./WaveField";
+export * from "./WaveField";
 export { waveFieldMeta } from "./WaveField.meta";

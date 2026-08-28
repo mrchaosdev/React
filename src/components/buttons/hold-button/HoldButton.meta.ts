@@ -15,6 +15,7 @@ export const holdButtonMeta: ComponentMeta = {
   reducedMotion: false,
   dependencies: ["lucide-react"],
   props: [
+    { name: "children", type: "ReactNode", description: "Button label." },
     { name: "duration", type: "number", default: "1.2", description: "Seconds to hold before confirming." },
     { name: "onConfirm", type: "() => void" },
     { name: "confirmLabel", type: "ReactNode", default: '"Confirmed"' },

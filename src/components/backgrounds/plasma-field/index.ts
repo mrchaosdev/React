@@ -1,2 +1,2 @@
-export { PlasmaField } from "./PlasmaField";
+export * from "./PlasmaField";
 export { plasmaFieldMeta } from "./PlasmaField.meta";

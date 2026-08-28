@@ -1,2 +1,2 @@
-export { SignalWaves } from "./SignalWaves";
+export * from "./SignalWaves";
 export { signalWavesMeta } from "./SignalWaves.meta";

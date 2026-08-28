@@ -16,6 +16,7 @@ export const magneticMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "strength", type: "number", default: "0.35" },
     { name: "padding", type: "number", default: "24", description: "Extra hit area in px." },
     { name: "stiffness", type: "number", default: "220" },

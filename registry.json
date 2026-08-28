@@ -73,6 +73,19 @@
       ]
     },
     {
+      "name": "beam-sweep",
+      "type": "registry:component",
+      "title": "Beam Sweep",
+      "description": "A cinematic diagonal beam sweep overlay for cards and buttons.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/beam-sweep/BeamSweep.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "blur-text",
       "type": "registry:component",
       "title": "Blur Text",
@@ -83,6 +96,21 @@
       "files": [
         {
           "path": "src/components/text/blur-text/BlurText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "bokeh-field",
+      "type": "registry:component",
+      "title": "Bokeh Field",
+      "description": "A cinematic depth field of defocused optical discs, lens rings, fine grain and subtle pointer parallax.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/bokeh-field/BokehField.tsx",
           "type": "registry:component"
         }
       ]
@@ -146,6 +174,34 @@
       ]
     },
     {
+      "name": "chromatic-glitch",
+      "type": "registry:component",
+      "title": "Chromatic Glitch",
+      "description": "RGB split glitch wrapper for headings and labels.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/chromatic-glitch/ChromaticGlitch.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "circuit-board",
+      "type": "registry:component",
+      "title": "Circuit Board",
+      "description": "A living PCB field with routed traces, traveling packets, scan light and pointer-local activation.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/circuit-board/CircuitBoard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "container",
       "type": "registry:component",
       "title": "Container",
@@ -174,6 +230,22 @@
       ]
     },
     {
+      "name": "dashboard-sidebar",
+      "type": "registry:component",
+      "title": "Dashboard Sidebar",
+      "description": "A collapsible product sidebar with grouped navigation, badges, active state and a composable account footer.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/dashboard-sidebar/DashboardSidebar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "depth-carousel",
       "type": "registry:component",
       "title": "Depth Carousel",
@@ -184,6 +256,19 @@
       "files": [
         {
           "path": "src/components/media/depth-carousel/DepthCarousel.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "depth-lines",
+      "type": "registry:component",
+      "title": "Depth Lines",
+      "description": "Layered parallax line field for technical panels.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/depth-lines/DepthLines.tsx",
           "type": "registry:component"
         }
       ]
@@ -222,7 +307,7 @@
       "name": "dot-cursor",
       "type": "registry:component",
       "title": "Dot Cursor",
-      "description": "Two-part custom cursor: an exact-tracking dot plus a spring-trailing ring that grows over interactive elements.",
+      "description": "Premium luminous cursor with exact dot, spring ring, soft glow field and interactive hover expansion.",
       "dependencies": [
         "motion"
       ],
@@ -247,6 +332,19 @@
       ]
     },
     {
+      "name": "energy-field",
+      "type": "registry:component",
+      "title": "Energy Field",
+      "description": "Animated energy border with electric corner flares.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/energy-field/EnergyField.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "flip-card",
       "type": "registry:component",
       "title": "Flip Card",
@@ -255,6 +353,50 @@
       "files": [
         {
           "path": "src/components/cards/flip-card/FlipCard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "floating-rail",
+      "type": "registry:component",
+      "title": "Floating Rail",
+      "description": "A compact floating icon rail that expands into labelled navigation on hover or keyboard focus.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/floating-rail/FloatingRail.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "glass-navbar",
+      "type": "registry:component",
+      "title": "Glass Navbar",
+      "description": "A responsive floating glass navbar with a spring-driven active pill and animated mobile navigation sheet.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/glass-navbar/GlassNavbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "glass-orbit",
+      "type": "registry:component",
+      "title": "Glass Orbit",
+      "description": "Glassmorphism orbital dots circling around any content block.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/glass-orbit/GlassOrbit.tsx",
           "type": "registry:component"
         }
       ]
@@ -331,6 +473,21 @@
       ]
     },
     {
+      "name": "hex-mesh",
+      "type": "registry:component",
+      "title": "Hex Mesh",
+      "description": "A responsive honeycomb lattice with illuminated cell faces and waves that radiate from the pointer.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/hex-mesh/HexMesh.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "hold-button",
       "type": "registry:component",
       "title": "Hold Button",
@@ -341,6 +498,34 @@
       "files": [
         {
           "path": "src/components/buttons/hold-button/HoldButton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "hologram-card",
+      "type": "registry:component",
+      "title": "Hologram Card",
+      "description": "A high-impact holographic wrapper with grid glare, chromatic shine and animated bloom.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/hologram-card/HologramCard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "horizontal-scroll",
+      "type": "registry:component",
+      "title": "Horizontal Scroll",
+      "description": "A pinned gallery that converts a contained vertical scroll into smooth horizontal travel with progress feedback.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/horizontal-scroll/HorizontalScroll.tsx",
           "type": "registry:component"
         }
       ]
@@ -376,6 +561,34 @@
       ]
     },
     {
+      "name": "kinetic-grid",
+      "type": "registry:component",
+      "title": "Kinetic Grid",
+      "description": "A CSS perspective grid tunnel with layered moving planes for cyber-style hero panels.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/kinetic-grid/KineticGrid.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "light-rays",
+      "type": "registry:component",
+      "title": "Light Rays",
+      "description": "Volumetric light shafts with layered atmospheric noise, floating dust and a pointer-steered source.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/light-rays/LightRays.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "line-reveal-text",
       "type": "registry:component",
       "title": "Line Reveal Text",
@@ -399,6 +612,19 @@
       "files": [
         {
           "path": "src/components/navigation/line-sidebar/LineSidebar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "liquid-metal",
+      "type": "registry:component",
+      "title": "Liquid Metal",
+      "description": "A glossy animated metallic text effect with flowing highlights and chromatic reflections.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/liquid-metal/LiquidMetal.tsx",
           "type": "registry:component"
         }
       ]
@@ -461,6 +687,32 @@
       ]
     },
     {
+      "name": "morphing-frame",
+      "type": "registry:component",
+      "title": "Morphing Frame",
+      "description": "Soft animated blob frame wrapper for images and profile cards.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/morphing-frame/MorphingFrame.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "neon-rings",
+      "type": "registry:component",
+      "title": "Neon Rings",
+      "description": "Pulsing concentric neon rings for badges, avatars and hero ornaments.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/neon-rings/NeonRings.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "noise",
       "type": "registry:component",
       "title": "Noise",
@@ -469,6 +721,34 @@
       "files": [
         {
           "path": "src/components/backgrounds/noise/Noise.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "orbital-blueprint",
+      "type": "registry:component",
+      "title": "Orbital Blueprint",
+      "description": "A shaded procedural planet with atmospheric rim light, animated orbit tracks, telemetry grid and stars.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/orbital-blueprint/OrbitalBlueprint.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "orbital-glow",
+      "type": "registry:component",
+      "title": "Orbital Glow",
+      "description": "A lightweight ambient glow wrapper with two blurred color orbs orbiting behind the content.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/orbital-glow/OrbitalGlow.tsx",
           "type": "registry:component"
         }
       ]
@@ -502,6 +782,45 @@
       ]
     },
     {
+      "name": "pixel-burst",
+      "type": "registry:component",
+      "title": "Pixel Burst",
+      "description": "Pixel particles bursting from the surface on hover.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/pixel-burst/PixelBurst.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "plasma-field",
+      "type": "registry:component",
+      "title": "Plasma Field",
+      "description": "A shader-like animated plasma background built only with layered CSS gradients.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/backgrounds/plasma-field/PlasmaField.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "prismatic-border",
+      "type": "registry:component",
+      "title": "Prismatic Border",
+      "description": "An animated chromatic border wrapper powered by a rotating conic gradient and isolated CSS.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/prismatic-border/PrismaticBorder.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "progress-bar",
       "type": "registry:component",
       "title": "Progress Bar",
@@ -523,6 +842,34 @@
       "files": [
         {
           "path": "src/components/effects/progressive-blur/ProgressiveBlur.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "radar-ping",
+      "type": "registry:component",
+      "title": "Radar Ping",
+      "description": "Radar scanner sweep with concentric targeting rings.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/radar-ping/RadarPing.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "retro-grid",
+      "type": "registry:component",
+      "title": "Retro Grid",
+      "description": "An endless perspective grid with a striped synthwave sun, horizon bloom and a sparse star field.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/retro-grid/RetroGrid.tsx",
           "type": "registry:component"
         }
       ]
@@ -571,6 +918,19 @@
       ]
     },
     {
+      "name": "scanline-overlay",
+      "type": "registry:component",
+      "title": "Scanline Overlay",
+      "description": "A CRT-style overlay with fine scanlines and a slow vertical light sweep for terminal surfaces.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/scanline-overlay/ScanlineOverlay.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "scramble-text",
       "type": "registry:component",
       "title": "Scramble Text",
@@ -592,6 +952,36 @@
       "files": [
         {
           "path": "src/components/scroll/scroll-expand/ScrollExpand.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-focus",
+      "type": "registry:component",
+      "title": "Scroll Focus",
+      "description": "Children sharpen, brighten and grow as they pass the viewport centre, then dissolve back into depth.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/scroll-focus/ScrollFocus.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-highlight",
+      "type": "registry:component",
+      "title": "Scroll Highlight",
+      "description": "A paragraph resolves word by word with colour, lift and blur mapped directly to scroll progress.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/scroll-highlight/ScrollHighlight.tsx",
           "type": "registry:component"
         }
       ]
@@ -694,6 +1084,19 @@
       ]
     },
     {
+      "name": "signal-waves",
+      "type": "registry:component",
+      "title": "Signal Waves",
+      "description": "Broadcast-style signal rings expanding from the center.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/signal-waves/SignalWaves.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:component",
       "title": "Skeleton",
@@ -728,6 +1131,19 @@
       "files": [
         {
           "path": "src/components/loaders/spinner/Spinner.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "splash-cursor",
+      "type": "registry:component",
+      "title": "Splash Cursor",
+      "description": "ReactBits-style WebGL fluid cursor with dye splats, dissipation, shading, rainbow mode and custom color.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/cursor/splash-cursor/SplashCursor.tsx",
           "type": "registry:component"
         }
       ]
@@ -784,6 +1200,21 @@
       "files": [
         {
           "path": "src/components/cards/spotlight-card/SpotlightCard.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "spotlight-navbar",
+      "type": "registry:component",
+      "title": "Spotlight Navbar",
+      "description": "A compact dark navigation pill with pointer-local illumination and a spring-mounted active capsule.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/navigation/spotlight-navbar/SpotlightNavbar.tsx",
           "type": "registry:component"
         }
       ]
@@ -847,11 +1278,28 @@
       ]
     },
     {
+      "name": "topographic-lines",
+      "type": "registry:component",
+      "title": "Topographic Lines",
+      "description": "Procedural terrain contours with layered elevation, film grain and a pointer-driven pressure ripple.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/topographic-lines/TopographicLines.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "trail-cursor",
       "type": "registry:component",
       "title": "Trail Cursor",
-      "description": "Canvas ribbon that chases the pointer, tapering as it goes. Window-wide or confined to a box.",
-      "dependencies": [],
+      "description": "Shader-based glow/smoke cursor trail with custom colors, taper, pulse, hotspot and idle fade.",
+      "dependencies": [
+        "ogl"
+      ],
       "files": [
         {
           "path": "src/components/cursor/trail-cursor/TrailCursor.tsx",
@@ -868,6 +1316,21 @@
       "files": [
         {
           "path": "src/components/text/typewriter-text/TypewriterText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "wave-field",
+      "type": "registry:component",
+      "title": "Wave Field",
+      "description": "Eleven luminous filaments flow through a warped spectral field and bend softly toward the pointer.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/backgrounds/wave-field/WaveField.tsx",
           "type": "registry:component"
         }
       ]

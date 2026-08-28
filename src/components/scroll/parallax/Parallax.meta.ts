@@ -15,6 +15,7 @@ export const parallaxMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: ["motion"],
   props: [
+    { name: "children", type: "ReactNode", description: "The content to parallax." },
     { name: "speed", type: "number", default: "0.25" },
     { name: "axis", type: '"y" | "x"', default: '"y"' },
     { name: "zoom", type: "number", default: "0" },

@@ -15,6 +15,11 @@ export const globeMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: ["three", "@react-three/fiber", "@react-three/drei"],
   featured: true,
+  usage: `  return (
+    <div className="size-80">
+      <Globe />
+    </div>
+  );`,
   props: [
     { name: "points", type: "number", default: "900", description: "Dots on the sphere surface." },
     { name: "radius", type: "number", default: "1.6" },

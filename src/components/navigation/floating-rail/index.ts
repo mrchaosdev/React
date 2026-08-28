@@ -1,2 +1,2 @@
-export { FloatingRail } from "./FloatingRail";
+export * from "./FloatingRail";
 export { floatingRailMeta } from "./FloatingRail.meta";

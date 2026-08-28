@@ -15,6 +15,7 @@ export const shimmerTextMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: [],
   props: [
+    { name: "children", type: "ReactNode", description: "The text to render." },
     { name: "speed", type: "number", default: "2.6", description: "Seconds per sweep." },
     { name: "color", type: "string", default: "var(--muted)" },
     { name: "shineColor", type: "string", default: "var(--foreground)" },

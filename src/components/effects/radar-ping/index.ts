@@ -1,2 +1,2 @@
-export { RadarPing } from "./RadarPing";
+export * from "./RadarPing";
 export { radarPingMeta } from "./RadarPing.meta";

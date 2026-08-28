@@ -16,6 +16,7 @@ export const gradientTextMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The text to render." },
     { name: "colors", type: "string[]", default: "[primary, secondary, accent]" },
     { name: "speed", type: "number", default: "6", description: "Seconds per loop." },
     { name: "animate", type: "boolean", default: "true" },

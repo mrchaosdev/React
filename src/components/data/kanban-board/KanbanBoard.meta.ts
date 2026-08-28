@@ -15,6 +15,15 @@ export const kanbanBoardMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: ["motion"],
   featured: true,
+  usage: `  return (
+    <KanbanBoard
+      columns={[
+        { id: "todo", title: "To do", cards: [{ id: "1", title: "Sketch the empty states" }] },
+        { id: "doing", title: "In progress", cards: [] },
+        { id: "done", title: "Done", cards: [] },
+      ]}
+    />
+  );`,
   props: [
     { name: "columns", type: "KanbanColumnData[]", description: "Initial board state — { id, title, cards }[]." },
     { name: "onChange", type: "(columns: KanbanColumnData[]) => void", description: "Fires after any reorder or cross-column move." },

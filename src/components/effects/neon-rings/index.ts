@@ -1,2 +1,2 @@
-export { NeonRings } from "./NeonRings";
+export * from "./NeonRings";
 export { neonRingsMeta } from "./NeonRings.meta";

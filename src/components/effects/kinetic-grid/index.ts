@@ -1,2 +1,2 @@
-export { KineticGrid } from "./KineticGrid";
+export * from "./KineticGrid";
 export { kineticGridMeta } from "./KineticGrid.meta";

@@ -16,6 +16,7 @@ export const tiltMeta: ComponentMeta = {
   dependencies: ["motion"],
   featured: true,
   props: [
+    { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "max", type: "number", default: "12", description: "Max rotation in degrees." },
     { name: "scale", type: "number", default: "1.02" },
     { name: "perspective", type: "number", default: "900" },

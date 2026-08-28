@@ -15,6 +15,14 @@ export const card3DMeta: ComponentMeta = {
   reducedMotion: true,
   dependencies: ["motion"],
   featured: true,
+  usage: `  return (
+    <Card3D
+      className="h-64 w-52"
+      layers={[<Sparkles key="icon" className="mt-8 ml-8 size-6" />]}
+    >
+      <div className="size-full rounded-2xl bg-gradient-to-br from-purple-500 to-cyan-400" />
+    </Card3D>
+  );`,
   props: [
     { name: "children", type: "ReactNode", description: "The flat backdrop plane." },
     { name: "layers", type: "ReactNode[]", description: "Content planes, nearest-to-viewer last." },

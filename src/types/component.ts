@@ -52,6 +52,13 @@ export type ComponentMeta = {
   reducedMotion: boolean;
   dependencies: string[];
   props?: PropDoc[];
+  /**
+   * JSX body for the generated Usage tab, in place of the default bare
+   * `<Name />`. Needed whenever that default wouldn't actually work —
+   * a required prop with no default, or a component that only renders
+   * meaningfully inside a sized wrapper.
+   */
+  usage?: string;
   featured?: boolean;
   inspiredBy?: string[];
   a11y?: string[];
