@@ -20,6 +20,8 @@ const demoModules = import.meta.glob("../components/**/*.demo.tsx") as Record<
 
 const sourceModules = import.meta.glob([
   "../components/**/*.{tsx,ts,css}",
+  "../components/**/*.html",
+  "../components/**/*.prompt.md",
   "../hooks/useBackgroundShader.ts",
 ], {
   query: "?raw",
@@ -37,6 +39,8 @@ function isMeta(value: unknown): value is ComponentMeta {
 
 function langOf(file: string) {
   if (file.endsWith(".css")) return "css";
+  if (file.endsWith(".html")) return "html";
+  if (file.endsWith(".prompt.md")) return "markdown";
   if (file.endsWith(".tsx")) return "tsx";
   return "ts";
 }

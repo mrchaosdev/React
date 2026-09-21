@@ -174,6 +174,19 @@
       ]
     },
     {
+      "name": "chaos-sphere",
+      "type": "registry:component",
+      "title": "Chaos Sphere",
+      "description": "A pulsing AI orb built from a Fibonacci dot lattice, with travelling ripples, LED colour cycles and drag-to-rotate interaction.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/3d/chaos-sphere/ChaosSphere.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "chromatic-glitch",
       "type": "registry:component",
       "title": "Chromatic Glitch",

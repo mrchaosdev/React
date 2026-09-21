@@ -1,0 +1,459 @@
+<!--
+  Chaos Sphere — dependency-free HTML/CSS/JS
+
+  Configuration lives on the host element. Change data-bpm, data-amplitude,
+  data-tone, data-points, data-busy or data-led before this script runs.
+
+  Runtime API:
+    const host = document.querySelector("[data-chaos-sphere]");
+    host.chaosSphere.setState({ bpm: 104, busy: true, led: true });
+    host.chaosSphere.fireRipple();
+    host.chaosSphere.destroy();
+-->
+
+<style>
+  .chaos-sphere-html {
+    --sphere-primary: var(--primary, #994ff3);
+    --sphere-secondary: var(--secondary, #4fc4cf);
+    --sphere-accent: var(--accent, #fbdd74);
+    --sphere-foreground: var(--foreground, #fffffe);
+    --sphere-muted: var(--muted, #a3a3a3);
+
+    position: relative;
+    width: 100%;
+    height: 320px;
+  }
+
+  .chaos-sphere-html canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .chaos-sphere-html canvas:active {
+    cursor: grabbing;
+  }
+</style>
+
+<div
+  class="chaos-sphere-html"
+  data-chaos-sphere
+  data-bpm="88"
+  data-amplitude="0.075"
+  data-tone="neutral"
+  data-points="950"
+  data-busy="true"
+  data-led="true"
+  role="img"
+  aria-label="Animated AI pulse sphere"
+>
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  (() => {
+    const WAVE_TRAVEL = 0.26;
+    const BASE_TILT = -0.38;
+    const DRIFT_PER_SECOND = 0.19;
+    const RIPPLE_SECONDS = 1.1;
+    const DRAG_FRICTION = 0.94;
+
+    document.querySelectorAll("[data-chaos-sphere]").forEach(createSphere);
+
+    function createSphere(host) {
+      if (host.chaosSphere) return;
+
+      const canvas = host.querySelector("canvas");
+      const context = canvas && canvas.getContext("2d");
+      if (!canvas || !context) return;
+
+      const state = {
+        bpm: numberData(host, "bpm", 64),
+        amplitude: numberData(host, "amplitude", 0.06),
+        tone: toneData(host.dataset.tone),
+        points: numberData(host, "points", 950),
+        busy: booleanData(host, "busy", false),
+        led: booleanData(host, "led", true),
+      };
+      const pointer = {
+        spin: 0,
+        velocity: 0,
+        tilt: 0,
+        targetTilt: 0,
+        dragging: false,
+        lastX: 0,
+      };
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let reduced = motionQuery.matches;
+      let palette = readPalette(host);
+      let ramps = buildRamps(palette, isLightMode());
+      let lattice = buildLattice(responsivePointCount(state.points));
+      let width = 0;
+      let height = 0;
+      let frame = 0;
+      let inView = true;
+      let pageVisible = !document.hidden;
+      let destroyed = false;
+      let impulseAt = -Infinity;
+      let previousTime = performance.now();
+      const startedAt = previousTime;
+
+      function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function render(now) {
+        if (destroyed) return;
+
+        const light = isLightMode();
+        const elapsed = (now - startedAt) / 1000;
+        const delta = Math.min(0.05, Math.max(0, (now - previousTime) / 1000));
+        previousTime = now;
+        const cycleMs = (60 / Math.max(state.bpm, 1)) * 1000;
+        const cyclePhase = reduced ? 0.5 : (elapsed * 1000) / cycleMs;
+
+        if (!reduced && !pointer.dragging) {
+          pointer.spin += DRIFT_PER_SECOND * delta + pointer.velocity * delta * 60;
+          pointer.velocity *= Math.pow(DRAG_FRICTION, delta * 60);
+        }
+        pointer.tilt += (pointer.targetTilt - pointer.tilt) * Math.min(1, delta * 5);
+
+        const spin = reduced ? 0.6 : pointer.spin;
+        const tilt = BASE_TILT + pointer.tilt;
+        const radius = Math.min(width, height) * 0.4;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const rippleAge = (now - impulseAt) / 1000 / RIPPLE_SECONDS;
+        const rippleActive = !reduced && rippleAge >= 0 && rippleAge <= 1;
+        const restingLift = state.busy && !reduced ? 0.18 : 0;
+        const cosSpin = Math.cos(spin);
+        const sinSpin = Math.sin(spin);
+        const cosTilt = Math.cos(tilt);
+        const sinTilt = Math.sin(tilt);
+
+        context.clearRect(0, 0, width, height);
+
+        for (const point of lattice) {
+          const localPhase = wrap(cyclePhase - point.delay * WAVE_TRAVEL);
+          const beat = reduced ? 0 : heartbeat(localPhase);
+          const ripple = rippleActive ? band(rippleAge - point.delay) : 0;
+          const swell = 1 + state.amplitude * beat + 0.05 * ripple;
+          const spunX = point.x * cosSpin + point.z * sinSpin;
+          const spunZ = -point.x * sinSpin + point.z * cosSpin;
+          const tiltedY = point.y * cosTilt - spunZ * sinTilt;
+          const tiltedZ = point.y * sinTilt + spunZ * cosTilt;
+          const depth = Math.pow((tiltedZ + 1) / 2, light ? 1.4 : 1.6);
+          const energy = beat + ripple + restingLift;
+          const toneChannels = palette[state.tone];
+          const lightTone = state.tone === "neutral" ? palette.ink : toneChannels;
+          const surface = state.led
+            ? ledColour(ramps[state.tone], localPhase)
+            : light
+              ? lightTone
+              : toneChannels;
+          const channels = mixChannels(
+            palette.muted,
+            ripple > 0.15 ? palette.accent : surface,
+            (light ? 0.38 : 0.2) + depth * (light ? 0.5 : 0.55) + energy * 0.25,
+          );
+          const alpha = Math.min(
+            1,
+            ((light ? 0.34 : 0.08) + depth * (light ? 0.66 : 0.92)) *
+              ((light ? 0.94 : 0.7) + energy * 0.3),
+          );
+          const size = ((light ? 1.1 : 0.75) + depth * (light ? 2.25 : 2.05)) *
+            (1 + energy * 0.4);
+
+          context.fillStyle = `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${alpha.toFixed(3)})`;
+          context.beginPath();
+          context.arc(
+            centerX + spunX * radius * swell,
+            centerY - tiltedY * radius * swell,
+            size,
+            0,
+            Math.PI * 2,
+          );
+          context.fill();
+        }
+
+        drawRing(
+          context,
+          centerX,
+          centerY,
+          radius,
+          state.amplitude,
+          cyclePhase,
+          light ? palette.ink : palette.accent,
+          reduced,
+          rippleActive ? rippleAge : null,
+          light,
+        );
+
+        if (!reduced && inView && pageVisible) frame = requestAnimationFrame(render);
+      }
+
+      function start() {
+        cancelAnimationFrame(frame);
+        previousTime = performance.now();
+        if (reduced) render(previousTime);
+        else if (inView && pageVisible) frame = requestAnimationFrame(render);
+      }
+
+      function setState(next) {
+        if (!next || typeof next !== "object") return;
+        if (Number.isFinite(next.bpm)) state.bpm = next.bpm;
+        if (Number.isFinite(next.amplitude)) state.amplitude = next.amplitude;
+        if (["positive", "negative", "neutral"].includes(next.tone)) state.tone = next.tone;
+        if (typeof next.busy === "boolean") state.busy = next.busy;
+        if (typeof next.led === "boolean") state.led = next.led;
+        if (Number.isFinite(next.points) && next.points !== state.points) {
+          state.points = next.points;
+          lattice = buildLattice(responsivePointCount(state.points));
+        }
+        start();
+      }
+
+      function fireRipple() {
+        impulseAt = performance.now();
+        start();
+      }
+
+      function onPointerDown(event) {
+        if (reduced) return;
+        pointer.dragging = true;
+        pointer.lastX = event.clientX;
+        pointer.velocity = 0;
+        canvas.setPointerCapture(event.pointerId);
+      }
+
+      function onPointerMove(event) {
+        if (reduced) return;
+        const box = canvas.getBoundingClientRect();
+        pointer.targetTilt = ((event.clientY - box.top) / Math.max(box.height, 1) - 0.5) * 0.5;
+        if (!pointer.dragging) return;
+        const movement = (event.clientX - pointer.lastX) / 140;
+        pointer.spin += movement;
+        pointer.velocity = movement;
+        pointer.lastX = event.clientX;
+      }
+
+      function onPointerUp(event) {
+        pointer.dragging = false;
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      }
+
+      function onPointerLeave() {
+        pointer.targetTilt = 0;
+      }
+
+      function onVisibilityChange() {
+        pageVisible = !document.hidden;
+        if (pageVisible) start();
+        else cancelAnimationFrame(frame);
+      }
+
+      function onMotionChange(event) {
+        reduced = event.matches;
+        start();
+      }
+
+      const resizeObserver = new ResizeObserver(() => {
+        resize();
+        render(performance.now());
+      });
+      const intersectionObserver = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) start();
+        else cancelAnimationFrame(frame);
+      });
+      const themeObserver = new MutationObserver(() => {
+        palette = readPalette(host);
+        ramps = buildRamps(palette, isLightMode());
+        start();
+      });
+
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("pointerleave", onPointerLeave);
+      document.addEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.addEventListener("change", onMotionChange);
+      resizeObserver.observe(canvas);
+      intersectionObserver.observe(canvas);
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-preset"],
+      });
+
+      resize();
+      start();
+
+      host.chaosSphere = {
+        setState,
+        fireRipple,
+        destroy() {
+          destroyed = true;
+          cancelAnimationFrame(frame);
+          resizeObserver.disconnect();
+          intersectionObserver.disconnect();
+          themeObserver.disconnect();
+          document.removeEventListener("visibilitychange", onVisibilityChange);
+          motionQuery.removeEventListener("change", onMotionChange);
+          canvas.removeEventListener("pointerdown", onPointerDown);
+          canvas.removeEventListener("pointermove", onPointerMove);
+          canvas.removeEventListener("pointerup", onPointerUp);
+          canvas.removeEventListener("pointercancel", onPointerUp);
+          canvas.removeEventListener("pointerleave", onPointerLeave);
+          delete host.chaosSphere;
+        },
+      };
+    }
+
+    function responsivePointCount(points) {
+      return Math.max(1, Math.round(window.innerWidth < 640 ? Math.min(points, 650) : points));
+    }
+
+    function buildLattice(count) {
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const pacemaker = normalize([0.35, 0.62, 0.7]);
+      return Array.from({ length: count }, (_, index) => {
+        const y = 1 - (index / Math.max(count - 1, 1)) * 2;
+        const ringRadius = Math.sqrt(Math.max(1 - y * y, 0));
+        const theta = goldenAngle * index;
+        const x = Math.cos(theta) * ringRadius;
+        const z = Math.sin(theta) * ringRadius;
+        const dot = x * pacemaker[0] + y * pacemaker[1] + z * pacemaker[2];
+        return { x, y, z, delay: (1 - dot) / 2 };
+      });
+    }
+
+    function heartbeat(phase) {
+      return spike(phase, 0, 0.045) + 0.52 * spike(phase, 0.17, 0.058);
+    }
+
+    function spike(phase, center, width) {
+      const distance = (phase - center) / width;
+      return distance < 0 ? 0 : distance * Math.exp(1 - distance);
+    }
+
+    function ledColour(ramp, phase) {
+      const scaled = wrap(phase) * ramp.length;
+      const from = Math.floor(scaled) % ramp.length;
+      return mixChannels(ramp[from], ramp[(from + 1) % ramp.length], scaled - Math.floor(scaled));
+    }
+
+    function drawRing(context, x, y, radius, amplitude, phase, accent, reduced, rippleAge, light) {
+      const beat = reduced ? 0 : heartbeat(wrap(phase));
+      const ringRadius = radius * (1 + amplitude * beat) * 1.08;
+      const rippleGlow = rippleAge === null ? 0 : Math.sin(Math.PI * rippleAge) * 0.35;
+      const alpha = (light ? 0.3 : 0.1) + beat * 0.22 + rippleGlow;
+      context.strokeStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, ${alpha.toFixed(3)})`;
+      context.lineWidth = light ? 1.25 : 1;
+      context.beginPath();
+      context.arc(x, y, ringRadius, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    function band(offset) {
+      if (offset < 0 || offset > 0.35) return 0;
+      return Math.sin((offset / 0.35) * Math.PI);
+    }
+
+    function buildRamps(palette, light) {
+      const lightAccent = mixChannels(palette.accent, palette.ink, 0.34);
+      const lightSecondary = mixChannels(palette.secondary, palette.ink, 0.28);
+      return light
+        ? {
+            neutral: [palette.ink, lightAccent, lightSecondary],
+            positive: [palette.positive, lightSecondary, palette.ink],
+            negative: [palette.negative, lightAccent, palette.ink],
+          }
+        : {
+            neutral: [palette.accent, palette.secondary, palette.highlight],
+            positive: [palette.accent, palette.positive, palette.highlight],
+            negative: [palette.negative, palette.accent, palette.highlight],
+          };
+    }
+
+    function readPalette(host) {
+      return {
+        positive: resolveChannels(host, "--sphere-secondary"),
+        negative: resolveChannels(host, "--sphere-accent"),
+        neutral: resolveChannels(host, "--sphere-primary"),
+        muted: resolveChannels(host, "--sphere-muted"),
+        accent: resolveChannels(host, "--sphere-primary"),
+        highlight: resolveChannels(host, "--sphere-accent"),
+        ink: resolveChannels(host, "--sphere-foreground"),
+        secondary: resolveChannels(host, "--sphere-secondary"),
+      };
+    }
+
+    function resolveChannels(host, token) {
+      const probe = document.createElement("span");
+      probe.style.display = "none";
+      probe.style.color = `var(${token})`;
+      host.appendChild(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return toRgbChannels(value);
+    }
+
+    function toRgbChannels(value) {
+      const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(value.trim());
+      if (srgb) {
+        return [
+          Math.round(Number(srgb[1]) * 255),
+          Math.round(Number(srgb[2]) * 255),
+          Math.round(Number(srgb[3]) * 255),
+        ];
+      }
+      const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(value.trim());
+      return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : [255, 255, 255];
+    }
+
+    function mixChannels(from, to, ratio) {
+      const amount = Math.min(1, Math.max(0, ratio));
+      return [
+        Math.round(from[0] + (to[0] - from[0]) * amount),
+        Math.round(from[1] + (to[1] - from[1]) * amount),
+        Math.round(from[2] + (to[2] - from[2]) * amount),
+      ];
+    }
+
+    function normalize(vector) {
+      const length = Math.hypot(...vector) || 1;
+      return vector.map((value) => value / length);
+    }
+
+    function wrap(value) {
+      return value - Math.floor(value);
+    }
+
+    function numberData(host, key, fallback) {
+      const value = Number(host.dataset[key]);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function booleanData(host, key, fallback) {
+      const value = host.dataset[key];
+      return value === undefined ? fallback : value !== "false";
+    }
+
+    function toneData(value) {
+      return ["positive", "negative", "neutral"].includes(value) ? value : "neutral";
+    }
+
+    function isLightMode() {
+      return document.documentElement.classList.contains("light") ||
+        document.documentElement.dataset.theme === "light";
+    }
+  })();
+</script>

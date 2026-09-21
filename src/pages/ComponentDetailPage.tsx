@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, FileCode2, Terminal } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { buildComponentPrompt } from "@/lib/component-prompt";
 import { getComponent, registry } from "@/registry/components";
 import { categoryById } from "@/registry/categories";
 import { Badge } from "@/components/ui/badge/Badge";
@@ -13,7 +14,37 @@ import NotFoundPage from "./NotFoundPage";
 import type { PropDoc } from "@/types/component";
 
 type SourceFile = { file: string; code: string; lang: string };
-type SourceTab = SourceFile & { label: string; kind: "usage" | "tsx" | "css" | "meta" | "other" };
+type SourceKind = "usage" | "tsx" | "html" | "prompt" | "css" | "meta" | "other";
+type SourceTab = SourceFile & { label: string; kind: SourceKind };
+
+function sourceTab(source: SourceFile): SourceTab {
+  if (source.file.endsWith(".prompt.md")) {
+    return { ...source, label: "AI Prompt", kind: "prompt" };
+  }
+  if (source.lang === "html") {
+    return { ...source, label: "HTML", kind: "html" };
+  }
+  if (source.lang === "css") {
+    return { ...source, label: "CSS", kind: "css" };
+  }
+  if (source.lang === "tsx") {
+    return { ...source, label: "TSX", kind: "tsx" };
+  }
+  if (source.file.endsWith(".meta.ts")) {
+    return { ...source, label: "Meta", kind: "meta" };
+  }
+  return { ...source, label: source.lang.toUpperCase(), kind: "other" };
+}
+
+const sourceOrder: Record<SourceKind, number> = {
+  usage: 0,
+  tsx: 1,
+  html: 2,
+  prompt: 3,
+  css: 4,
+  other: 5,
+  meta: 6,
+};
 
 function guessPropValue(prop: PropDoc): string {
   if (/=>/.test(prop.type)) return `${prop.name}={() => {}}`;
@@ -90,14 +121,23 @@ export default function ComponentDetailPage() {
   const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
   const usageBody = meta.usage ?? buildFallbackUsage(componentName, meta.props);
   const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`;
+  const promptOverride = sources.find((source) => source.file.endsWith(".prompt.md"));
+  const promptSource: SourceFile = promptOverride ?? {
+    file: `${entry.file.replace(".tsx", "")}.prompt.md`,
+    code: buildComponentPrompt({
+      meta,
+      componentFile: entry.file,
+      componentDir: entry.dir,
+      sources,
+    }),
+    lang: "markdown",
+  };
   const sourceTabs: SourceTab[] = [
     { file: "usage.tsx", code: usageSource, lang: "tsx", label: "Usage", kind: "usage" },
-    ...sources.map((source) => ({
-      ...source,
-      label: source.lang === "css" ? "CSS" : source.lang === "tsx" ? "TSX" : source.file.endsWith(".meta.ts") ? "Meta" : source.lang.toUpperCase(),
-      kind: source.lang === "css" ? "css" as const : source.lang === "tsx" ? "tsx" as const : source.file.endsWith(".meta.ts") ? "meta" as const : "other" as const,
-    })),
+    ...sources.filter((source) => !source.file.endsWith(".prompt.md")).map(sourceTab),
+    sourceTab(promptSource),
   ];
+  sourceTabs.sort((a, b) => sourceOrder[a.kind] - sourceOrder[b.kind]);
   const activeSource = sourceTabs[activeFile] ?? sourceTabs[0];
 
   return (
@@ -177,7 +217,7 @@ export default function ComponentDetailPage() {
               <div className="h-40 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-2)]" />
             )}
             <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
-              Usage is generated; TSX/CSS are loaded from source files with Vite&apos;s ?raw import.
+              Every component gets a source-aware AI prompt. Verified standalone HTML appears when the component ships it.
             </p>
           </div>
 

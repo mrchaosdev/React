@@ -35,12 +35,17 @@ src/components/effects/glow-border/
 ├── GlowBorder.tsx        # production code, nothing else
 ├── GlowBorder.demo.tsx   # what the gallery renders
 ├── GlowBorder.meta.ts    # category, engine, performance, props, notes
+├── GlowBorder.html       # optional dependency-free version users can copy
+├── GlowBorder.prompt.md  # optional handwritten override for the generated AI prompt
 └── index.ts              # generated barrel
 ```
 
 Add those three files and the component appears everywhere — gallery, search,
 category counts, routes, source viewer — with nothing to register by hand. The
 registry is built from `import.meta.glob` at `src/registry/components.ts`.
+Every component detail page gets an AI Prompt generated from its metadata and
+real source. An optional `.prompt.md` replaces that generated prompt, while an
+optional `.html` adds a verified, dependency-free HTML copy tab.
 
 ```bash
 npm run gen:index      # rewrite the index.ts barrels
