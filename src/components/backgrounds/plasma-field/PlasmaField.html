@@ -1,0 +1,179 @@
+<!--
+  Plasma Field — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="plasma-field.css"> block, which is the component
+    - the .chaos-plasma-field markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --pf-speed     one colour drift (default 14s)
+    --pf-opacity   field strength, 0–1 (default 0.95)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="plasma-field.css">
+  .chaos-plasma-field {
+    position: relative;
+    min-height: 280px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 18% 22%, color-mix(in oklab, var(--primary) 78%, transparent), transparent 28%),
+      radial-gradient(circle at 82% 18%, color-mix(in oklab, var(--secondary) 72%, transparent), transparent 30%),
+      radial-gradient(circle at 50% 86%, color-mix(in oklab, var(--accent) 56%, transparent), transparent 34%),
+      radial-gradient(circle at 46% 45%, color-mix(in oklab, var(--primary) 42%, var(--secondary)), transparent 38%),
+      var(--background);
+    background-size: 140% 140%, 130% 130%, 150% 150%, 180% 180%, 100% 100%;
+    animation: chaos-plasma-field-move var(--pf-speed) ease-in-out infinite alternate;
+  }
+
+  .chaos-plasma-field::before,
+  .chaos-plasma-field::after,
+  .chaos-plasma-field__noise {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .chaos-plasma-field::before {
+    opacity: var(--pf-opacity);
+    background: conic-gradient(from 90deg at 50% 50%, transparent, color-mix(in oklab, var(--foreground) 22%, transparent), transparent, color-mix(in oklab, var(--primary) 28%, transparent), transparent);
+    mix-blend-mode: overlay;
+    animation: chaos-plasma-field-spin calc(var(--pf-speed) * 1.4) linear infinite;
+  }
+
+  .chaos-plasma-field::after {
+    background: radial-gradient(circle at 50% 50%, transparent, color-mix(in oklab, var(--background) 75%, transparent));
+  }
+
+  .chaos-plasma-field__noise {
+    z-index: 1;
+    opacity: 0.18;
+    background-image: repeating-radial-gradient(circle at 20% 30%, color-mix(in oklab, var(--foreground) 20%, transparent) 0 1px, transparent 1px 4px);
+    mix-blend-mode: overlay;
+  }
+
+  .chaos-plasma-field__content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .chaos-plasma-field.is-disabled,
+  .chaos-plasma-field.is-disabled::before {
+    animation: none;
+  }
+
+  @keyframes chaos-plasma-field-move {
+    0% { background-position: 0% 0%, 100% 0%, 50% 100%, 50% 50%, 0 0; filter: hue-rotate(0deg); }
+    100% { background-position: 80% 55%, 20% 75%, 80% 10%, 20% 80%, 0 0; filter: hue-rotate(28deg); }
+  }
+
+  @keyframes chaos-plasma-field-spin {
+    to { transform: rotate(1turn) scale(1.25); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-plasma-field,
+    .chaos-plasma-field::before {
+      animation: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-plasma-field" style="--pf-speed: 14s; --pf-opacity: 0.95;">
+  <div class="chaos-plasma-field__noise"></div>
+  <div class="chaos-plasma-field__content chaos-demo-inset" style="text-align: center;">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Plasma Field</h3>
+    <p class="chaos-demo-text">A shader-like animated plasma background built only with layered CSS gradients.</p>
+  </div>
+</div>

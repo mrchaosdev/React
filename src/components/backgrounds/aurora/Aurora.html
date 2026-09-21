@@ -1,0 +1,170 @@
+<!--
+  Aurora — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Aurora.tsx changes — nothing enforces the two staying identical.
+
+  Keep:
+    - the <style data-chaos-component="aurora"> block
+    - the .chaos-aurora markup, inside a positioned parent of your own
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --aurora-speed     one drift cycle (default 18s)
+    --aurora-blur      softness of the light (default 80px)
+    --aurora-opacity   overall strength, 0–1 (default 0.55)
+    --aurora-color-1   first field (default var(--primary))
+    --aurora-color-2   second field (default var(--secondary))
+    --aurora-color-3   third field (default var(--accent))
+
+  Drop the .chaos-aurora__grain span if you do not want the anti-banding
+  grain. The root is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-component="aurora">
+  .chaos-aurora {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .chaos-aurora__field {
+    position: absolute;
+    inset: -25%;
+    opacity: var(--aurora-opacity, 0.55);
+    filter: blur(var(--aurora-blur, 80px));
+  }
+
+  .chaos-aurora__layer {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    animation: chaos-aurora-drift var(--aurora-speed, 18s) ease-in-out infinite alternate;
+  }
+
+  /* Each field is offset in size, position and phase so the three never
+     line up into one blob. */
+  .chaos-aurora__layer--1 {
+    background: radial-gradient(45% 55% at 25% 35%, var(--aurora-color-1, var(--primary)), transparent 70%);
+  }
+
+  .chaos-aurora__layer--2 {
+    background: radial-gradient(57% 47% at 50% 53%, var(--aurora-color-2, var(--secondary)), transparent 70%);
+    animation-delay: calc(var(--aurora-speed, 18s) / -3);
+  }
+
+  .chaos-aurora__layer--3 {
+    background: radial-gradient(69% 39% at 75% 71%, var(--aurora-color-3, var(--accent)), transparent 70%);
+    animation-delay: calc(var(--aurora-speed, 18s) / -1.5);
+  }
+
+  .chaos-aurora__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>");
+  }
+
+  @keyframes chaos-aurora-drift {
+    0% { transform: translate3d(-6%, -4%, 0) scale(1); }
+    50% { transform: translate3d(5%, 6%, 0) scale(1.15); }
+    100% { transform: translate3d(8%, -6%, 0) scale(1.05); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-aurora *,
+    .chaos-aurora *::before,
+    .chaos-aurora *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stage {
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+  }
+
+  .chaos-demo-body {
+    position: relative;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-stage">
+  <div class="chaos-aurora" aria-hidden="true" style="--aurora-speed: 18s; --aurora-blur: 80px; --aurora-opacity: 0.55;">
+    <div class="chaos-aurora__field">
+      <span class="chaos-aurora__layer chaos-aurora__layer--1"></span>
+      <span class="chaos-aurora__layer chaos-aurora__layer--2"></span>
+      <span class="chaos-aurora__layer chaos-aurora__layer--3"></span>
+    </div>
+    <span class="chaos-aurora__grain"></span>
+  </div>
+
+  <div class="chaos-demo-body">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Aurora</h3>
+    <p class="chaos-demo-text">Three blurred colour fields drifting over each other, with optional grain to kill banding. No WebGL.</p>
+  </div>
+</div>

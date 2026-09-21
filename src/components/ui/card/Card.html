@@ -1,0 +1,129 @@
+<!--
+  Card — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Card.tsx changes — nothing enforces the two staying identical.
+
+  Base class plus optional modifiers:
+    padding      is-pad-none, is-pad-sm, is-pad-md (default), is-pad-lg
+    is-glass     translucent surface with a backdrop blur
+    is-interactive  lifts on hover — only put this on a card that is
+                    actually a link or a button, never on a static one
+
+  .chaos-card__title and .chaos-card__description carry the type scale.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --radius-md: 14px;
+      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    }
+  }
+</style>
+
+<style data-chaos-component="card">
+  .chaos-card {
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .chaos-card.is-pad-none { padding: 0; }
+  .chaos-card.is-pad-sm { padding: 16px; }
+  .chaos-card.is-pad-lg { padding: 32px; }
+
+  .chaos-card.is-glass {
+    background: color-mix(in oklab, var(--surface) 60%, transparent);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .chaos-card.is-interactive {
+    transition:
+      transform 300ms,
+      border-color 300ms,
+      box-shadow 300ms;
+  }
+
+  .chaos-card.is-interactive:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .chaos-card__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+
+  .chaos-card__description {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-card.is-interactive {
+      transition-duration: 0.01ms !important;
+    }
+    .chaos-card.is-interactive:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-grid {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-caption {
+    display: block;
+    margin-top: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-grid">
+  <div class="chaos-card">
+    <h3 class="chaos-card__title">Static</h3>
+    <p class="chaos-card__description">The default surface: one border, one radius, one background.</p>
+    <span class="chaos-demo-caption">chaos-card</span>
+  </div>
+
+  <a href="#" class="chaos-card is-interactive" style="display: block; text-decoration: none;">
+    <h3 class="chaos-card__title">Interactive</h3>
+    <p class="chaos-card__description">Lifts on hover. It is a link, so the movement matches something you can actually click.</p>
+    <span class="chaos-demo-caption">chaos-card is-interactive</span>
+  </a>
+
+  <div class="chaos-card is-glass">
+    <h3 class="chaos-card__title">Glass</h3>
+    <p class="chaos-card__description">Translucent over whatever sits behind it.</p>
+    <span class="chaos-demo-caption">chaos-card is-glass</span>
+  </div>
+</div>

@@ -2,103 +2,69 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, FileCode2, Terminal } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { buildComponentPrompt } from "@/lib/component-prompt";
+import { buildUsageSource } from "@/lib/usage";
 import { getComponent, registry } from "@/registry/components";
+import { collectPackage, type PackageGraph } from "@/registry/source-graph";
 import { categoryById } from "@/registry/categories";
 import { Badge } from "@/components/ui/badge/Badge";
 import { PreviewFrame } from "@/components/site/PreviewFrame";
+import { DeliveryPanel } from "@/components/site/DeliveryPanel";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { MetaChips } from "@/components/site/MetaChips";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import NotFoundPage from "./NotFoundPage";
-import type { PropDoc } from "@/types/component";
 
 type SourceFile = { file: string; code: string; lang: string };
-type SourceKind = "usage" | "tsx" | "html" | "prompt" | "css" | "meta" | "other";
+type SourceKind = "usage" | "tsx" | "css" | "meta" | "other";
 type SourceTab = SourceFile & { label: string; kind: SourceKind };
 
+/**
+ * Files the delivery cards above already own. The HTML file is handed out by
+ * the HTML card with its QA status attached, and the prompt by the AI card
+ * with the target stack folded in — showing either one again here, stripped
+ * of that context, is how a reader ends up trusting an unverified artefact.
+ */
+function ownedByDelivery(source: SourceFile) {
+  return source.lang === "html" || source.file.endsWith(".prompt.md");
+}
+
 function sourceTab(source: SourceFile): SourceTab {
-  if (source.file.endsWith(".prompt.md")) {
-    return { ...source, label: "AI Prompt", kind: "prompt" };
-  }
-  if (source.lang === "html") {
-    return { ...source, label: "HTML", kind: "html" };
-  }
-  if (source.lang === "css") {
-    return { ...source, label: "CSS", kind: "css" };
-  }
-  if (source.lang === "tsx") {
-    return { ...source, label: "TSX", kind: "tsx" };
-  }
-  if (source.file.endsWith(".meta.ts")) {
-    return { ...source, label: "Meta", kind: "meta" };
-  }
+  if (source.lang === "css") return { ...source, label: "CSS", kind: "css" };
+  if (source.lang === "tsx") return { ...source, label: "TSX", kind: "tsx" };
+  if (source.file.endsWith(".meta.ts")) return { ...source, label: "Meta", kind: "meta" };
   return { ...source, label: source.lang.toUpperCase(), kind: "other" };
 }
 
 const sourceOrder: Record<SourceKind, number> = {
   usage: 0,
   tsx: 1,
-  html: 2,
-  prompt: 3,
-  css: 4,
-  other: 5,
-  meta: 6,
+  css: 2,
+  other: 3,
+  meta: 4,
 };
-
-function guessPropValue(prop: PropDoc): string {
-  if (/=>/.test(prop.type)) return `${prop.name}={() => {}}`;
-  if (/boolean/.test(prop.type)) return prop.name;
-  if (/\[\]/.test(prop.type)) return `${prop.name}={[]}`;
-  if (/\bnumber\b/.test(prop.type)) return `${prop.name}={0}`;
-  if (/^"[^"]*"(\s*\|\s*"[^"]*")*$/.test(prop.type.trim())) {
-    const first = prop.type.split("|")[0].trim().replace(/"/g, "");
-    return `${prop.name}="${first}"`;
-  }
-  if (/\bstring\b/.test(prop.type)) return `${prop.name}="..."`;
-  // ReactNode, callbacks, or anything else unguessable — a placeholder
-  // string is a valid value for all of these (ReactNode includes string;
-  // an unused callback prop is harmless), and unlike a bare comment inside
-  // `{}`, it's never invalid JSX in attribute position.
-  return `${prop.name}="..."`;
-}
-
-/**
- * Fallback when a component's meta has no `usage` override: bare `<Name />`
- * only compiles when every prop is optional or defaulted. `meta.props`
- * already tracks which ones have a `default` — anything without one is
- * required, so this fills those in with a type-guessed placeholder instead
- * of shipping a Usage tab that doesn't actually work.
- */
-function buildFallbackUsage(name: string, props: PropDoc[] = []): string {
-  const required = props.filter((p) => p.default === undefined && p.name !== "children");
-  const hasChildren = props.some((p) => p.name === "children" && p.default === undefined);
-
-  const attrs = required.map(guessPropValue);
-  const attrsBlock = attrs.length ? `\n      ${attrs.join("\n      ")}\n    ` : "";
-
-  if (hasChildren) {
-    return `  return (\n    <${name}${attrsBlock}>\n      Content\n    </${name}>\n  );`;
-  }
-  if (attrs.length) {
-    return `  return (\n    <${name}${attrsBlock}/>\n  );`;
-  }
-  return `  return <${name} />;`;
-}
 
 export default function ComponentDetailPage() {
   const { id = "" } = useParams();
   const entry = getComponent(id);
   const [sources, setSources] = useState<SourceFile[]>([]);
+  const [graph, setGraph] = useState<PackageGraph | null>(null);
   const [activeFile, setActiveFile] = useState(0);
 
   useEffect(() => {
     let alive = true;
     setSources([]);
+    setGraph(null);
     setActiveFile(0);
     entry?.loadSource().then((files) => {
       if (alive) setSources(files);
     });
+    // The import graph, not `meta.dependencies`, decides what the delivery
+    // cards and the dependency list below can honestly claim.
+    if (entry) {
+      collectPackage(entry.dir, entry.file).then((next) => {
+        if (alive) setGraph(next);
+      });
+    }
     return () => {
       alive = false;
     };
@@ -117,25 +83,10 @@ export default function ComponentDetailPage() {
   const siblingIndex = siblings.findIndex((e) => e.meta.id === meta.id);
   const prev = siblings[siblingIndex - 1];
   const next = siblings[siblingIndex + 1];
-  const componentName = meta.name.replace(/\s+/g, "");
-  const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
-  const usageBody = meta.usage ?? buildFallbackUsage(componentName, meta.props);
-  const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`;
-  const promptOverride = sources.find((source) => source.file.endsWith(".prompt.md"));
-  const promptSource: SourceFile = promptOverride ?? {
-    file: `${entry.file.replace(".tsx", "")}.prompt.md`,
-    code: buildComponentPrompt({
-      meta,
-      componentFile: entry.file,
-      componentDir: entry.dir,
-      sources,
-    }),
-    lang: "markdown",
-  };
+  const usageSource = buildUsageSource({ meta, dir: entry.dir, file: entry.file });
   const sourceTabs: SourceTab[] = [
     { file: "usage.tsx", code: usageSource, lang: "tsx", label: "Usage", kind: "usage" },
-    ...sources.filter((source) => !source.file.endsWith(".prompt.md")).map(sourceTab),
-    sourceTab(promptSource),
+    ...sources.filter((source) => !ownedByDelivery(source)).map(sourceTab),
   ];
   sourceTabs.sort((a, b) => sourceOrder[a.kind] - sourceOrder[b.kind]);
   const activeSource = sourceTabs[activeFile] ?? sourceTabs[0];
@@ -182,12 +133,20 @@ export default function ComponentDetailPage() {
 
       <PreviewFrame load={loadDemo} minHeight={340} />
 
+      <DeliveryPanel
+        meta={meta}
+        dir={entry.dir}
+        file={entry.file}
+        sources={sources}
+        graph={graph}
+      />
+
       <section className="mt-12 grid gap-10 xl:grid-cols-[1fr_280px]">
         <div className="min-w-0 space-y-10">
           <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                <FileCode2 className="size-4 text-[var(--primary)]" /> Source
+                <FileCode2 className="size-4 text-[var(--primary)]" /> Implementation details
               </h2>
               <div className="flex flex-wrap gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1">
                 {sourceTabs.map((source, i) => (
@@ -217,7 +176,8 @@ export default function ComponentDetailPage() {
               <div className="h-40 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-2)]" />
             )}
             <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
-              Every component gets a source-aware AI prompt. Verified standalone HTML appears when the component ships it.
+              Reference only — these are this repo&rsquo;s own files. Use the cards above to take the
+              component with everything it needs.
             </p>
           </div>
 
@@ -266,18 +226,29 @@ export default function ComponentDetailPage() {
             <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
               <Terminal className="size-3.5" /> Dependencies
             </h3>
-            {meta.dependencies.length ? (
-              <ul className="mt-3 space-y-1.5">
-                {meta.dependencies.map((dep) => (
-                  <li key={dep} className="font-mono text-xs text-[var(--muted)]">
-                    {dep}
-                  </li>
-                ))}
-              </ul>
+            {/* Everything the copied package needs installed, shared helpers
+                included — not just what the component imports by name. */}
+            {graph ? (
+              graph.packages.length ? (
+                <>
+                  <ul className="mt-3 space-y-1.5">
+                    {graph.packages.map((dep) => (
+                      <li key={dep} className="font-mono text-xs text-[var(--muted)]">
+                        {dep}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
+                    Everything the React package needs, including what shared helpers pull in.
+                  </p>
+                </>
+              ) : (
+                <p className="mt-3 text-xs text-[var(--muted)]">
+                  None. Copy the files and go.
+                </p>
+              )
             ) : (
-              <p className="mt-3 text-xs text-[var(--muted)]">
-                None. Copy the file and go.
-              </p>
+              <div className="mt-3 h-12 animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-2)]" />
             )}
           </div>
 

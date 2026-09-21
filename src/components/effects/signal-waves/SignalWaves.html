@@ -1,0 +1,181 @@
+<!--
+  Signal Waves — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="signal-waves.css"> block, which is the component
+    - the .chaos-signal-waves markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --fx-speed     one wave cycle (default 8s)
+    --fx-opacity   wave strength, 0–1 (default 1)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="signal-waves.css">
+  .chaos-signal-waves {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .chaos-signal-waves::before,
+  .chaos-signal-waves::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(3.75rem, 16%, 5.5rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: 0;
+    border: 1px solid color-mix(in oklab, var(--secondary) 76%, transparent);
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow:
+      0 0 18px color-mix(in oklab, var(--secondary) 22%, transparent),
+      inset 0 0 12px color-mix(in oklab, var(--secondary) 18%, transparent);
+    transform: translate(-50%, -50%) scale(0.6);
+    animation: chaos-signal-waves var(--fx-speed) ease-out infinite;
+  }
+
+  .chaos-signal-waves::after {
+    border-color: color-mix(in oklab, var(--primary) 78%, transparent);
+    box-shadow:
+      0 0 18px color-mix(in oklab, var(--primary) 22%, transparent),
+      inset 0 0 12px color-mix(in oklab, var(--primary) 18%, transparent);
+    animation-delay: calc(var(--fx-speed) * -0.5);
+  }
+
+  .chaos-signal-waves__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .chaos-signal-waves.is-disabled::before,
+  .chaos-signal-waves.is-disabled::after {
+    display: none;
+  }
+
+  @keyframes chaos-signal-waves {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    18% {
+      opacity: var(--fx-opacity);
+    }
+
+    78%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(3.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-signal-waves::before,
+    .chaos-signal-waves::after {
+      animation: none;
+      opacity: calc(var(--fx-opacity) * 0.42);
+      transform: translate(-50%, -50%) scale(1.45);
+    }
+
+    .chaos-signal-waves::after {
+      transform: translate(-50%, -50%) scale(2.35);
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-signal-waves chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+  <div class="chaos-signal-waves__content">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Signal Waves</h3>
+    <p class="chaos-demo-text">Broadcast-style signal rings expanding from the center.</p>
+  </div>
+</div>

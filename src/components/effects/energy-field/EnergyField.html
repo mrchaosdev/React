@@ -1,0 +1,182 @@
+<!--
+  Energy Field — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="energy-field.css"> block, which is the component
+    - the .chaos-energy-field markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --fx-speed     one border pass (default 8s)
+    --fx-opacity   flare strength, 0–1 (default 1)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="energy-field.css">
+  .chaos-energy-field {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .chaos-energy-field::before,
+  .chaos-energy-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .chaos-energy-field::before {
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(90deg, var(--primary), transparent 20%, var(--secondary) 42%, transparent 62%, var(--accent), var(--primary));
+    background-size: 260% 100%;
+    opacity: var(--fx-opacity);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: chaos-energy-border var(--fx-speed) linear infinite;
+  }
+
+  .chaos-energy-field::after {
+    z-index: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 0 0, color-mix(in oklab, var(--primary) 58%, transparent), transparent 24%),
+      radial-gradient(circle at 100% 0, color-mix(in oklab, var(--secondary) 48%, transparent), transparent 22%),
+      radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 24%),
+      radial-gradient(circle at 0 100%, color-mix(in oklab, var(--secondary) 36%, transparent), transparent 22%);
+    opacity: calc(var(--fx-opacity) * 0.62);
+    filter: blur(14px);
+    animation: chaos-energy-flare calc(var(--fx-speed) * 0.55) ease-in-out infinite alternate;
+  }
+
+  .chaos-energy-field__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .chaos-energy-field.is-disabled::before,
+  .chaos-energy-field.is-disabled::after {
+    display: none;
+  }
+
+  @keyframes chaos-energy-border {
+    to {
+      background-position: -260% 0;
+    }
+  }
+
+  @keyframes chaos-energy-flare {
+    from {
+      opacity: calc(var(--fx-opacity) * 0.28);
+    }
+
+    to {
+      opacity: calc(var(--fx-opacity) * 0.72);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-energy-field::before,
+    .chaos-energy-field::after {
+      animation: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-energy-field chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+  <div class="chaos-energy-field__content">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Energy Field</h3>
+    <p class="chaos-demo-text">Animated energy border with electric corner flares.</p>
+  </div>
+</div>

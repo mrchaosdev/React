@@ -1,0 +1,184 @@
+<!--
+  Beam Sweep — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="beam-sweep.css"> block, which is the component
+    - the .chaos-beam-sweep markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --fx-speed     one full sweep (default 8s)
+    --fx-opacity   effect strength, 0–1 (default 1)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="beam-sweep.css">
+  .chaos-beam-sweep {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .chaos-beam-sweep::before,
+  .chaos-beam-sweep::after {
+    content: "";
+    position: absolute;
+    inset: -55% -50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: linear-gradient(
+      112deg,
+      transparent 42%,
+      color-mix(in oklab, white 10%, transparent) 46%,
+      color-mix(in oklab, var(--primary) 30%, transparent) 49%,
+      color-mix(in oklab, white 28%, transparent) 50%,
+      color-mix(in oklab, var(--secondary) 18%, transparent) 53%,
+      transparent 58%
+    );
+    transform: translate3d(-25%, 0, 0);
+    animation: chaos-beam-sweep var(--fx-speed) ease-in-out infinite;
+  }
+
+  .chaos-beam-sweep::after {
+    inset: -55% -50%;
+    background: linear-gradient(
+      112deg,
+      transparent 47%,
+      color-mix(in oklab, var(--secondary) 20%, transparent) 49.5%,
+      color-mix(in oklab, white 20%, transparent) 50%,
+      transparent 53%
+    );
+    animation-delay: calc(var(--fx-speed) * -0.52);
+  }
+
+  .chaos-beam-sweep__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .chaos-beam-sweep.is-disabled::before,
+  .chaos-beam-sweep.is-disabled::after {
+    display: none;
+  }
+
+  @keyframes chaos-beam-sweep {
+    0%,
+    18% {
+      opacity: 0;
+      transform: translate3d(-25%, 0, 0);
+    }
+
+    28%,
+    54% {
+      opacity: var(--fx-opacity);
+    }
+
+    64%,
+    100% {
+      opacity: 0;
+      transform: translate3d(25%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-beam-sweep::before,
+    .chaos-beam-sweep::after {
+      animation: none;
+      opacity: calc(var(--fx-opacity) * 0.45);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-beam-sweep chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+  <div class="chaos-beam-sweep__content">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Beam Sweep</h3>
+    <p class="chaos-demo-text">A cinematic diagonal beam sweep overlay for cards and buttons.</p>
+  </div>
+</div>

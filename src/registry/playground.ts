@@ -17,7 +17,7 @@ export type PlaygroundConfig = {
   /** How the preview stage is framed. */
   stage: "fill" | "center";
   /** Optional child rendered inside the component. */
-  child?: "card" | "button" | "tags";
+  child?: "card" | "button" | "tags" | "icon";
   load: () => Promise<Record<string, ComponentType<Record<string, unknown>>>>;
   controls: Control[];
 };
@@ -194,6 +194,30 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "boolean", name: "hoverOnly", value: false },
       { kind: "color", name: "color", value: "#994ff3" },
       { kind: "color", name: "secondaryColor", value: "#4fc4cf" },
+    ],
+  },
+  {
+    id: "icon-effect",
+    category: "effects",
+    name: "Icon Effect",
+    tag: "IconEffect",
+    stage: "center",
+    child: "icon",
+    load: () => import("@/components/effects/icon-effect/IconEffect") as never,
+    controls: [
+      {
+        kind: "select",
+        name: "effect",
+        options: ["bounce", "spin", "pulse", "wiggle", "flip", "glow", "nudge", "orbit"],
+        value: "bounce",
+      },
+      // `always` by default: on `hover` the stage sits still until you point
+      // at the icon, which makes the other controls look broken.
+      { kind: "select", name: "trigger", options: ["always", "hover"], value: "always" },
+      { kind: "number", name: "speed", min: 0.2, max: 4, step: 0.1, value: 0.6 },
+      { kind: "number", name: "intensity", min: 0.2, max: 2.5, step: 0.1, value: 1 },
+      { kind: "color", name: "color", value: "#994ff3" },
+      { kind: "boolean", name: "disabled", value: false },
     ],
   },
   {

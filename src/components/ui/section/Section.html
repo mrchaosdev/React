@@ -1,0 +1,133 @@
+<!--
+  Section — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Section.tsx changes — nothing enforces the two staying identical.
+
+  Vertical rhythm plus an optional header, so every block on the page keeps
+  the same spacing and the same heading scale. It wraps its content in the
+  Container rules, which are inlined here — if your page already has
+  Container.html, delete the .chaos-container block below and keep one copy.
+
+  Modifiers:
+    on the section    is-bleed — content goes full width, no container
+    on the header     is-center — centres the header text
+    on the container  is-sm, is-md, is-lg (default), is-full
+
+  Use one <h2> per section and keep the heading order intact: the eyebrow is
+  a span, not a smaller heading, so it never breaks the document outline.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-md: 14px;
+      --container: 1400px;
+    }
+  }
+</style>
+
+<style data-chaos-component="section">
+  .chaos-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .chaos-container.is-sm { max-width: 48rem; }
+  .chaos-container.is-md { max-width: 64rem; }
+  .chaos-container.is-full { max-width: none; }
+
+  .chaos-section {
+    padding-block: 64px;
+  }
+
+  .chaos-section__header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .chaos-section__header.is-center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .chaos-section__eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-section__title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--foreground);
+  }
+
+  .chaos-section__description {
+    margin: 0;
+    max-width: 42rem;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  @media (min-width: 640px) {
+    .chaos-container { padding-inline: 24px; }
+    .chaos-section { padding-block: 96px; }
+    .chaos-section__title { font-size: 36px; }
+    .chaos-section__description { font-size: 16px; }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .chaos-demo-tile {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>
+
+<section class="chaos-section">
+  <div class="chaos-container is-md">
+    <div class="chaos-section__header">
+      <span class="chaos-section__eyebrow">Chaos UI</span>
+      <h2 class="chaos-section__title">Section</h2>
+      <p class="chaos-section__description">Vertical rhythm and an optional header, so every block on the page keeps the same spacing and the same heading scale.</p>
+    </div>
+
+    <div class="chaos-demo-grid">
+      <div class="chaos-demo-tile">Whatever the section holds goes here.</div>
+      <div class="chaos-demo-tile">The container decides the width.</div>
+      <div class="chaos-demo-tile">The section decides the spacing.</div>
+    </div>
+  </div>
+</section>

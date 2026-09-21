@@ -1,0 +1,191 @@
+<!--
+  Progressive Blur — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  ProgressiveBlur.tsx changes — nothing enforces the two staying identical.
+
+  How it works: six stacked layers, each blurring what is behind it a little
+  more than the last, each masked to start a little further along. Stacked,
+  they read as one blur that ramps up instead of a hard edge. One layer with
+  a masked backdrop-filter cannot do this — the blur radius itself has to
+  change, and only separate layers can carry different radii.
+
+  Drop it inside any positioned box, over scrolling content.
+
+  Modifiers pick the edge: default is the bottom, plus is-top, is-left,
+  is-right. Change --blur-depth for how far the ramp reaches.
+
+  backdrop-filter is unsupported in a few older browsers; there it degrades
+  to nothing at all, which is safe — the content underneath stays readable.
+
+  The root is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+    }
+  }
+</style>
+
+<style data-chaos-component="progressive-blur">
+  .chaos-progressive-blur {
+    pointer-events: none;
+    position: absolute;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--blur-depth, 120px);
+  }
+
+  .chaos-progressive-blur.is-top {
+    top: 0;
+    bottom: auto;
+  }
+
+  .chaos-progressive-blur.is-left,
+  .chaos-progressive-blur.is-right {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: auto;
+    width: var(--blur-depth, 120px);
+    height: auto;
+  }
+
+  .chaos-progressive-blur.is-left { left: 0; }
+  .chaos-progressive-blur.is-right { right: 0; }
+
+  .chaos-progressive-blur__layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Layer n blurs by (blur / 6) * n * 0.5 and starts at (n - 1) / 6 of the
+     depth, which is the ramp the React version computes per layer. */
+  .chaos-progressive-blur__layer:nth-child(1) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) / 12));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) / 12));
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16.666%);
+  }
+
+  .chaos-progressive-blur__layer:nth-child(2) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) / 6));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) / 6));
+    mask-image: linear-gradient(to bottom, transparent 16.666%, #000 33.333%);
+  }
+
+  .chaos-progressive-blur__layer:nth-child(3) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) / 4));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) / 4));
+    mask-image: linear-gradient(to bottom, transparent 33.333%, #000 50%);
+  }
+
+  .chaos-progressive-blur__layer:nth-child(4) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) / 3));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) / 3));
+    mask-image: linear-gradient(to bottom, transparent 50%, #000 66.666%);
+  }
+
+  .chaos-progressive-blur__layer:nth-child(5) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) * 0.4167));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) * 0.4167));
+    mask-image: linear-gradient(to bottom, transparent 66.666%, #000 83.333%);
+  }
+
+  .chaos-progressive-blur__layer:nth-child(6) {
+    backdrop-filter: blur(calc(var(--blur-max, 24px) / 2));
+    -webkit-backdrop-filter: blur(calc(var(--blur-max, 24px) / 2));
+    mask-image: linear-gradient(to bottom, transparent 83.333%, #000 100%);
+  }
+
+  /* Each edge ramps from its own side. */
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(1) { mask-image: linear-gradient(to top, transparent 0%, #000 16.666%); }
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(2) { mask-image: linear-gradient(to top, transparent 16.666%, #000 33.333%); }
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(3) { mask-image: linear-gradient(to top, transparent 33.333%, #000 50%); }
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(4) { mask-image: linear-gradient(to top, transparent 50%, #000 66.666%); }
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(5) { mask-image: linear-gradient(to top, transparent 66.666%, #000 83.333%); }
+  .chaos-progressive-blur.is-top .chaos-progressive-blur__layer:nth-child(6) { mask-image: linear-gradient(to top, transparent 83.333%, #000 100%); }
+
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(1) { mask-image: linear-gradient(to left, transparent 0%, #000 16.666%); }
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(2) { mask-image: linear-gradient(to left, transparent 16.666%, #000 33.333%); }
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(3) { mask-image: linear-gradient(to left, transparent 33.333%, #000 50%); }
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(4) { mask-image: linear-gradient(to left, transparent 50%, #000 66.666%); }
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(5) { mask-image: linear-gradient(to left, transparent 66.666%, #000 83.333%); }
+  .chaos-progressive-blur.is-left .chaos-progressive-blur__layer:nth-child(6) { mask-image: linear-gradient(to left, transparent 83.333%, #000 100%); }
+
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(1) { mask-image: linear-gradient(to right, transparent 0%, #000 16.666%); }
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(2) { mask-image: linear-gradient(to right, transparent 16.666%, #000 33.333%); }
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(3) { mask-image: linear-gradient(to right, transparent 33.333%, #000 50%); }
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(4) { mask-image: linear-gradient(to right, transparent 50%, #000 66.666%); }
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(5) { mask-image: linear-gradient(to right, transparent 66.666%, #000 83.333%); }
+  .chaos-progressive-blur.is-right .chaos-progressive-blur__layer:nth-child(6) { mask-image: linear-gradient(to right, transparent 83.333%, #000 100%); }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stage {
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-list {
+    margin: 0;
+    padding: 24px;
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    height: 240px;
+    overflow-y: auto;
+  }
+
+  .chaos-demo-list li {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .chaos-demo-list li strong {
+    display: block;
+    color: var(--foreground);
+    font-weight: 600;
+  }
+</style>
+
+<div class="chaos-demo-stage">
+  <ul class="chaos-demo-list">
+    <li><strong>Scroll this panel</strong>The blur at the bottom edge ramps up rather than cutting in.</li>
+    <li><strong>Six layers</strong>Each one blurs a little more than the one before it.</li>
+    <li><strong>No JavaScript</strong>backdrop-filter and a mask per layer, nothing else.</li>
+    <li><strong>Any edge</strong>Top, bottom, left or right, by modifier class.</li>
+    <li><strong>Cheap</strong>No repaint on scroll beyond what the browser already does.</li>
+    <li><strong>Graceful</strong>Unsupported browsers simply show no blur.</li>
+  </ul>
+
+  <div class="chaos-progressive-blur" aria-hidden="true" style="--blur-depth: 120px; --blur-max: 24px;">
+    <div class="chaos-progressive-blur__layer"></div>
+    <div class="chaos-progressive-blur__layer"></div>
+    <div class="chaos-progressive-blur__layer"></div>
+    <div class="chaos-progressive-blur__layer"></div>
+    <div class="chaos-progressive-blur__layer"></div>
+    <div class="chaos-progressive-blur__layer"></div>
+  </div>
+</div>

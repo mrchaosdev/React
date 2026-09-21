@@ -1,0 +1,184 @@
+<!--
+  Hologram Card — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="hologram-card.css"> block, which is the component
+    - the .chaos-hologram-card markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --hc-speed     one shine pass (default 9s)
+    --hc-opacity   hologram strength, 0–1 (default 0.9)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --surface-2: #262626;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="hologram-card.css">
+  .chaos-hologram-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 18% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 34%),
+      radial-gradient(circle at 86% 12%, color-mix(in oklab, var(--secondary) 12%, transparent), transparent 30%),
+      linear-gradient(145deg, color-mix(in oklab, var(--surface-2) 88%, transparent), color-mix(in oklab, var(--surface) 94%, transparent));
+    box-shadow:
+      0 30px 90px -56px var(--primary),
+      inset 0 1px 0 color-mix(in oklab, var(--foreground) 11%, transparent),
+      inset 0 -1px 0 color-mix(in oklab, var(--background) 72%, transparent);
+  }
+
+  .chaos-hologram-card::before,
+  .chaos-hologram-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .chaos-hologram-card::before {
+    opacity: calc(var(--hc-opacity) * 0.72);
+    background:
+      linear-gradient(105deg, transparent 0 30%, color-mix(in oklab, white 22%, transparent) 42%, transparent 54% 100%),
+      linear-gradient(120deg, color-mix(in oklab, var(--primary) 10%, transparent), transparent 28%, color-mix(in oklab, var(--secondary) 10%, transparent) 58%, transparent 82%),
+      repeating-linear-gradient(115deg, transparent 0 13px, color-mix(in oklab, white 5%, transparent) 14px 15px, transparent 16px 32px);
+    background-size: 220% 100%, 100% 100%, 100% 100%;
+    mix-blend-mode: screen;
+    animation: chaos-hologram-sheen var(--hc-speed) ease-in-out infinite;
+  }
+
+  .chaos-hologram-card::after {
+    inset: 1px;
+    border-radius: calc(var(--radius-xl) - 1px);
+    opacity: calc(var(--hc-opacity) * 0.55);
+    background:
+      radial-gradient(circle at 16% 18%, color-mix(in oklab, white 20%, transparent), transparent 2px),
+      radial-gradient(circle at 78% 22%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 3px),
+      linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 6%, transparent), transparent);
+    mask-image: linear-gradient(to bottom, black, transparent 75%);
+  }
+
+  .chaos-hologram-card__content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .chaos-hologram-card.is-disabled::before,
+  .chaos-hologram-card.is-disabled::after {
+    display: none;
+  }
+
+  @keyframes chaos-hologram-sheen {
+    0%,
+    100% {
+      background-position: 140% 0, 0 0, 0 0;
+    }
+
+    48% {
+      background-position: -60% 0, 0 0, 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-hologram-card::before {
+      animation: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-hologram-card chaos-demo-width" style="max-width: 28rem; --hc-speed: 9s; --hc-opacity: 0.9;">
+  <div class="chaos-hologram-card__content chaos-demo-inset" style="text-align: center;">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Hologram Card</h3>
+    <p class="chaos-demo-text">A high-impact holographic wrapper with grid glare, chromatic shine and animated bloom.</p>
+  </div>
+</div>

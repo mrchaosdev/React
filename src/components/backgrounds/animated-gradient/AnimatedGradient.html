@@ -1,0 +1,198 @@
+<!--
+  Animated Gradient — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  AnimatedGradient.tsx changes — nothing enforces the two staying identical.
+
+  Three variants, one per modifier class on the root:
+    --mesh    soft radial blobs drifting (default)
+    --linear  a panning linear gradient
+    --conic   a rotating conic gradient
+  Only the mesh variant needs the three child spans; the other two paint
+  themselves, so delete the spans when you switch.
+
+  Options, set on the root element:
+    --gradient-speed    one full cycle (default 12s)
+    --gradient-opacity  overall strength, 0–1 (default 0.7)
+    --gradient-blur     extra softness (default 0px)
+    --gradient-1/2/3    the three colours
+
+  The root is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-component="animated-gradient">
+  .chaos-animated-gradient {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: var(--gradient-opacity, 0.7);
+    filter: blur(var(--gradient-blur, 0px));
+  }
+
+  .chaos-animated-gradient--mesh {
+    overflow: hidden;
+  }
+
+  .chaos-animated-gradient__blob {
+    position: absolute;
+    width: 70%;
+    height: 70%;
+    border-radius: 999px;
+    mix-blend-mode: screen;
+    animation: chaos-mesh-float var(--blob-speed) ease-in-out infinite alternate;
+  }
+
+  /* Each blob is offset in position, size of its own cycle and phase, so the
+     three never travel as one shape. */
+  .chaos-animated-gradient__blob:nth-child(1) {
+    left: 8%;
+    top: -10%;
+    background: radial-gradient(circle, var(--gradient-1, var(--primary)), transparent 65%);
+    --blob-speed: var(--gradient-speed, 12s);
+  }
+
+  .chaos-animated-gradient__blob:nth-child(2) {
+    left: 34%;
+    top: 18%;
+    background: radial-gradient(circle, var(--gradient-2, var(--secondary)), transparent 65%);
+    --blob-speed: calc(var(--gradient-speed, 12s) + 2s);
+    animation-delay: -3s;
+  }
+
+  .chaos-animated-gradient__blob:nth-child(3) {
+    left: 60%;
+    top: -10%;
+    background: radial-gradient(circle, var(--gradient-3, var(--accent)), transparent 65%);
+    --blob-speed: calc(var(--gradient-speed, 12s) + 4s);
+    animation-delay: -6s;
+  }
+
+  .chaos-animated-gradient--linear {
+    background-image: linear-gradient(
+      110deg,
+      var(--gradient-1, var(--primary)),
+      var(--gradient-2, var(--secondary)),
+      var(--gradient-3, var(--accent)),
+      var(--gradient-1, var(--primary))
+    );
+    background-size: 300% 100%;
+    animation: chaos-gradient-pan var(--gradient-speed, 12s) ease-in-out infinite;
+  }
+
+  .chaos-animated-gradient--conic {
+    background-image: conic-gradient(
+      from 0deg,
+      var(--gradient-1, var(--primary)),
+      var(--gradient-2, var(--secondary)),
+      var(--gradient-3, var(--accent)),
+      var(--gradient-1, var(--primary))
+    );
+    background-size: 100% 100%;
+    animation: chaos-spin var(--gradient-speed, 12s) linear infinite;
+  }
+
+  @keyframes chaos-mesh-float {
+    0% { transform: translate3d(-8%, -6%, 0) scale(1); }
+    100% { transform: translate3d(10%, 8%, 0) scale(1.25); }
+  }
+
+  @keyframes chaos-gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes chaos-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-animated-gradient,
+    .chaos-animated-gradient * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stage {
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+  }
+
+  .chaos-demo-body {
+    position: relative;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-stage">
+  <div
+    class="chaos-animated-gradient chaos-animated-gradient--mesh"
+    aria-hidden="true"
+    style="--gradient-speed: 12s; --gradient-opacity: 0.7;"
+  >
+    <span class="chaos-animated-gradient__blob"></span>
+    <span class="chaos-animated-gradient__blob"></span>
+    <span class="chaos-animated-gradient__blob"></span>
+  </div>
+
+  <div class="chaos-demo-body">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Animated Gradient</h3>
+    <p class="chaos-demo-text">A moving gradient in three flavours: panning linear, rotating conic, or a soft mesh of radial blobs.</p>
+  </div>
+</div>

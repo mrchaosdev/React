@@ -1,0 +1,172 @@
+<!--
+  Radar Ping — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="radar-ping.css"> block, which is the component
+    - the .chaos-radar-ping markup below
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Options, set on the root element:
+    --fx-speed     one sweep (default 8s)
+    --fx-opacity   sweep strength, 0–1 (default 1)
+    class="is-disabled"  stops the animation
+
+  Reduced motion is handled inside the component CSS.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="radar-ping.css">
+  .chaos-radar-ping {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .chaos-radar-ping::before,
+  .chaos-radar-ping::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(11rem, 42%, 14rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 50%;
+  }
+
+  .chaos-radar-ping::before {
+    opacity: var(--fx-opacity);
+    background: conic-gradient(
+      from -35deg,
+      transparent 0 72%,
+      color-mix(in oklab, var(--secondary) 8%, transparent) 80%,
+      color-mix(in oklab, var(--primary) 48%, transparent) 98%,
+      transparent 100%
+    );
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: chaos-radar-ping var(--fx-speed) linear infinite;
+  }
+
+  .chaos-radar-ping::after {
+    opacity: calc(var(--fx-opacity) * 0.82);
+    border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+    background:
+      radial-gradient(circle at 68% 32%, color-mix(in oklab, var(--secondary) 72%, transparent) 0 2px, transparent 3px),
+      linear-gradient(transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
+      repeating-radial-gradient(circle, transparent 0 31px, color-mix(in oklab, var(--secondary) 34%, transparent) 32px 33px, transparent 34px 63px);
+    transform: translate(-50%, -50%);
+  }
+
+  .chaos-radar-ping__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .chaos-radar-ping.is-disabled::before,
+  .chaos-radar-ping.is-disabled::after {
+    display: none;
+  }
+
+  @keyframes chaos-radar-ping {
+    to {
+      transform: translate(-50%, -50%) rotate(1turn);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-radar-ping::before {
+      animation: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-surface,
+  .chaos-demo-panel,
+  .chaos-demo-inset {
+    box-sizing: border-box;
+  }
+
+  .chaos-demo-surface {
+    display: grid;
+    place-items: center;
+    min-height: 256px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .chaos-demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-width {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    padding: 32px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-radar-ping chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+  <div class="chaos-radar-ping__content">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Radar Ping</h3>
+    <p class="chaos-demo-text">Radar scanner sweep with concentric targeting rings.</p>
+  </div>
+</div>

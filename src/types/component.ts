@@ -59,6 +59,8 @@ export type ComponentMeta = {
    * meaningfully inside a sized wrapper.
    */
   usage?: string;
+  /** Human-judged delivery facts; see {@link DeliveryMeta}. */
+  delivery?: DeliveryMeta;
   featured?: boolean;
   inspiredBy?: string[];
   a11y?: string[];
@@ -76,4 +78,31 @@ export type EffectProps = {
   disabled?: boolean;
   pauseOnHover?: boolean;
   children?: React.ReactNode;
+};
+
+/**
+ * How trustworthy one delivery path is.
+ *
+ * - `verified`     — evidence exists that this path works (a build, a typecheck,
+ *                    a browser pass). Never granted to generated output.
+ * - `in-review`    — the artefact exists but has not been checked end to end.
+ * - `generated`    — produced by the site from metadata and source, unreviewed.
+ * - `unavailable`  — this component has no such path.
+ */
+export type DeliveryStatus = "verified" | "in-review" | "generated" | "unavailable";
+
+/**
+ * The only delivery facts that cannot be derived from the filesystem.
+ *
+ * Everything else — which files a React package needs, which dependencies it
+ * pulls in, whether a standalone HTML file exists — is read from the source
+ * graph. A meta file declares only human judgements: a browser pass on the
+ * HTML, a human read of a hand-written prompt. Omitting a key is the honest
+ * default, not a downgrade.
+ */
+export type DeliveryMeta = {
+  /** Set to "verified" only after desktop + mobile + reduced-motion browser passes. */
+  html?: "verified" | "in-review";
+  /** Set to "verified" only after a human has read the `.prompt.md` end to end. */
+  ai?: "verified";
 };

@@ -1,0 +1,147 @@
+<!--
+  Shimmer Button — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  ShimmerButton.tsx changes — nothing enforces the two staying identical.
+
+  How it works: a conic gradient fills the whole button and rotates, and a
+  second span inset by 1.5px covers everything except a hairline at the
+  edge — so what you see travelling is the border. @property registers
+  --beam-angle as an angle, which is what makes it animatable at all.
+
+  Options, set on the button:
+    --shimmer-speed   one lap (default 3s)
+    --shimmer-color   head colour (default var(--primary))
+    --shimmer-color-2 tail colour (default var(--secondary))
+    --shimmer-bg      inner fill (default var(--surface))
+
+  Keep it a real <button>: the border is decoration, the element is what
+  gives you focus, Enter/Space and the disabled state.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --ring: rgba(153, 79, 243, 0.55);
+    }
+  }
+</style>
+
+<style data-chaos-component="shimmer-button">
+  @property --beam-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .chaos-shimmer-button {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 200ms;
+  }
+
+  .chaos-shimmer-button:active {
+    transform: scale(0.98);
+  }
+
+  .chaos-shimmer-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .chaos-shimmer-button:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .chaos-shimmer-button__beam {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0%,
+      var(--shimmer-color, var(--primary)) 20%,
+      var(--shimmer-color-2, var(--secondary)) 35%,
+      transparent 55%
+    );
+    animation: chaos-beam-spin var(--shimmer-speed, 3s) linear infinite;
+  }
+
+  .chaos-shimmer-button__fill {
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--shimmer-bg, var(--surface));
+  }
+
+  .chaos-shimmer-button__label {
+    position: relative;
+  }
+
+  @keyframes chaos-beam-spin {
+    to { --beam-angle: 360deg; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-shimmer-button__beam {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    .chaos-shimmer-button {
+      transition-duration: 0.01ms !important;
+    }
+    .chaos-shimmer-button:active {
+      transform: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px;
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <button type="button" class="chaos-shimmer-button" style="--shimmer-speed: 3s;">
+    <span class="chaos-shimmer-button__beam" aria-hidden="true"></span>
+    <span class="chaos-shimmer-button__fill" aria-hidden="true"></span>
+    <span class="chaos-shimmer-button__label">Get started</span>
+  </button>
+
+  <button type="button" class="chaos-shimmer-button" style="--shimmer-speed: 1.6s;">
+    <span class="chaos-shimmer-button__beam" aria-hidden="true"></span>
+    <span class="chaos-shimmer-button__fill" aria-hidden="true"></span>
+    <span class="chaos-shimmer-button__label">Faster lap</span>
+  </button>
+</div>

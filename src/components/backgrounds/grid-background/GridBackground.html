@@ -1,0 +1,134 @@
+<!--
+  Grid Background — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  GridBackground.tsx changes — nothing enforces the two staying identical.
+
+  Two crossed repeating gradients make the grid; a radial mask fades it out
+  at the edges so it never collides with the frame around it.
+
+  Options, set on the root element:
+    --grid-size   cell size (default 40px)
+    --grid-color  line colour (default var(--border))
+    --grid-line   line thickness (default 1px)
+
+  Modifiers:
+    class="is-animated"  pans the grid by one cell, forever
+    class="is-sharp"     removes the edge fade
+    class="is-cross"     vertical lines plus horizontals drawn from the top
+
+  The root is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-component="grid-background">
+  .chaos-grid-background {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(90deg, var(--grid-color, var(--border)) var(--grid-line, 1px), transparent var(--grid-line, 1px)),
+      linear-gradient(180deg, var(--grid-color, var(--border)) var(--grid-line, 1px), transparent var(--grid-line, 1px));
+    background-size: var(--grid-size, 40px) var(--grid-size, 40px);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 40%, transparent 100%);
+  }
+
+  .chaos-grid-background.is-cross {
+    background-image:
+      linear-gradient(90deg, var(--grid-color, var(--border)) var(--grid-line, 1px), transparent var(--grid-line, 1px)),
+      linear-gradient(var(--grid-color, var(--border)) var(--grid-line, 1px), transparent var(--grid-line, 1px));
+  }
+
+  .chaos-grid-background.is-sharp {
+    mask-image: none;
+  }
+
+  .chaos-grid-background.is-animated {
+    animation: chaos-grid-pan var(--grid-speed, 12s) linear infinite;
+  }
+
+  /* One full cell per cycle, so the loop is seamless at any cell size. */
+  @keyframes chaos-grid-pan {
+    from { background-position: 0 0; }
+    to { background-position: var(--grid-size, 40px) var(--grid-size, 40px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-grid-background {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stage {
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+  }
+
+  .chaos-demo-body {
+    position: relative;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-stage">
+  <div class="chaos-grid-background" aria-hidden="true" style="--grid-size: 40px;"></div>
+
+  <div class="chaos-demo-body">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Grid Background</h3>
+    <p class="chaos-demo-text">A blueprint grid with an optional edge fade and a seamless one-cell pan.</p>
+  </div>
+</div>

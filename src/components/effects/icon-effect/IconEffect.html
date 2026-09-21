@@ -1,0 +1,327 @@
+<!--
+  Icon Effect — standalone HTML + CSS. No build step, no dependencies.
+
+  Keep:
+    - the <style data-chaos-css="icon-effect.css"> block, which is the component
+    - the .chaos-icon-effect markup around your own icon
+
+  Delete once it is in your page:
+    - <style data-chaos-demo> and every .chaos-demo-* class (sample content only)
+    - <style data-chaos-tokens> if your page already defines these variables —
+      it sits in a cascade layer, so your own :root values win either way
+
+  Markup:
+    <span class="chaos-icon-effect is-bounce is-hover">
+      <span class="chaos-icon-effect__shape"><svg …></svg></span>
+    </span>
+
+  Effect class: is-bounce, is-spin, is-pulse, is-wiggle, is-flip, is-glow,
+  is-nudge, is-orbit. Trigger class: is-hover (plays once on hover, including
+  a hover on the parent button) or is-always (loops). is-disabled stops it.
+
+  is-orbit needs one extra child before the shape:
+    <span class="chaos-icon-effect__satellite" aria-hidden="true"></span>
+
+  Options, set on the wrapper:
+    --icon-speed      one play (default 0.6s)
+    --icon-intensity  scales how far it travels (default 1)
+    --icon-color      glow and orbit accent (default currentColor)
+
+  The wrapper is presentational — it adds no role and no label. Keep
+  aria-hidden on the icon and label the control it sits in.
+
+  The sample icons below are lucide (ISC licence). Swap in whatever icon set
+  you already use; nothing in the CSS depends on which one it is.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-sm: 8px;
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-css="icon-effect.css">
+  /* Icon Effect — motion for an icon, driven entirely by CSS.
+     Every effect animates the wrapper, never the icon's own paths, so the
+     same eight effects work on any icon set: lucide, Heroicons, an inline
+     SVG, even an emoji in a span. */
+
+  .chaos-icon-effect {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Icons are replaced elements sitting on the text baseline, which leaves
+       a few stray pixels under them inside a flex button. Zeroing the line
+       box here removes that without the caller needing a utility for it. */
+    line-height: 0;
+    color: inherit;
+  }
+
+  .chaos-icon-effect__shape {
+    display: inline-flex;
+    transform-origin: center;
+    animation-duration: var(--icon-speed, 0.6s);
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+  }
+
+  /* One trigger block for all eight effects: the effect class only sets
+     --icon-animation, and this decides when it runs. `*:hover >` means an
+     icon inside a button reacts to the button being hovered, which is what
+     an icon in a button is almost always meant to do. */
+  .chaos-icon-effect.is-always .chaos-icon-effect__shape,
+  .chaos-icon-effect.is-hover:hover .chaos-icon-effect__shape,
+  .chaos-icon-effect.is-hover:focus-visible .chaos-icon-effect__shape,
+  *:hover > .chaos-icon-effect.is-hover .chaos-icon-effect__shape,
+  *:focus-visible > .chaos-icon-effect.is-hover .chaos-icon-effect__shape {
+    animation-name: var(--icon-animation);
+  }
+
+  .chaos-icon-effect.is-always .chaos-icon-effect__shape {
+    animation-iteration-count: infinite;
+  }
+
+  .chaos-icon-effect.is-disabled .chaos-icon-effect__shape {
+    animation: none;
+  }
+
+  /* --- the eight effects ------------------------------------------------- */
+
+  .chaos-icon-effect.is-bounce { --icon-animation: chaos-icon-bounce; }
+  .chaos-icon-effect.is-spin { --icon-animation: chaos-icon-spin; }
+  .chaos-icon-effect.is-pulse { --icon-animation: chaos-icon-pulse; }
+  .chaos-icon-effect.is-wiggle { --icon-animation: chaos-icon-wiggle; }
+  .chaos-icon-effect.is-flip { --icon-animation: chaos-icon-flip; }
+  .chaos-icon-effect.is-glow { --icon-animation: chaos-icon-glow; }
+  .chaos-icon-effect.is-nudge { --icon-animation: chaos-icon-nudge; }
+  .chaos-icon-effect.is-orbit { --icon-animation: chaos-icon-orbit-tilt; }
+
+  .chaos-icon-effect.is-flip .chaos-icon-effect__shape {
+    /* Without a perspective the Y rotation reads as a horizontal squash. */
+    transform-style: preserve-3d;
+    perspective: 200px;
+  }
+
+  .chaos-icon-effect.is-spin .chaos-icon-effect__shape,
+  .chaos-icon-effect.is-orbit .chaos-icon-effect__shape {
+    animation-timing-function: linear;
+  }
+
+  /* Orbit needs a body to orbit, so it is the one effect with a second
+     element: a dot on a rotating track sized to the icon's own box. */
+  .chaos-icon-effect.is-orbit {
+    position: relative;
+  }
+
+  .chaos-icon-effect__satellite {
+    position: absolute;
+    inset: -22%;
+    pointer-events: none;
+    animation: chaos-icon-orbit var(--icon-speed, 0.6s) linear infinite;
+  }
+
+  .chaos-icon-effect__satellite::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    transform: translateX(-50%);
+    background: var(--icon-color, currentColor);
+    box-shadow: 0 0 8px var(--icon-color, currentColor);
+  }
+
+  .chaos-icon-effect.is-hover .chaos-icon-effect__satellite {
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  .chaos-icon-effect.is-hover:hover .chaos-icon-effect__satellite,
+  .chaos-icon-effect.is-hover:focus-visible .chaos-icon-effect__satellite,
+  *:hover > .chaos-icon-effect.is-hover .chaos-icon-effect__satellite {
+    opacity: 1;
+  }
+
+  .chaos-icon-effect.is-disabled .chaos-icon-effect__satellite {
+    display: none;
+  }
+
+  /* --- keyframes ---------------------------------------------------------
+     Every distance and angle is scaled by --icon-intensity, so one number
+     takes an effect from a hint to a statement without new keyframes. */
+
+  @keyframes chaos-icon-bounce {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(calc(-26% * var(--icon-intensity, 1))); }
+    55% { transform: translateY(0); }
+    75% { transform: translateY(calc(-10% * var(--icon-intensity, 1))); }
+  }
+
+  @keyframes chaos-icon-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes chaos-icon-pulse {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(calc(1 + 0.22 * var(--icon-intensity, 1))); }
+  }
+
+  @keyframes chaos-icon-wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(calc(-11deg * var(--icon-intensity, 1))); }
+    45% { transform: rotate(calc(9deg * var(--icon-intensity, 1))); }
+    70% { transform: rotate(calc(-5deg * var(--icon-intensity, 1))); }
+  }
+
+  @keyframes chaos-icon-flip {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+
+  @keyframes chaos-icon-glow {
+    0%, 100% {
+      filter: drop-shadow(0 0 0 transparent);
+      transform: scale(1);
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 calc(6px * var(--icon-intensity, 1)) var(--icon-color, currentColor))
+        drop-shadow(0 0 calc(14px * var(--icon-intensity, 1)) var(--icon-color, currentColor));
+      transform: scale(calc(1 + 0.06 * var(--icon-intensity, 1)));
+    }
+  }
+
+  @keyframes chaos-icon-nudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(calc(28% * var(--icon-intensity, 1))); }
+  }
+
+  /* The icon itself only tilts; the dot does the travelling. */
+  @keyframes chaos-icon-orbit-tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(calc(8deg * var(--icon-intensity, 1))); }
+  }
+
+  @keyframes chaos-icon-orbit {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Reduced motion keeps the icon where it is. A hover flourish carries no
+     information, so removing it costs the user nothing — except for glow,
+     where the colour change is the whole point and only the movement goes. */
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-icon-effect__shape,
+    .chaos-icon-effect__satellite {
+      animation: none !important;
+    }
+
+    .chaos-icon-effect.is-glow:hover .chaos-icon-effect__shape,
+    .chaos-icon-effect.is-glow.is-always .chaos-icon-effect__shape,
+    *:hover > .chaos-icon-effect.is-glow.is-hover .chaos-icon-effect__shape {
+      filter:
+        drop-shadow(0 0 calc(6px * var(--icon-intensity, 1)) var(--icon-color, currentColor))
+        drop-shadow(0 0 calc(14px * var(--icon-intensity, 1)) var(--icon-color, currentColor));
+    }
+  }
+</style>
+
+<div class="chaos-demo-frame">
+  <div class="chaos-demo-grid">
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-bounce is-always" style="--icon-speed: 0.7s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">bounce</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-spin is-always" style="--icon-speed: 2s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">spin</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-pulse is-always" style="--icon-speed: 0.7s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">pulse</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-wiggle is-always" style="--icon-speed: 0.7s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">wiggle</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-flip is-always" style="--icon-speed: 0.7s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">flip</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-glow is-always" style="--icon-speed: 0.9s; --icon-color: var(--primary);">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">glow</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-nudge is-always" style="--icon-speed: 0.7s;">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">nudge</span>
+    </div>
+
+    <div class="chaos-demo-cell">
+      <span class="chaos-icon-effect is-orbit is-always" style="--icon-speed: 2s; --icon-color: var(--primary);">
+        <span class="chaos-icon-effect__satellite" aria-hidden="true"></span>
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>
+        </span>
+      </span>
+      <span class="chaos-demo-caption">orbit</span>
+    </div>
+  </div>
+
+  <div class="chaos-demo-bar">
+    <span class="chaos-demo-hint">the button below uses is-hover — point at the button, not the arrow</span>
+    <button type="button" class="chaos-demo-button">
+      Continue
+      <span class="chaos-icon-effect is-nudge is-hover">
+        <span class="chaos-icon-effect__shape">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </span>
+    </button>
+  </div>
+</div>

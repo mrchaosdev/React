@@ -1,0 +1,96 @@
+<!--
+  Container — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Container.tsx changes — nothing enforces the two staying identical.
+
+  One job: decide the horizontal page padding and the maximum line length,
+  in one place, so every section on the page lines up.
+
+  Width modifiers:
+    is-sm    48rem
+    is-md    64rem
+    is-lg    var(--container), 1400px by default (this is the default)
+    is-full  no maximum
+
+  Put it on whatever element is right for the content — <div>, <main>,
+  <section>, <article>. The class does not care.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface-2: #262626;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-md: 14px;
+      --container: 1400px;
+    }
+  }
+</style>
+
+<style data-chaos-component="container">
+  .chaos-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 640px) {
+    .chaos-container {
+      padding-inline: 24px;
+    }
+  }
+
+  .chaos-container.is-sm { max-width: 48rem; }
+  .chaos-container.is-md { max-width: 64rem; }
+  .chaos-container.is-lg { max-width: var(--container); }
+  .chaos-container.is-full { max-width: none; }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-band {
+    padding: 24px 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 11px,
+      color-mix(in oklab, var(--foreground) 5%, transparent) 11px 12px
+    );
+  }
+
+  .chaos-demo-inner {
+    padding: 20px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+
+<div class="chaos-demo-band">
+  <div class="chaos-container is-sm">
+    <div class="chaos-demo-inner">is-sm — 48rem</div>
+  </div>
+</div>
+
+<div class="chaos-demo-band">
+  <div class="chaos-container is-md">
+    <div class="chaos-demo-inner">is-md — 64rem</div>
+  </div>
+</div>
+
+<div class="chaos-demo-band">
+  <div class="chaos-container">
+    <div class="chaos-demo-inner">default — var(--container)</div>
+  </div>
+</div>

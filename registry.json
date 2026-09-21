@@ -544,6 +544,19 @@
       ]
     },
     {
+      "name": "icon-effect",
+      "type": "registry:component",
+      "title": "Icon Effect",
+      "description": "Eight hover animations for any icon — bounce, spin, pulse, wiggle, flip, glow, nudge and orbit — driven by CSS and triggered by the icon or its parent button.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/icon-effect/IconEffect.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "image-compare",
       "type": "registry:component",
       "title": "Image Compare",

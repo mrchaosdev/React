@@ -1,0 +1,86 @@
+<!--
+  Gradient Text — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  GradientText.tsx changes — nothing enforces the two staying identical.
+
+  How it works: the text is transparent and a gradient is clipped to its
+  glyphs. The text stays real text: selectable, searchable, read aloud by
+  screen readers.
+
+  Options, set on the element:
+    --gradient-speed  one pan cycle (default 6s)
+    --gradient-angle  gradient angle (default 110deg)
+    --gradient-1/2/3  the three colours
+
+  Add class="is-static" to keep the gradient still.
+  Size and weight come from your own typography — this sets neither.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+    }
+  }
+</style>
+
+<style data-chaos-component="gradient-text">
+  .chaos-gradient-text {
+    color: transparent;
+    background-image: linear-gradient(
+      var(--gradient-angle, 110deg),
+      var(--gradient-1, var(--primary)),
+      var(--gradient-2, var(--secondary)),
+      var(--gradient-3, var(--accent)),
+      var(--gradient-1, var(--primary))
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: chaos-gradient-pan var(--gradient-speed, 6s) ease-in-out infinite;
+  }
+
+  .chaos-gradient-text.is-static {
+    background-size: 100% 100%;
+    animation: none;
+  }
+
+  @keyframes chaos-gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-gradient-text {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    padding: 32px;
+    text-align: center;
+  }
+
+  .chaos-demo-headline {
+    margin: 0;
+    font-size: clamp(30px, 8vw, 52px);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <h3 class="chaos-demo-headline">
+    <span class="chaos-gradient-text" style="--gradient-speed: 6s;">Gradient Text</span>
+  </h3>
+</div>
