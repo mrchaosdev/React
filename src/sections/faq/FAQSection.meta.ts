@@ -4,8 +4,8 @@ export const faqSectionMeta: SectionMeta = {
   id: "faq-section",
   name: "FAQ Section",
   description:
-    "Single-open accordion with animated height and a rotating plus icon.",
+    "Single-open accordion with the heading pinned beside the list.",
   group: "faq",
   tags: ["faq", "accordion", "content"],
-  uses: ["reveal"],
+  uses: ["container"],
 };

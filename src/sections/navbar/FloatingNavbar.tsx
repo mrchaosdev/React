@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Container } from "@/components/ui/container/Container";
 import { Button } from "@/components/ui/button/Button";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export type FloatingNavbarProps = {
   brand?: string;
@@ -18,7 +21,7 @@ const DEFAULT_LINKS = [
 ];
 
 /**
- * Pill navbar that hides on scroll down and comes back on scroll up.
+ * Flat full-width bar that hides on scroll down and comes back on scroll up.
  * Direction is read from the scroll MotionValue — no scroll listener state.
  */
 export function FloatingNavbar({
@@ -31,6 +34,16 @@ export function FloatingNavbar({
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const [last, setLast] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useMotionValueEvent(scrollY, "change", (value) => {
     setSolid(value > 24);
@@ -42,39 +55,60 @@ export function FloatingNavbar({
 
   return (
     <motion.header
-      animate={{ y: hidden ? -110 : 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 28 }}
-      className={cn("fixed inset-x-0 top-4 z-50 px-4", className)}
+      animate={{ y: hidden && !open && !focused ? -110 : 0 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
+        solid || open ? "border-[var(--border)] bg-[var(--background)]" : "border-transparent",
+        className,
+      )}
     >
-      <nav
-        className={cn(
-          "mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 rounded-full border px-3 pl-5 transition-colors duration-300",
-          solid
-            ? "border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_75%,transparent)] backdrop-blur-xl"
-            : "border-transparent bg-transparent",
-        )}
-      >
-        <a href="#top" className="flex items-center gap-2 text-sm font-semibold">
-          <span className="size-2 rounded-full bg-[var(--primary)]" />
+      <Container as="nav" className="flex h-14 items-center justify-between gap-4">
+        <a href="#top" className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
+          <span aria-hidden className="size-2 rounded-full bg-[var(--primary)]" />
           {brand}
         </a>
 
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="mr-auto ml-6 hidden items-center gap-1 sm:flex">
           {links.map((link) => (
             <a
-              key={link.href}
+              key={link.label}
               href={link.href}
-              className="rounded-full px-3 py-1.5 text-sm text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+              className="rounded-[var(--radius-sm)] px-3 py-1.5 text-sm text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
             >
               {link.label}
             </a>
           ))}
         </div>
 
-        <Button size="sm" className="rounded-full">
-          {cta}
-        </Button>
-      </nav>
+        <div className="flex items-center gap-1">
+          <Button size="sm">
+            {cta}
+          </Button>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label="Menu"
+            onClick={() => setOpen((value) => !value)}
+            className="grid size-9 place-items-center rounded-[var(--radius-sm)] hover:bg-[var(--surface-2)] sm:hidden"
+          >
+            {open ? <X aria-hidden className="size-4" /> : <Menu aria-hidden className="size-4" />}
+          </button>
+        </div>
+      </Container>
+      {open ? (
+        <ul className="border-t border-[var(--border)] px-2 py-2 sm:hidden">
+          {links.map((link) => (
+            <li key={link.label}>
+              <a href={link.href} onClick={() => setOpen(false)} className="block rounded-[var(--radius-sm)] px-3 py-3 text-sm hover:bg-[var(--surface-2)]">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </motion.header>
   );
 }

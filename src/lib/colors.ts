@@ -7,6 +7,13 @@ export function readToken(name: string, fallback = ""): string {
   return value || fallback;
 }
 
+/** Canvas cannot read `var(--x)`, so turn a token reference into its value. */
+export function resolveColor(color: string | undefined, token: string, fallback: string): string {
+  if (!color) return readToken(token, fallback);
+  const reference = /^var\(\s*(--[\w-]+)/.exec(color.trim());
+  return reference ? readToken(reference[1], fallback) : color;
+}
+
 export function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "").trim();
   const full =

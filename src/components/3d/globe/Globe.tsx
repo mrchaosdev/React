@@ -3,7 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
 import { Color, type Group } from "three";
 import { cn } from "@/lib/cn";
-import { readToken } from "@/lib/colors";
+import { readToken, resolveColor } from "@/lib/colors";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -207,7 +207,7 @@ export function Globe({
 }: GlobeProps) {
   const { ref, inView } = useInView<HTMLDivElement>({ margin: "200px", once: false });
   const reduced = useReducedMotion();
-  const resolvedColor = color || readToken("--primary", "#994ff3");
+  const resolvedColor = resolveColor(color, "--primary", "#994ff3");
   const accentColor = readToken("--secondary", "#4fc4cf");
   const backgroundToken = readToken("--background", "#181818");
 

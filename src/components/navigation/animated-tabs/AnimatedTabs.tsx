@@ -64,7 +64,7 @@ export function AnimatedTabs({
                 : "pb-3 text-[13px]",
               isActive
                 ? variant === "pill"
-                  ? "text-white"
+                  ? "text-[var(--on-primary)]"
                   : "text-[var(--foreground)]"
                 : "text-[var(--muted)] hover:text-[var(--foreground)]",
             )}

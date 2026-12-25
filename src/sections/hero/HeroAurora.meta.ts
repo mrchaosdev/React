@@ -4,8 +4,8 @@ export const heroAuroraMeta: SectionMeta = {
   id: "hero-aurora",
   name: "Hero Aurora",
   description:
-    "Centred hero over drifting aurora light: badge, split-text headline, dual CTA and a trust row.",
+    "Left-aligned hero over faint aurora light: split-text headline, two linked CTAs and an optional stats row.",
   group: "hero",
-  tags: ["hero", "aurora", "gradient", "centered", "launch"],
-  uses: ["aurora", "split-text", "gradient-text", "magnetic", "button"],
+  tags: ["hero", "aurora", "split-text", "launch"],
+  uses: ["aurora", "split-text", "blur-text", "magnetic", "button"],
 };

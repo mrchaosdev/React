@@ -31,25 +31,40 @@
   --secondary: #4fc4cf;
   --accent: #fbdd74;
 
+  /* text on a --primary fill, and --primary used as small text. Both hold AA. */
+  --on-primary: #000000;
+  --primary-text: color-mix(in oklab, var(--primary) 55%, var(--foreground));
+  --gradient-a: var(--primary);
+  --gradient-b: var(--secondary);
+  --gradient-c: var(--accent);
+
   /* lines */
   --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
   --ring: rgba(153, 79, 243, 0.55);
 
   /* radius */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 
   /* rhythm */
-  --section-space: 120px;
-  --container: 1400px;
+  --section-space: 56px;
+  --container: 2080px;
+  --gutter: clamp(16px, 1.5vw, 28px);
 
   /* elevation */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
   --shadow-glow: 0 0 40px -8px var(--primary);
+
+  /* motion — UI feedback stays under 300ms; only set pieces go longer */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 480ms;
 }
 
 /* ---------------- light — happyhues.co/palettes/15 ---------------- */
@@ -66,6 +81,11 @@ html.light {
   --primary-soft: #ffb3c4;
   --secondary: #ffc6c7;
   --accent: #c3f0ca;
+  --on-primary: #33272a;
+  --primary-text: color-mix(in oklab, var(--primary) 45%, var(--foreground));
+  --gradient-a: color-mix(in oklab, var(--primary) 65%, var(--foreground));
+  --gradient-b: color-mix(in oklab, var(--secondary) 55%, var(--foreground));
+  --gradient-c: color-mix(in oklab, var(--accent) 50%, var(--foreground));
 
   --border: rgba(51, 39, 42, 0.1);
   --border-strong: rgba(51, 39, 42, 0.18);
@@ -83,34 +103,41 @@ html[data-preset="web3"] {
   --primary: #a855f7;
   --secondary: #22d3ee;
   --accent: #f0abfc;
+  --on-primary: #181818;
 }
 html[data-preset="cyber"] {
   --primary: #22d3ee;
   --secondary: #f0abfc;
   --accent: #facc15;
+  --on-primary: #181818;
 }
 html[data-preset="terminal"] {
   --primary: #4ade80;
   --secondary: #a3e635;
   --accent: #facc15;
+  --on-primary: #181818;
 }
 html[data-preset="ai-saas"] {
   --primary: #6366f1;
   --secondary: #14b8a6;
   --accent: #f59e0b;
+  --on-primary: #000000;
 }
 html[data-preset="neon"] {
   --primary: #f43f5e;
   --secondary: #8b5cf6;
   --accent: #22d3ee;
+  --on-primary: #181818;
 }
 html[data-preset="monochrome"] {
   --primary: #e4e4e7;
   --secondary: #a1a1aa;
   --accent: #ffffff;
+  --on-primary: #181818;
 }
 html[data-preset="luxury"] {
   --primary: #d4af37;
   --secondary: #b8860b;
   --accent: #f5deb3;
+  --on-primary: #181818;
 }

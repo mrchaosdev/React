@@ -1,207 +1,141 @@
-import { useEffect } from "react";
-import { ArrowRight, Code2, Github, Mail, MapPin, Sparkles } from "lucide-react";
-import { TemplateChrome } from "@/components/site/TemplateChrome";
-import { FloatingNavbar } from "@/sections/navbar/FloatingNavbar";
-import { Aurora } from "@/components/backgrounds/aurora/Aurora";
-import { GridBackground } from "@/components/backgrounds/grid-background/GridBackground";
-import { GradientText } from "@/components/text/gradient-text/GradientText";
-import { ScrambleText } from "@/components/text/scramble-text/ScrambleText";
-import { Reveal } from "@/components/scroll/reveal/Reveal";
-import { Spotlight } from "@/components/effects/spotlight/Spotlight";
-import { Magnetic } from "@/components/effects/magnetic/Magnetic";
-import { BorderBeam } from "@/components/effects/border-beam/BorderBeam";
-import { Button } from "@/components/ui/button/Button";
-import { Badge } from "@/components/ui/badge/Badge";
-import { Container } from "@/components/ui/container/Container";
-import { FooterMinimal } from "@/sections/footer/FooterMinimal";
+import { Suspense, lazy, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { useInView } from "@/hooks/useInView";
+import { cn } from "@/lib/cn";
+import { TemplatePage } from "../shared/TemplatePage";
+import { photo } from "../shared/photo";
 
-const skills = ["React", "TypeScript", "Motion", "GSAP", "Three.js", "Tailwind", "Design System", "Performance"];
+const TopographicLines = lazy(async () => ({ default: (await import("@/components/backgrounds/topographic-lines/TopographicLines")).TopographicLines }));
+const MorphSlider = lazy(async () => ({ default: (await import("@/components/media/morph-slider/MorphSlider")).MorphSlider }));
+const Globe = lazy(async () => ({ default: (await import("@/components/3d/globe/Globe")).Globe }));
+const KanbanBoard = lazy(() => import("@/components/data/kanban-board/KanbanBoard.demo"));
 
-const projects = [
-  {
-    name: "Chaos UI",
-    type: "Component Library",
-    description: "A private frontend system for effects, sections, source previews and reusable templates.",
-  },
-  {
-    name: "Nova Landing",
-    type: "Web3 Interface",
-    description: "A launch page with animated backgrounds, stats, bento features and conversion-focused sections.",
-  },
-  {
-    name: "Vector App",
-    type: "AI SaaS",
-    description: "A clean SaaS landing page composed from reusable sections and token-driven visual primitives.",
-  },
+const SLIDES = ["surf-rocks", "coloured-street", "hot-rod"].map((name) => ({ image: photo(name) }));
+
+const OLDER = [
+  { year: 2025, what: "Tide tables that load on a ferry", role: "Design, front end", stack: "Svelte, SQLite" },
+  { year: 2025, what: "Label printer for a seed library", role: "Everything", stack: "Go, one very old printer" },
+  { year: 2024, what: "Checkout for a chain of bakeries", role: "Front end", stack: "React, Stripe" },
+  { year: 2023, what: "Bus arrivals on a 2 inch screen", role: "Firmware, casing", stack: "C, plywood" },
+  { year: 2022, what: "A calendar that only shows today", role: "Design, code", stack: "HTML" },
 ];
 
-const timeline = [
-  { year: "2026", title: "Building Chaos UI", body: "Turning repeatable frontend patterns into a personal library." },
-  { year: "2025", title: "Motion-heavy interfaces", body: "Focused on animation systems, landing pages and interaction polish." },
-  { year: "2024", title: "Frontend foundations", body: "React, TypeScript, design tokens, responsive UI and performance." },
-];
+const link = "underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
 
-export function DeveloperPortfolioTemplate() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const previous = root.getAttribute("data-preset");
-    root.setAttribute("data-preset", "terminal");
-    return () => {
-      if (previous) root.setAttribute("data-preset", previous);
-      else root.removeAttribute("data-preset");
-    };
-  }, []);
-
+function Work({ title, href, className, note, children }: { title: string; href: string; className?: string; note: string; children: ReactNode }) {
+  const { ref, inView } = useInView<HTMLDivElement>({ margin: "300px" });
   return (
-    <div id="top" className="min-h-screen bg-[var(--background)]">
-      <TemplateChrome name="Developer Portfolio" />
-      <FloatingNavbar
-        brand="Chao.dev"
-        cta="Contact"
-        links={[
-          { label: "Work", href: "#work" },
-          { label: "Skills", href: "#skills" },
-          { label: "Timeline", href: "#timeline" },
-        ]}
-      />
+    <article>
+      <div ref={ref} className={cn("relative overflow-hidden bg-[var(--surface)]", className)}>
+        {inView ? <Suspense fallback={null}>{children}</Suspense> : null}
+      </div>
+      <div className="mt-3 grid gap-1 sm:grid-cols-[1fr_1.6fr] sm:gap-6">
+        <h3 className="font-semibold"><Link to={href} className={link}>{title}</Link></h3>
+        <p className="text-[var(--muted)]">{note}</p>
+      </div>
+    </article>
+  );
+}
 
-      <section className="relative isolate overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
-        <Aurora intensity={0.42} speed={20} />
-        <GridBackground size={52} color="color-mix(in oklab, var(--foreground) 6%, transparent)" />
-        <Container className="relative">
-          <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-end">
-            <div>
-              <Reveal direction="down" distance={12}>
-                <Badge variant="primary" dot pulse className="mb-6">
-                  <Sparkles className="size-3" /> Available for frontend work
-                </Badge>
-              </Reveal>
-              <h1 className="max-w-4xl text-5xl leading-[0.98] font-black tracking-[-0.06em] text-balance sm:text-7xl">
-                Frontend developer building <GradientText>animated product interfaces</GradientText>
-              </h1>
-              <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--muted)] sm:text-xl">
-                I design and ship React interfaces with strong visual direction, reusable component systems and motion that feels intentional.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-4">
-                <Magnetic>
-                  <Button size="lg" variant="gradient" className="rounded-full px-7">
-                    View work
-                    <ArrowRight />
-                  </Button>
-                </Magnetic>
-                <Magnetic strength={0.25}>
-                  <Button size="lg" variant="outline" className="rounded-full px-7 backdrop-blur-xl">
-                    <Mail /> Contact me
-                  </Button>
-                </Magnetic>
-              </div>
-            </div>
-
-            <Reveal delay={0.18} direction="left">
-              <div className="relative rounded-[var(--radius-xl)] border border-[var(--border-strong)] bg-[color-mix(in_oklab,var(--surface)_78%,transparent)] p-4 shadow-[var(--shadow-md)] backdrop-blur-2xl">
-                <BorderBeam duration={9} />
-                <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--background)] p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--primary),var(--secondary))] text-xl font-black text-white">C</div>
-                    <div>
-                      <p className="font-semibold">Chao Nguyen</p>
-                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]"><MapPin className="size-3" /> Vietnam / Remote</p>
-                    </div>
-                  </div>
-                  <div className="mt-6 rounded-[var(--radius-md)] bg-[var(--surface)] p-4 font-mono text-xs leading-7 text-[var(--muted)]">
-                    <p><span className="text-[var(--primary)]">const</span> focus = [</p>
-                    <p>  "motion", "systems", "polish"</p>
-                    <p>]</p>
-                  </div>
-                  <div className="mt-5 flex gap-2">
-                    <Button size="sm" variant="secondary" className="flex-1"><Github /> GitHub</Button>
-                    <Button size="sm" variant="secondary" className="flex-1"><Code2 /> Resume</Button>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
-
-      <section id="skills" className="py-16 sm:py-24">
-        <Container>
-          <div className="mb-10 flex flex-col gap-3 text-center">
-            <p className="font-mono text-xs tracking-[0.18em] text-[var(--primary)] uppercase">Skills</p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Stack for modern frontend work</h2>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {skills.map((skill, index) => (
-              <Reveal key={skill} delay={index * 0.035}>
-                <Spotlight>
-                  <div className="p-5">
-                    <p className="font-semibold">{skill}</p>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">Reusable, responsive and token-driven.</p>
-                  </div>
-                </Spotlight>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section id="work" className="py-16 sm:py-24">
-        <Container>
-          <div className="mb-10 flex flex-col gap-3">
-            <p className="font-mono text-xs tracking-[0.18em] text-[var(--primary)] uppercase">Selected work</p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Projects with reusable systems behind them</h2>
-          </div>
-          <div className="grid gap-5 lg:grid-cols-3">
-            {projects.map((project, index) => (
-              <Reveal key={project.name} delay={index * 0.07}>
-                <div className="group h-full rounded-[var(--radius-xl)] border border-[var(--border)] bg-[linear-gradient(180deg,var(--surface),color-mix(in_oklab,var(--surface-2)_78%,transparent))] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_24px_70px_-34px_var(--primary)]">
-                  <p className="font-mono text-[10px] tracking-[0.18em] text-[var(--primary)] uppercase">{project.type}</p>
-                  <h3 className="mt-4 text-xl font-semibold tracking-tight">{project.name}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{project.description}</p>
-                  <span className="mt-8 inline-flex items-center gap-2 text-sm text-[var(--foreground)] transition-colors group-hover:text-[var(--primary)]">
-                    Case study <ArrowRight className="size-4" />
-                  </span>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section id="timeline" className="py-16 sm:py-24">
-        <Container size="md">
-          <div className="mb-10 text-center">
-            <p className="font-mono text-xs tracking-[0.18em] text-[var(--primary)] uppercase">Timeline</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><ScrambleText text="Built through iteration" /></h2>
-          </div>
+/** A quiet personal site. The work is running code, not screenshots of it. */
+export function DeveloperPortfolioTemplate() {
+  return (
+    <TemplatePage
+      name="Developer Portfolio"
+      fonts={["Hanken+Grotesk:wght@400..700"]}
+      className="font-[Hanken_Grotesk,sans-serif] text-[17px] leading-[1.6]"
+      theme={{
+        "--background": "#fbfbfa",
+        "--surface": "#edeeec",
+        "--surface-2": "#ffffff",
+        "--surface-3": "#e2e4e1",
+        "--foreground": "#1c1d1b",
+        "--muted": "#62655f",
+        "--border": "rgba(28,29,27,.14)",
+        "--border-strong": "rgba(28,29,27,.35)",
+        "--primary": "#16624a",
+        "--secondary": "#c2562d",
+      }}
+    >
+      <div className="grid lg:grid-cols-[23rem_1fr]">
+        <header className="flex flex-col gap-8 px-5 py-7 sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:pb-20">
+          <h1 className="font-semibold">Robin Ames</h1>
           <div className="space-y-4">
-            {timeline.map((item) => (
-              <div key={item.year} className="grid gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-[90px_1fr]">
-                <p className="font-mono text-sm text-[var(--primary)]">{item.year}</p>
-                <div>
-                  <h3 className="font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{item.body}</p>
-                </div>
-              </div>
-            ))}
+            <p>
+              I build interfaces that have to survive real use: wet hands, old phones, one bar of signal. Mostly on my
+              own, sometimes inside a team for a few months.
+            </p>
+            <p>Before this I repaired bicycles, which is the same job with better smells.</p>
+            <p>
+              Free from March. Write to <a className={link} href="mailto:robin@example.com">robin@example.com</a>.
+            </p>
           </div>
-        </Container>
-      </section>
+          <nav aria-label="Page" className="flex gap-5 lg:flex-col lg:gap-1">
+            <a href="#now" className={cn(link, "w-fit")}>Running here</a>
+            <a href="#older" className={cn(link, "w-fit")}>Older work</a>
+            <a href="#desk" className={cn(link, "w-fit")}>The office</a>
+          </nav>
+          <p className="text-[15px] text-[var(--muted)] lg:mt-auto">Robin is made up. The components are real and open from their titles.</p>
+        </header>
 
-      <section className="py-20 sm:py-28">
-        <Container>
-          <div className="rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] px-6 py-14 text-center sm:px-16">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">Need a frontend that feels sharp?</h2>
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[var(--muted)] sm:text-base">Send the brief, product idea or landing page goal. I will turn it into a focused interface with reusable pieces.</p>
-            <div className="mt-8 flex justify-center">
-              <Button size="lg" variant="gradient" className="rounded-full px-7">Start a project <ArrowRight /></Button>
+        <main className="min-w-0 px-5 pb-28 sm:px-8 lg:py-7 lg:pl-0">
+          <section id="now" className="space-y-14" aria-label="Running here">
+            <Work
+              title="Topographic Lines"
+              href="/components/topographic-lines"
+              className="h-[62svh] min-h-80"
+              note="Contours drawn in a shader. Put your pointer on it and the ground gives way a little."
+            >
+              <TopographicLines className="size-full" color="#1f7a5c" secondaryColor="#8fc9b0" accentColor="#e0a458" backgroundColor="#0c2a20" speed={0.6} />
+            </Work>
+            <div className="grid gap-x-5 gap-y-14 xl:grid-cols-[1.35fr_1fr]">
+              <Work title="Kanban Board" href="/components/kanban-board" className="flex h-96 items-center p-4 sm:p-6" note="Drag a card to another column.">
+                <KanbanBoard />
+              </Work>
+              <Work title="Globe" href="/components/globe" className="h-96 bg-[#181818]" note="Dots on a sphere. Spin it.">
+                <Globe className="absolute inset-0" color="#8fe0be" />
+              </Work>
             </div>
-          </div>
-        </Container>
-      </section>
+            <Work title="Morph Slider" href="/components/morph-slider" className="h-[70svh] min-h-80" note="One photograph melts into the next. Drag, or use the buttons.">
+              <MorphSlider items={SLIDES} transition="melt" radius={0} showCaptions={false} className="size-full" />
+            </Work>
+          </section>
 
-      <FooterMinimal brand="Chao.dev" note="Frontend systems, motion and product polish." />
-    </div>
+          <section id="older" className="mt-20">
+            <h2 className="font-semibold">Older work</h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[40rem] text-left">
+                <thead className="sr-only"><tr><th>Year</th><th>Project</th><th>Role</th><th>Made with</th></tr></thead>
+                <tbody>
+                  {OLDER.map((item) => (
+                    <tr key={item.what} className="border-t border-[var(--border)] align-baseline">
+                      <td className="w-20 py-3 text-[var(--muted)] tabular-nums">{item.year}</td>
+                      <td className="py-3 pr-6">{item.what}</td>
+                      <td className="py-3 pr-6 text-[var(--muted)]">{item.role}</td>
+                      <td className="py-3 text-[var(--muted)]">{item.stack}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="desk" className="mt-20 grid items-end gap-5 sm:grid-cols-[1.5fr_1fr]">
+            <figure>
+              <img src={photo("black-dog")} alt="A black dog lying on wooden boards, looking up" loading="lazy" className="w-full" />
+              <figcaption className="mt-2 text-[15px] text-[var(--muted)]">Reviews everything before it ships.</figcaption>
+            </figure>
+            <figure>
+              <img src={photo("green-bicycle")} alt="A green bicycle against a weathered wooden wall" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              <figcaption className="mt-2 text-[15px] text-[var(--muted)]">The commute.</figcaption>
+            </figure>
+          </section>
+          <p className="mt-16 text-[15px] text-[var(--muted)]">
+            Photos: André Spieker, Alexander Shustov, Angelina Odemchuk, Charles L., Gabe Rodriguez.
+          </p>
+        </main>
+      </div>
+    </TemplatePage>
   );
 }
 

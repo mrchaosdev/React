@@ -202,6 +202,21 @@
       ]
     },
     {
+      "name": "clip-reveal",
+      "type": "registry:component",
+      "title": "Clip Reveal",
+      "description": "A pinned stage where a second layer is uncovered by a wipe, circle or blinds as you scroll.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/clip-reveal/ClipReveal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "container",
       "type": "registry:component",
       "title": "Container",
@@ -340,6 +355,38 @@
       "files": [
         {
           "path": "src/components/effects/energy-field/EnergyField.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "exploded-model",
+      "type": "registry:component",
+      "title": "Exploded Model",
+      "description": "A real 3D model that slides apart along its axis. Turn it, open it and point at a part to name it.",
+      "dependencies": [
+        "three",
+        "@react-three/fiber",
+        "@react-three/drei"
+      ],
+      "files": [
+        {
+          "path": "src/components/3d/exploded-model/ExplodedModel.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "film-strip",
+      "type": "registry:component",
+      "title": "Film Strip",
+      "description": "A sprocketed reel that runs past a playhead as you scroll, with a live timecode.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/film-strip/FilmStrip.tsx",
           "type": "registry:component"
         }
       ]
@@ -574,6 +621,21 @@
       ]
     },
     {
+      "name": "light-mixer",
+      "type": "registry:component",
+      "title": "Light Mixer",
+      "description": "A rendered photo you can relight. Click a lamp to switch it, then change its colour and brightness.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/light-mixer/LightMixer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "light-rays",
       "type": "registry:component",
       "title": "Light Rays",
@@ -782,6 +844,21 @@
       ]
     },
     {
+      "name": "pinned-chapters",
+      "type": "registry:component",
+      "title": "Pinned Chapters",
+      "description": "Pinned horizontal chapters scrubbed by page scroll, with a clickable progress rail.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/scroll/pinned-chapters/PinnedChapters.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "pixel-burst",
       "type": "registry:component",
       "title": "Pixel Burst",
@@ -808,6 +885,21 @@
       ]
     },
     {
+      "name": "point-morph",
+      "type": "registry:component",
+      "title": "Point Morph",
+      "description": "A cloud of 36,000 dots that comes apart and settles into the next 3D object. Drive it by click or by scroll.",
+      "dependencies": [
+        "ogl"
+      ],
+      "files": [
+        {
+          "path": "src/components/3d/point-morph/PointMorph.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "prismatic-border",
       "type": "registry:component",
       "title": "Prismatic Border",
@@ -816,6 +908,19 @@
       "files": [
         {
           "path": "src/components/effects/prismatic-border/PrismaticBorder.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "product-turntable",
+      "type": "registry:component",
+      "title": "Product Turntable",
+      "description": "Drag to spin a product through a full turn of rendered or photographed frames.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/media/product-turntable/ProductTurntable.tsx",
           "type": "registry:component"
         }
       ]
@@ -1012,6 +1117,21 @@
       "files": [
         {
           "path": "src/components/text/scroll-reveal-text/ScrollRevealText.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scroll-sequence",
+      "type": "registry:component",
+      "title": "Scroll Sequence",
+      "description": "A pinned canvas scrubbed by scroll: play image frames or your own drawing function.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/media/scroll-sequence/ScrollSequence.tsx",
           "type": "registry:component"
         }
       ]

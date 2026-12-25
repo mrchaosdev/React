@@ -7,9 +7,10 @@ export type ContainerProps = HTMLAttributes<HTMLElement> & {
 };
 
 const SIZES = {
-  sm: "max-w-3xl",
-  md: "max-w-5xl",
-  lg: "max-w-[var(--container)]",
+  // sm is a reading measure that stays on the shared left edge, not centred
+  sm: "max-w-3xl ml-[max(0px,calc((100%-var(--container))/2))] mr-auto",
+  md: "mx-auto max-w-[var(--container)]",
+  lg: "mx-auto max-w-[var(--container)]",
   full: "max-w-none",
 } as const;
 
@@ -29,7 +30,7 @@ export function Container({
   const Tag = as as unknown as ComponentType<HTMLAttributes<HTMLElement>>;
   return (
     <Tag
-      className={cn("mx-auto w-full px-5 sm:px-6", SIZES[size], className)}
+      className={cn("w-full px-[var(--gutter)]", SIZES[size], className)}
       {...props}
     />
   );

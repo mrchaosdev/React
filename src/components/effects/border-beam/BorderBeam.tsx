@@ -34,6 +34,12 @@ export function BorderBeam({
     "--beam-color": color,
     "--beam-color-2": secondaryColor,
     padding: borderWidth,
+    // Inline, because the two -webkit-/standard mask utilities can be emitted
+    // in an order where one resets the other and the beam fills the box.
+    WebkitMask:
+      "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+    WebkitMaskComposite: "xor",
+    maskComposite: "exclude",
     animationDirection: reverse ? "reverse" : "normal",
   } as CSSProperties;
 
@@ -44,8 +50,6 @@ export function BorderBeam({
       className={cn(
         "pointer-events-none absolute inset-0 rounded-[inherit]",
         "[background:conic-gradient(from_var(--beam-angle),transparent_0,var(--beam-color)_calc(var(--beam-size)*0.5),var(--beam-color-2)_var(--beam-size),transparent_calc(var(--beam-size)*1.2))]",
-        "[mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [mask-composite:exclude]",
-        "[-webkit-mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [-webkit-mask-composite:xor]",
         "animate-[chaos-beam-spin_var(--beam-duration)_linear_infinite] [animation-delay:var(--beam-delay)]",
         className,
       )}

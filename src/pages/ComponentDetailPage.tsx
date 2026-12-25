@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, FileCode2, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { getComponent, registry } from "@/registry/components";
-import { categoryById } from "@/registry/categories";
-import { Badge } from "@/components/ui/badge/Badge";
+import { getComponent, importSpecifiers, registry } from "@/registry/components";
+import { categories, categoryById } from "@/registry/categories";
+import { playgrounds } from "@/registry/playground";
 import { PreviewFrame } from "@/components/site/PreviewFrame";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { MetaChips } from "@/components/site/MetaChips";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { ComponentCard } from "@/components/site/ComponentCard";
+import { CopyButton } from "@/components/site/gallery/CopyButton";
+import { PropTable } from "@/components/site/gallery/PropTable";
 import NotFoundPage from "./NotFoundPage";
 import type { PropDoc } from "@/types/component";
-
-type SourceFile = { file: string; code: string; lang: string };
-type SourceTab = SourceFile & { label: string; kind: "usage" | "tsx" | "css" | "meta" | "other" };
+import type { RegistryEntry, SourceFile } from "@/types/registry";
 
 function guessPropValue(prop: PropDoc): string {
   if (/=>/.test(prop.type)) return `${prop.name}={() => {}}`;
@@ -55,280 +56,272 @@ function buildFallbackUsage(name: string, props: PropDoc[] = []): string {
   return `  return <${name} />;`;
 }
 
+/** npm packages the listed files import, plus what the meta declares. */
+function packagesFor(files: SourceFile[], declared: string[]) {
+  const names = new Set(declared);
+  for (const { code } of files) {
+    for (const specifier of importSpecifiers(code)) {
+      if (specifier.startsWith(".") || specifier.startsWith("@/")) continue;
+      const parts = specifier.split("/");
+      names.add(specifier.startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0]);
+    }
+  }
+  names.delete("react");
+  names.delete("react-dom");
+  return [...names].sort();
+}
+
+/** Same category first, then whatever shares the most tags. */
+function relatedTo(entry: RegistryEntry) {
+  return registry
+    .filter((other) => other !== entry)
+    .map((other) => ({
+      other,
+      score:
+        (other.meta.category === entry.meta.category ? 2 : 0) +
+        other.meta.tags.filter((tag) => entry.meta.tags.includes(tag)).length,
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ other }) => other);
+}
+
+/** Every component in sidebar order, so previous/next walk the whole library. */
+const ordered = categories.flatMap((category) =>
+  registry.filter((entry) => entry.meta.category === category.id),
+);
+
 export default function ComponentDetailPage() {
   const { id = "" } = useParams();
   const entry = getComponent(id);
+  if (!entry) return <NotFoundPage />;
+  // Keyed, so no state (open tab, loaded demo) leaks into the next component.
+  return <ComponentDetail key={entry.meta.id} entry={entry} />;
+}
+
+function ComponentDetail({ entry }: { entry: RegistryEntry }) {
   const [sources, setSources] = useState<SourceFile[]>([]);
+  const [failed, setFailed] = useState(false);
   const [activeFile, setActiveFile] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    setSources([]);
-    setActiveFile(0);
-    entry?.loadSource().then((files) => {
-      if (alive) setSources(files);
-    });
+    entry.loadSource().then(
+      (files) => alive && setSources(files),
+      () => alive && setFailed(true),
+    );
     return () => {
       alive = false;
     };
   }, [entry]);
 
-  const loadDemo = useCallback(
-    () => (entry ? entry.loadDemo() : Promise.resolve(() => null)),
-    [entry],
-  );
-
-  if (!entry) return <NotFoundPage />;
+  const loadDemo = useCallback(() => entry.loadDemo(), [entry]);
 
   const { meta } = entry;
   const category = categoryById.get(meta.category);
-  const siblings = registry.filter((e) => e.meta.category === meta.category);
-  const siblingIndex = siblings.findIndex((e) => e.meta.id === meta.id);
-  const prev = siblings[siblingIndex - 1];
-  const next = siblings[siblingIndex + 1];
-  const componentName = meta.name.replace(/\s+/g, "");
-  const importPath = `@/components/${entry.dir}/${entry.file.replace(".tsx", "")}`;
+  const index = ordered.indexOf(entry);
+  const prev = ordered[index - 1];
+  const next = ordered[index + 1];
+  const related = relatedTo(entry);
+  const playground = playgrounds.find((item) => item.id === meta.id);
+  const componentName = entry.file.replace(".tsx", "");
+  const importPath = `@/components/${entry.dir}/${componentName}`;
   const usageBody = meta.usage ?? buildFallbackUsage(componentName, meta.props);
-  const usageSource = `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`;
-  const sourceTabs: SourceTab[] = [
-    { file: "usage.tsx", code: usageSource, lang: "tsx", label: "Usage", kind: "usage" },
-    ...sources.map((source) => ({
-      ...source,
-      label: source.lang === "css" ? "CSS" : source.lang === "tsx" ? "TSX" : source.file.endsWith(".meta.ts") ? "Meta" : source.lang.toUpperCase(),
-      kind: source.lang === "css" ? "css" as const : source.lang === "tsx" ? "tsx" as const : source.file.endsWith(".meta.ts") ? "meta" as const : "other" as const,
-    })),
-  ];
-  const activeSource = sourceTabs[activeFile] ?? sourceTabs[0];
+  const usage: SourceFile = {
+    file: "Usage",
+    lang: "tsx",
+    code: `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`,
+  };
+  const main = sources[0];
+  const tabs = main ? [usage, ...sources] : [usage];
+  const active = tabs[activeFile] ?? usage;
+  const packages = packagesFor(sources, meta.dependencies);
+  const install = packages.length ? `npm install ${packages.join(" ")}` : "";
+  const required = sources.filter((file) => file.required);
 
   return (
-    <div className="py-8 sm:py-10">
+    <div className="pt-4 pb-10 lg:pt-5">
       <Breadcrumbs
         items={[
           { label: "Components", to: "/components" },
-          category
-            ? { label: category.label, to: `/components?category=${meta.category}` }
-            : { label: "All" },
+          ...(category
+            ? [{ label: category.label, to: `/components?category=${meta.category}` }]
+            : []),
           { label: meta.name },
         ]}
       />
 
-      <header className="mt-6 mb-8 flex flex-col gap-4 border-b border-[var(--border)] pb-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+      <header className="mt-2 mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-[1_1_20rem]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight break-words sm:text-3xl">
             {meta.name}
           </h1>
-          <Badge variant={meta.status === "stable" ? "success" : "warning"} dot>
-            {meta.status}
-          </Badge>
-          {meta.difficulty ? (
-            <Badge variant="outline">{meta.difficulty}</Badge>
-          ) : null}
+          <p className="mt-1 max-w-prose text-sm text-[var(--muted)]">
+            {meta.description}
+          </p>
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-          {meta.description}
-        </p>
-        <MetaChips meta={meta} />
-        <div className="flex flex-wrap gap-1.5">
-          {meta.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 font-mono text-[10px] text-[var(--muted)]"
+        <div className="flex flex-wrap gap-2">
+          <CopyButton primary label="Copy code" text={main?.code ?? ""} disabled={!main} />
+          {install ? <CopyButton label="Copy install" text={install} /> : null}
+          {playground ? (
+            <Link
+              to={`/playground/${meta.id}`}
+              className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] font-medium hover:bg-[var(--surface-2)]"
             >
-              {tag}
-            </span>
-          ))}
+              <SlidersHorizontal className="size-3.5" />
+              Try controls
+            </Link>
+          ) : null}
         </div>
       </header>
 
-      <PreviewFrame load={loadDemo} minHeight={340} />
+      <PreviewFrame load={loadDemo} minHeight={420} />
+      <MetaChips meta={meta} className="mt-2" />
 
-      <section className="mt-12 grid gap-10 xl:grid-cols-[1fr_280px]">
-        <div className="min-w-0 space-y-10">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                <FileCode2 className="size-4 text-[var(--primary)]" /> Source
-              </h2>
-              <div className="flex flex-wrap gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1">
-                {sourceTabs.map((source, i) => (
-                  <button
-                    key={`${source.kind}-${source.file}`}
-                    onClick={() => setActiveFile(i)}
-                    className={cn(
-                      "rounded-full px-3 py-1.5 font-mono text-[11px] transition-colors",
-                      i === activeFile
-                        ? "bg-[var(--primary)] text-white"
-                        : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
-                    )}
-                  >
-                    {source.label}
-                  </button>
-                ))}
-              </div>
+      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-8">
+          <section aria-labelledby="source-heading">
+            <h2 id="source-heading" className="mb-2 font-display text-lg font-semibold">
+              Source
+            </h2>
+            <div
+              role="group"
+              aria-label="Source file"
+              className="no-scrollbar mb-2 flex gap-0.5 overflow-x-auto p-0.5"
+            >
+              {tabs.map((tab, i) => (
+                <button
+                  key={tab.file}
+                  type="button"
+                  aria-pressed={tab === active}
+                  onClick={() => setActiveFile(i)}
+                  className={cn(
+                    "shrink-0 rounded-[6px] px-2.5 py-1 font-mono text-xs transition-colors",
+                    tab === active
+                      ? "bg-[var(--foreground)] text-[var(--background)]"
+                      : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
+                  )}
+                >
+                  {tab.file}
+                </button>
+              ))}
             </div>
-            {activeSource ? (
-              <CodeBlock
-                code={activeSource.code}
-                lang={activeSource.lang}
-                filename={activeSource.file}
-                className="rounded-[var(--radius-lg)]"
-              />
-            ) : (
-              <div className="h-40 animate-pulse rounded-[var(--radius-md)] bg-[var(--surface-2)]" />
-            )}
-            <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
-              Usage is generated; TSX/CSS are loaded from source files with Vite&apos;s ?raw import.
-            </p>
-          </div>
+            <CodeBlock code={active.code} lang={active.lang} filename={active.file} />
+            {failed ? (
+              <p role="alert" className="mt-2 text-sm text-[var(--muted)]">
+                The source files did not load. Reload the page to try again.
+              </p>
+            ) : null}
+          </section>
 
           {meta.props?.length ? (
-            <div>
-              <h2 className="mb-3 text-sm font-semibold tracking-tight">Props</h2>
-              <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]">
-                <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead className="bg-[var(--surface-2)] font-mono text-[11px] tracking-wider text-[var(--muted)] uppercase">
-                    <tr>
-                      <th className="px-4 py-2.5 font-normal">Prop</th>
-                      <th className="px-4 py-2.5 font-normal">Type</th>
-                      <th className="px-4 py-2.5 font-normal">Default</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
-                    {meta.props.map((prop) => (
-                      <tr key={prop.name} className="align-top">
-                        <td className="px-4 py-3 font-mono text-xs text-[var(--primary)]">
-                          {prop.name}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-xs text-[var(--muted)]">
-                            {prop.type}
-                          </span>
-                          {prop.description ? (
-                            <span className="mt-1 block text-xs text-[var(--muted)]">
-                              {prop.description}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-xs text-[var(--muted)]">
-                          {prop.default ?? "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <section aria-labelledby="props-heading">
+              <h2 id="props-heading" className="mb-2 font-display text-lg font-semibold">
+                Props
+              </h2>
+              <PropTable props={meta.props} />
+            </section>
           ) : null}
         </div>
 
-        <aside className="space-y-6 text-sm">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
-            <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
-              <Terminal className="size-3.5" /> Dependencies
-            </h3>
-            {meta.dependencies.length ? (
-              <ul className="mt-3 space-y-1.5">
-                {meta.dependencies.map((dep) => (
-                  <li key={dep} className="font-mono text-xs text-[var(--muted)]">
-                    {dep}
-                  </li>
-                ))}
-              </ul>
+        <aside className="min-w-0 space-y-6">
+          <Note title="Install">
+            {install ? (
+              <CodeBlock code={install} lang="bash" filename="Terminal" />
             ) : (
-              <p className="mt-3 text-xs text-[var(--muted)]">
-                None. Copy the file and go.
-              </p>
+              <p>No packages to install.</p>
             )}
-          </div>
-
-          {meta.notes?.length ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
-              <h3 className="text-xs font-semibold tracking-wider uppercase">
-                Performance notes
-              </h3>
-              <ul className="mt-3 space-y-2">
-                {meta.notes.map((note) => (
-                  <li key={note} className="text-xs leading-relaxed text-[var(--muted)]">
-                    {note}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
+            {required.length ? (
+              <p className="mt-2">
+                Also copy{" "}
+                {required.map((file) => file.file).join(", ")} (tabs under Source).
+              </p>
+            ) : null}
+          </Note>
           {meta.a11y?.length ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
-              <h3 className="text-xs font-semibold tracking-wider uppercase">
-                Accessibility
-              </h3>
-              <ul className="mt-3 space-y-2">
-                {meta.a11y.map((item) => (
-                  <li key={item} className="text-xs leading-relaxed text-[var(--muted)]">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Note title="Accessibility">
+              <List items={meta.a11y} />
+            </Note>
           ) : null}
-
+          {meta.notes?.length ? (
+            <Note title="Notes">
+              <List items={meta.notes} />
+            </Note>
+          ) : null}
           {meta.inspiredBy?.length ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-5">
-              <h3 className="text-xs font-semibold tracking-wider uppercase">
-                Inspired by
-              </h3>
-              <ul className="mt-3 space-y-2">
+            <Note title="Inspired by">
+              <ul className="space-y-1">
                 {meta.inspiredBy.map((url) => (
-                  <li key={url}>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs break-all text-[var(--primary)] hover:underline"
-                    >
-                      {url}
-                    </a>
+                  <li key={url} className="break-all">
+                    {url.startsWith("http") ? (
+                      <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                        {url}
+                      </a>
+                    ) : (
+                      url
+                    )}
                   </li>
                 ))}
               </ul>
-            </div>
+            </Note>
           ) : null}
         </aside>
-      </section>
+      </div>
 
-      <nav className="mt-16 flex items-center justify-between gap-4 border-t border-[var(--border)] pt-6">
+      {related.length ? (
+        <section aria-labelledby="related-heading" className="mt-10">
+          <h2 id="related-heading" className="mb-3 font-display text-lg font-semibold">
+            Related
+          </h2>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
+            {related.map((other) => (
+              <ComponentCard key={other.meta.id} entry={other} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <nav
+        aria-label="Previous and next component"
+        className="mt-8 flex justify-between gap-4 border-t border-[var(--border)] pt-4 text-sm"
+      >
         {prev ? (
-          <Link
-            to={`/components/${prev.meta.id}`}
-            className="group flex flex-col items-start gap-0.5"
-          >
-            <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
-              Previous in {category?.label ?? "category"}
-            </span>
-            <span className="flex items-center gap-2 text-sm text-[var(--foreground)] transition-colors group-hover:text-[var(--primary)]">
-              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-              {prev.meta.name}
-            </span>
+          <Link to={`/components/${prev.meta.id}`} className="flex min-w-0 items-center gap-2 hover:underline">
+            <ArrowLeft className="size-4 shrink-0" />
+            <span className="truncate">{prev.meta.name}</span>
           </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <Link
-            to={`/components/${next.meta.id}`}
-            className="group flex flex-col items-end gap-0.5 text-right"
-          >
-            <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
-              Next in {category?.label ?? "category"}
-            </span>
-            <span className="flex items-center gap-2 text-sm text-[var(--foreground)] transition-colors group-hover:text-[var(--primary)]">
-              {next.meta.name}
-              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </span>
+          <Link to={`/components/${next.meta.id}`} className="flex min-w-0 items-center gap-2 text-right hover:underline">
+            <span className="truncate">{next.meta.name}</span>
+            <ArrowRight className="size-4 shrink-0" />
           </Link>
         ) : (
           <span />
         )}
       </nav>
     </div>
+  );
+}
+
+function Note({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-[var(--border)] pt-3 text-[13px] leading-relaxed text-[var(--muted)]">
+      <h2 className="mb-1.5 text-sm font-semibold text-[var(--foreground)]">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="max-w-prose space-y-1.5">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }

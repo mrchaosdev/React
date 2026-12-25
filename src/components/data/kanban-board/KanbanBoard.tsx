@@ -93,7 +93,7 @@ export function KanbanBoard({ className, columns: initialColumns, onChange }: Ka
               columnRefs.current[column.id] = el;
             }}
             className={cn(
-              "flex w-64 shrink-0 flex-col rounded-[var(--radius-lg)] border bg-[var(--surface)] p-3 transition-colors",
+              "flex min-w-60 flex-1 flex-col rounded-[var(--radius-lg)] border bg-[var(--surface)] p-3 transition-colors",
               dragOverColumnId === column.id
                 ? "border-[var(--primary)]"
                 : "border-[var(--border)]",

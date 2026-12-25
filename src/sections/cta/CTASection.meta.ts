@@ -4,8 +4,8 @@ export const ctaSectionMeta: SectionMeta = {
   id: "cta-section",
   name: "CTA Section",
   description:
-    "Closing call to action in a bordered panel with beam light, meteors and a magnetic button.",
+    "Solid brand-colour band with an oversized left headline and the action set to the right.",
   group: "cta",
-  tags: ["cta", "conversion", "meteors", "spotlight"],
-  uses: ["spotlight-background", "meteors", "magnetic", "shine", "gradient-text"],
+  tags: ["cta", "band", "solid"],
+  uses: ["button", "container"],
 };

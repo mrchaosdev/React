@@ -4,8 +4,8 @@ export const footerMinimalMeta: SectionMeta = {
   id: "footer-minimal",
   name: "Footer Minimal",
   description:
-    "Four-column footer on a faded grid, with brand block, social buttons and a bottom rule.",
+    "Four-column flat footer with brand block, social links and a bottom rule.",
   group: "footer",
   tags: ["footer", "links", "grid"],
-  uses: ["grid-background"],
+  uses: ["container"],
 };

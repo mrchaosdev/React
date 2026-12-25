@@ -17,14 +17,14 @@ npm run verify   # typecheck + render smoke test + production build
 
 | Layer | Count | Where |
 |---|---|---|
-| Components | 51 | `src/components/**` |
-| Sections | 10 | `src/sections/**` |
-| Templates | 2 | `src/templates/**` |
+| Components | 103 | `src/components/**` |
+| Sections | 19 | `src/sections/**` |
+| Templates | 7 | `src/templates/**` |
 | Playground presets | 19 | `src/registry/playground.ts` |
 
 Categories: primitives, text, effects, backgrounds, cursor, scroll, cards,
-buttons, navigation, media, loaders, data. 3D and experimental stay empty on
-purpose — until an effect actually needs Three.js, nothing goes there.
+buttons, navigation, media, loaders, data, 3D. An effect only goes in 3D when it
+actually needs Three.js.
 
 ## The one rule
 
@@ -34,11 +34,12 @@ Every component lives in its own folder and carries its own demo and metadata:
 src/components/effects/glow-border/
 ├── GlowBorder.tsx        # production code, nothing else
 ├── GlowBorder.demo.tsx   # what the gallery renders
+├── GlowBorder.card.tsx   # optional: gallery thumbnail, when the demo does not fit
 ├── GlowBorder.meta.ts    # category, engine, performance, props, notes
 └── index.ts              # generated barrel
 ```
 
-Add those three files and the component appears everywhere — gallery, search,
+Add the component, its demo and its meta and the component appears everywhere — gallery, search,
 category counts, routes, source viewer — with nothing to register by hand. The
 registry is built from `import.meta.glob` at `src/registry/components.ts`.
 
@@ -54,7 +55,7 @@ sidebar (`src/components/site/DocsLayout.tsx`), so the tree keeps working as
 the library grows:
 
 ```
-/components          grid + filters      sidebar: 12 category groups, 51 entries
+/components          grid + filters      sidebar: every category, 103 entries
 /components/:id      detail page         sidebar stays mounted, keeps its scroll
 /sections            grouped overview    sidebar: 10 section families
 /sections/:id        preview + source
@@ -129,6 +130,35 @@ src/
 ├── config/       site metadata and navigation
 └── styles/       globals, tokens, keyframes, custom utilities
 ```
+
+## Blender scenes
+
+The lens, the film camera and the desk are modelled by Python scripts in
+`blender/`, so they can be changed and rendered again without opening a scene
+file. They need Blender 5.x on the PATH; a GPU is used when there is one.
+
+```bash
+blender -b -P blender/lens.py -- glb frames   # public/models/lens.glb, public/images/lens
+blender -b -P blender/turntable.py -- all     # public/images/turntable
+blender -b -P blender/room.py -- all          # public/images/room, one image per light
+blender -b -P blender/points.py               # public/points, objects as dots
+```
+
+In the first three, swap the last word for `test <folder>` to get quick previews. `lens.glb` is
+compressed afterwards, which takes it from about 2.5 MB to a fraction of that:
+
+```bash
+npx @gltf-transform/cli optimize public/models/lens.glb public/models/lens.glb \
+  --compress meshopt --flatten false --join false --instance false --palette false --simplify false
+```
+
+| Component | Uses |
+| --- | --- |
+| Exploded Model | the GLB, live in Three.js |
+| Product Turntable | 48 frames of the film camera |
+| Light Mixer | three passes of the desk |
+| Point Morph | five objects as 36,000 dots each, in the Lost Property template |
+| Scroll Sequence | the lens frames, in the Camera Repair template |
 
 ## Verification
 

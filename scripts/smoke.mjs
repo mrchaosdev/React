@@ -7,8 +7,24 @@
  *
  *   node scripts/smoke.mjs
  */
+import { spawnSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
+
+// VS Code terminals on Windows can start in "c:\\" while Vite resolves to "C:\\".
+// Node treats those as two places and loads React twice, so restart from the real path.
+const self = fileURLToPath(import.meta.url);
+const real = realpathSync.native(self);
+if (self !== real && !process.env.SMOKE_RESTARTED) {
+  const { status } = spawnSync(process.execPath, [real], {
+    cwd: realpathSync.native(process.cwd()),
+    env: { ...process.env, SMOKE_RESTARTED: "1" },
+    stdio: "inherit",
+  });
+  process.exit(status ?? 1);
+}
 
 const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", {
   url: "http://localhost/",
@@ -87,6 +103,7 @@ const PAGES = [
   "/src/pages/ComponentDetailPage.tsx",
   "/src/pages/SectionsPage.tsx",
   "/src/pages/SectionDetailPage.tsx",
+  "/src/pages/SectionFramePage.tsx",
   "/src/pages/TemplatesPage.tsx",
   "/src/pages/TemplateDetailPage.tsx",
   "/src/pages/PlaygroundPage.tsx",
@@ -128,6 +145,13 @@ for (const entry of registry) {
     render(`demo:${entry.meta.id}`, React.createElement(Demo));
   } catch (error) {
     failures.push(`demo:${entry.meta.id}: ${error.message}`);
+  }
+  if (!entry.loadCard) continue;
+  try {
+    const Card = await entry.loadCard();
+    render(`card:${entry.meta.id}`, React.createElement(Card));
+  } catch (error) {
+    failures.push(`card:${entry.meta.id}: ${error.message}`);
   }
 }
 

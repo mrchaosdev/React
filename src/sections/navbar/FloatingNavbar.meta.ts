@@ -4,8 +4,8 @@ export const floatingNavbarMeta: SectionMeta = {
   id: "floating-navbar",
   name: "Floating Navbar",
   description:
-    "Pill navbar that goes glassy on scroll and hides itself when you scroll down.",
+    "Flat full-width bar that hides on scroll down, returns on scroll up and has a menu on small screens.",
   group: "navbar",
-  tags: ["navbar", "sticky", "glass", "hide-on-scroll"],
-  uses: ["button"],
+  tags: ["navbar", "sticky", "hide-on-scroll"],
+  uses: ["container", "button"],
 };

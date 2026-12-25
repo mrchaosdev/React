@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { motion, type Variants } from "motion/react";
 import { cn } from "@/lib/cn";
 import { animation } from "@/lib/animation";
@@ -34,8 +34,8 @@ const piece = (y: number, duration: number): Variants => ({
 
 /**
  * Staggered per-character / word / line reveal.
- * The full string stays in the a11y tree via aria-label; the split pieces
- * are hidden from screen readers so they are not read letter by letter.
+ * The full string is rendered once for screen readers; the split pieces are
+ * hidden from them so they are not read letter by letter.
  */
 export function SplitText({
   text,
@@ -51,14 +51,16 @@ export function SplitText({
   const reduced = useReducedMotion();
   const MotionTag = motion[as];
 
-  const lines = useMemo(() => {
-    const rows = text.split("\n");
-    return rows.map((row) => {
-      if (by === "line") return [row];
-      if (by === "word") return row.split(" ");
-      return row.split("");
-    });
-  }, [text, by]);
+  // line -> words -> animated pieces. Characters stay grouped by word so a
+  // headline never wraps in the middle of one.
+  const lines = useMemo(
+    () =>
+      text.split("\n").map((row) => {
+        if (by === "line") return [[row]];
+        return row.split(" ").map((word) => (by === "word" ? [word] : [...word]));
+      }),
+    [text, by],
+  );
 
   if (reduced) {
     return (
@@ -71,24 +73,30 @@ export function SplitText({
   return (
     <MotionTag
       className={cn("inline-block [perspective:800px]", className)}
-      aria-label={text}
       initial="hidden"
       whileInView="visible"
       viewport={{ once, amount: 0.3 }}
       variants={container(stagger, delay)}
     >
-      {lines.map((pieces, lineIndex) => (
-        <span key={lineIndex} className="block">
-          {pieces.map((value, index) => (
-            <motion.span
-              key={`${lineIndex}-${index}`}
-              aria-hidden
-              className="inline-block will-change-transform"
-              variants={piece(y, duration)}
-            >
-              {value === " " ? " " : value}
-              {by === "word" && index < pieces.length - 1 ? " " : null}
-            </motion.span>
+      <span className="sr-only">{text}</span>
+      {lines.map((words, lineIndex) => (
+        <span key={lineIndex} aria-hidden className="block">
+          {words.map((pieces, wordIndex) => (
+            <Fragment key={wordIndex}>
+              {wordIndex > 0 ? " " : null}
+              <span className="inline-block whitespace-nowrap">
+                {pieces.map((value, index) => (
+                  <motion.span
+                    key={index}
+                    data-split-piece
+                    className="inline-block will-change-transform"
+                    variants={piece(y, duration)}
+                  >
+                    {value}
+                  </motion.span>
+                ))}
+              </span>
+            </Fragment>
           ))}
         </span>
       ))}

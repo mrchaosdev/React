@@ -8,7 +8,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[var(--primary)] text-white shadow-[0_8px_24px_-12px_var(--primary)] hover:brightness-110",
+          "bg-[var(--primary)] text-[var(--on-primary)] hover:brightness-110",
         secondary:
           "bg-[var(--surface-3)] text-[var(--foreground)] hover:bg-[var(--surface-2)]",
         outline:
@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         ghost:
           "bg-transparent text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
         gradient:
-          "bg-[linear-gradient(110deg,var(--primary),var(--secondary),var(--accent),var(--primary))] bg-[length:300%_100%] text-white transition-[background-position] duration-500 hover:bg-[position:100%_0]",
+          "bg-[linear-gradient(110deg,var(--primary),var(--secondary),var(--accent),var(--primary))] bg-[length:300%_100%] text-[var(--on-primary)] transition-[background-position] duration-500 hover:bg-[position:100%_0]",
         glow: "border border-[var(--primary)] bg-transparent text-[var(--primary)] hover:shadow-[0_0_28px_-4px_var(--primary)]",
       },
       size: {

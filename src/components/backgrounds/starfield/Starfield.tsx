@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { capDpr, createRafLoop, scaleCount } from "@/lib/performance";
-import { readToken, withAlpha } from "@/lib/colors";
+import { withAlpha, resolveColor } from "@/lib/colors";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -44,7 +44,7 @@ export function Starfield({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const tint = color || readToken("--foreground", "#ffffff");
+    const tint = resolveColor(color, "--foreground", "#ffffff");
     let width = 0;
     let height = 0;
     let stars: Star[] = [];

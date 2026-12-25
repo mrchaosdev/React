@@ -4,8 +4,8 @@ export const statsSectionMeta: SectionMeta = {
   id: "stats-section",
   name: "Stats Section",
   description:
-    "Four counters in a glowing bordered strip, each counting up as it enters view.",
+    "One large lead figure beside a ruled list of the rest, counting up on view.",
   group: "stats",
   tags: ["stats", "metrics", "counter", "numbers"],
-  uses: ["count-up", "glow-border", "reveal"],
+  uses: ["count-up", "container"],
 };

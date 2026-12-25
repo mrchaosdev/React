@@ -27,13 +27,13 @@ export function FpsMeter({ className }: { className?: string }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const tone =
-    fps >= 55 ? "text-emerald-400" : fps >= 35 ? "text-amber-400" : "text-rose-400";
+  // Only a slow frame rate is worth drawing the eye to.
+  const tone = fps >= 45 ? "text-[var(--muted)]" : "font-semibold text-[var(--foreground)]";
 
   return (
     <span
       className={cn(
-        "rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_80%,transparent)] px-2.5 py-1 font-mono text-[10px] backdrop-blur-md",
+        "rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-[11px] tabular-nums",
         tone,
         className,
       )}

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { ComponentMeta } from "@/types/component";
-import type { RegistryEntry } from "@/types/registry";
+import type { RegistryEntry, SourceFile } from "@/types/registry";
 
 /**
  * The registry builds itself from the filesystem.
@@ -18,13 +18,70 @@ const demoModules = import.meta.glob("../components/**/*.demo.tsx") as Record<
   () => Promise<{ default: ComponentType }>
 >;
 
-const sourceModules = import.meta.glob([
-  "../components/**/*.{tsx,ts,css}",
-  "../hooks/useBackgroundShader.ts",
-], {
-  query: "?raw",
-  import: "default",
-}) as Record<string, () => Promise<string>>;
+/** Optional gallery thumbnails; `X.demo.tsx` is used when there is none. */
+const cardModules = import.meta.glob("../components/**/*.card.tsx") as Record<
+  string,
+  () => Promise<{ default: ComponentType }>
+>;
+
+const sourceModules = import.meta.glob(
+  [
+    "../components/**/*.{tsx,ts,css}",
+    "!../components/**/*.{demo,card}.tsx",
+    "../{lib,hooks,types}/*.{ts,tsx}",
+  ],
+  { query: "?raw", import: "default" },
+) as Record<string, () => Promise<string>>;
+
+/** Every module specifier a source file imports or re-exports. */
+export function importSpecifiers(code: string): string[] {
+  const statement =
+    /^\s*(?:(?:import|export)\s[^'";]*?from\s*|import\s*)["']([^"']+)["']/gm;
+  return [...code.matchAll(statement)].map((match) => match[1]);
+}
+
+/** `@/lib/cn` or `./x.css`, seen from `from`, to a key of `sourceModules`. */
+function resolveLocal(specifier: string, from: string) {
+  let target: string;
+  if (specifier.startsWith("@/")) target = `../${specifier.slice(2)}`;
+  else if (specifier.startsWith(".")) {
+    const url = new URL(specifier, `file:///root/pages/${from}`);
+    target = url.pathname.startsWith("/root/")
+      ? `../${url.pathname.slice("/root/".length)}`
+      : "";
+  } else return undefined;
+
+  return ["", ".ts", ".tsx", "/index.ts"]
+    .map((suffix) => target + suffix)
+    .find((candidate) => candidate in sourceModules);
+}
+
+/**
+ * The component's own files first, then everything local they import, so
+ * "copy the source" never leaves a `@/lib/cn` behind.
+ */
+async function loadFiles(own: string[], dir: string): Promise<SourceFile[]> {
+  const queue = [...own];
+  const files: SourceFile[] = [];
+
+  for (let i = 0; i < queue.length; i += 1) {
+    const path = queue[i];
+    const code = await sourceModules[path]();
+    const required = !path.startsWith(`../components/${dir}/`);
+    files.push({
+      file: required ? path.slice(3) : path.slice(path.lastIndexOf("/") + 1),
+      code,
+      lang: langOf(path),
+      required,
+    });
+    for (const specifier of importSpecifiers(code)) {
+      const next = resolveLocal(specifier, path);
+      if (next && !queue.includes(next)) queue.push(next);
+    }
+  }
+
+  return files;
+}
 
 function isMeta(value: unknown): value is ComponentMeta {
   return (
@@ -55,27 +112,17 @@ function buildRegistry(): RegistryEntry[] {
     const demoPath = `../components/${dir}/${base}.demo.tsx`;
     const loadDemo = demoModules[demoPath];
 
+    const loadCard = cardModules[`../components/${dir}/${base}.card.tsx`];
+
     const sourcePaths = Object.keys(sourceModules)
       .filter((p) => p.startsWith(`../components/${dir}/`))
-      .filter(
-        (p) =>
-          !p.endsWith(".demo.tsx") &&
-          !p.endsWith("/index.ts"),
-      )
+      .filter((p) => !p.endsWith("/index.ts") && !p.endsWith(".meta.ts"))
       .sort((a, b) => {
         // production component first, everything else after
         if (a.endsWith(`/${file}`)) return -1;
         if (b.endsWith(`/${file}`)) return 1;
         return a.localeCompare(b);
       });
-
-    if (
-      meta.category === "background" &&
-      meta.dependencies.includes("ogl") &&
-      sourceModules["../hooks/useBackgroundShader.ts"]
-    ) {
-      sourcePaths.push("../hooks/useBackgroundShader.ts");
-    }
 
     entries.push({
       meta,
@@ -86,14 +133,8 @@ function buildRegistry(): RegistryEntry[] {
         const module = await loadDemo();
         return module.default;
       },
-      loadSource: async () =>
-        Promise.all(
-          sourcePaths.map(async (p) => ({
-            file: p.slice(p.lastIndexOf("/") + 1),
-            code: await sourceModules[p](),
-            lang: langOf(p),
-          })),
-        ),
+      loadCard: loadCard && (async () => (await loadCard()).default),
+      loadSource: () => loadFiles(sourcePaths, dir),
     });
   }
 

@@ -16,7 +16,6 @@ export const horizontalScrollMeta: ComponentMeta = {
   featured: true,
   props: [
     { name: "children", type: "ReactNode", description: "The panels to scroll through." },
-    { name: "children", type: "ReactNode" },
     { name: "height", type: "number", default: "460" },
     { name: "scrollDistance", type: "number", default: "2.4" },
     { name: "cardWidth", type: "number", default: "380" },

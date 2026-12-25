@@ -1,14 +1,4 @@
-import {
-  siClerk,
-  siLinear,
-  siNeon,
-  siRaycast,
-  siResend,
-  siStripe,
-  siSupabase,
-  siVercel,
-  type SimpleIcon,
-} from "simple-icons";
+import type { SimpleIcon } from "simple-icons";
 import { Marquee } from "@/components/effects/marquee/Marquee";
 import { Container } from "@/components/ui/container/Container";
 
@@ -17,41 +7,38 @@ export type LogoCloudProps = {
   logos?: SimpleIcon[];
 };
 
-const DEFAULT_LOGOS: SimpleIcon[] = [
-  siVercel,
-  siLinear,
-  siRaycast,
-  siSupabase,
-  siResend,
-  siClerk,
-  siNeon,
-  siStripe,
-];
+/** Invented marks, so nothing implies a real company endorses anything. */
+const DEFAULT_LOGOS = (
+  [
+    ["alpha", "Company A", "M12 2 22 20H2z"],
+    ["bravo", "Company B", "M4 4h16v16H4z"],
+    ["charlie", "Company C", "M12 2a10 10 0 100 20 10 10 0 000-20z"],
+    ["delta", "Company D", "M12 1 23 12 12 23 1 12z"],
+    ["echo", "Company E", "M3 4h18v4H3zm0 6h18v4H3zm0 6h18v4H3z"],
+    ["foxtrot", "Company F", "M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"],
+  ] as const
+).map(([slug, title, path]) => ({ slug, title, path }) as SimpleIcon);
 
 function LogoMark({ icon }: { icon: SimpleIcon }) {
   return (
-    <span className="flex items-center gap-2.5 text-[var(--muted)] opacity-60 transition-opacity duration-300 hover:opacity-100">
+    <span className="flex items-center gap-2.5 text-[var(--muted)]">
       <svg viewBox="0 0 24 24" className="size-5 fill-current sm:size-6" aria-hidden>
         <path d={icon.path} />
       </svg>
-      <span className="text-lg font-semibold tracking-[0.1em] sm:text-xl">{icon.title}</span>
+      <span translate="no" className="text-lg font-semibold whitespace-nowrap sm:text-xl">{icon.title}</span>
     </span>
   );
 }
 
-/**
- * Real brand marks on an infinite track — path data from simple-icons
- * (CC0), rendered monochrome via currentColor rather than each brand's own
- * colour so the row reads as one set instead of a logo soup.
- */
+/** One quiet line of marks. Pass `logos` (simple-icons entries) to use real ones. */
 export function LogoCloud({
-  label = "Trusted by teams shipping fast",
+  label = "Placeholder logos. Swap in companies that gave you permission.",
   logos = DEFAULT_LOGOS,
 }: LogoCloudProps) {
   return (
-    <section className="border-y border-[var(--border)] py-12">
+    <section className="w-full border-y border-[var(--border)] py-10">
       <Container>
-        <p className="mb-8 text-center font-mono text-[11px] tracking-[0.25em] text-[var(--muted)] uppercase">
+        <p className="mb-6 text-sm text-[var(--muted)]">
           {label}
         </p>
       </Container>

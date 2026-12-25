@@ -8,6 +8,7 @@ import {
 import { Monitor, RotateCcw, Smartphone, Tablet } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { RouteFallback } from "./RouteFallback";
+import { PreviewBoundary } from "./gallery/PreviewBoundary";
 
 const WIDTHS = {
   desktop: "100%",
@@ -60,13 +61,13 @@ export function PreviewFrame({
     >
       <div
         className={cn(
-          "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]",
+          "overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)]",
           className,
         )}
       >
         {toolbar ? (
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-2 py-1">
+            <div className="flex items-center gap-1 max-sm:invisible">
               {(
                 [
                   ["desktop", Monitor],
@@ -76,7 +77,9 @@ export function PreviewFrame({
               ).map(([key, Icon]) => (
                 <button
                   key={key}
-                  aria-label={key}
+                  type="button"
+                  aria-label={`Preview at ${key} width`}
+                  aria-pressed={device === key}
                   title={key}
                   onClick={() => setDevice(key)}
                   className={cn(
@@ -94,10 +97,10 @@ export function PreviewFrame({
               {toolbarExtra}
               <button
                 onClick={() => setNonce((n) => n + 1)}
-                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 font-mono text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
               >
                 <RotateCcw className="size-3" />
-                replay
+                Replay
               </button>
             </div>
           </div>
@@ -107,11 +110,7 @@ export function PreviewFrame({
           className={cn(
             "relative isolate flex items-center justify-center overflow-hidden",
             padded &&
-              (device === "mobile"
-                ? "p-4"
-                : device === "tablet"
-                  ? "p-6"
-                  : "p-6 sm:p-10"),
+              (device === "desktop" ? "p-3 sm:p-6" : "p-3"),
           )}
           // Registry demos may intentionally use `position: fixed` (navbars,
           // cursors, overlays). Layout containment turns this preview surface
@@ -119,6 +118,7 @@ export function PreviewFrame({
           style={{ minHeight, contain: "layout paint" }}
         >
           <div className="@container w-full min-w-0">
+            <PreviewBoundary key={nonce}>
             <Suspense fallback={<RouteFallback label="preview" />}>
               {Demo ? (
                 <div key={nonce} className="flex w-full justify-center">
@@ -128,6 +128,7 @@ export function PreviewFrame({
                 <RouteFallback label="preview" />
               )}
             </Suspense>
+            </PreviewBoundary>
           </div>
         </div>
       </div>

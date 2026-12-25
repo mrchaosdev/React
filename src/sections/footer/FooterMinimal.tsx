@@ -1,6 +1,5 @@
 import { Github, Twitter } from "lucide-react";
 import { Container } from "@/components/ui/container/Container";
-import { GridBackground } from "@/components/backgrounds/grid-background/GridBackground";
 
 export type FooterMinimalProps = {
   brand?: string;
@@ -20,13 +19,12 @@ export function FooterMinimal({
   note = "Built for one person, shared anyway.",
 }: FooterMinimalProps) {
   return (
-    <footer className="relative isolate overflow-hidden border-t border-[var(--border)] pt-16 pb-10">
-      <GridBackground size={64} />
+    <footer className="relative isolate w-full overflow-hidden border-t border-[var(--border)] pt-10 pb-8 md:pt-14">
       <Container className="relative">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-7 place-items-center rounded-[8px] bg-[linear-gradient(135deg,var(--primary),var(--secondary))] text-[13px] font-black text-white">
+              <span className="grid size-7 place-items-center bg-[var(--primary)] text-[13px] font-black text-[var(--on-primary)]">
                 C
               </span>
               <span className="text-sm font-semibold">{brand}</span>
@@ -35,13 +33,19 @@ export function FooterMinimal({
               {note}
             </p>
             <div className="mt-5 flex gap-2">
-              {[Github, Twitter].map((Icon, i) => (
+              {(
+                [
+                  ["GitHub", Github],
+                  ["Twitter", Twitter],
+                ] as const
+              ).map(([name, Icon]) => (
                 <a
-                  key={i}
+                  key={name}
                   href="#"
+                  aria-label={name}
                   className="grid size-9 place-items-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
                 >
-                  <Icon className="size-4" />
+                  <Icon aria-hidden className="size-4" />
                 </a>
               ))}
             </div>
@@ -49,14 +53,12 @@ export function FooterMinimal({
 
           {columns.map((column) => (
             <div key={column.title}>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">
-                {column.title}
-              </p>
+              <h2 className="text-sm font-semibold">{column.title}</h2>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link}>
                     <a
-                      href="#"
+                      href={`#${link.toLowerCase().replace(/\s+/g, "-")}`}
                       className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
                     >
                       {link}
@@ -68,11 +70,11 @@ export function FooterMinimal({
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)] sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)] sm:flex-row">
           <span>
             © {new Date().getFullYear()} {brand}
           </span>
-          <span className="font-mono">no backend · no database · just pixels</span>
+          <span>No backend, no database.</span>
         </div>
       </Container>
     </footer>

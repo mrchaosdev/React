@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { capDpr, createRafLoop, scaleCount } from "@/lib/performance";
-import { readToken, withAlpha } from "@/lib/colors";
+import { withAlpha, resolveColor } from "@/lib/colors";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -51,6 +51,8 @@ export function Particles({
   repel = false,
   repelRadius = 130,
 }: ParticlesProps) {
+  // Read as numbers so an inline `size={[1, 2]}` does not reseed every render.
+  const [minSize, maxSize] = size;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { ref: wrapRef, inView } = useInView<HTMLDivElement>({ margin: "120px" });
   const inViewRef = useRef(inView);
@@ -67,7 +69,7 @@ export function Particles({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const resolved = color || readToken("--primary", "#994ff3");
+    const resolved = resolveColor(color, "--primary", "#994ff3");
     const pointer = { x: -9999, y: -9999 };
     let particles: Particle[] = [];
     let width = 0;
@@ -80,7 +82,7 @@ export function Particles({
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * speed,
         vy: (Math.random() - 0.5) * speed,
-        r: size[0] + Math.random() * (size[1] - size[0]),
+        r: minSize + Math.random() * (maxSize - minSize),
         a: 0.35 + Math.random() * 0.65,
       }));
     };
@@ -188,7 +190,8 @@ export function Particles({
     repel,
     repelRadius,
     reduced,
-    size,
+    minSize,
+    maxSize,
     wrapRef,
   ]);
 

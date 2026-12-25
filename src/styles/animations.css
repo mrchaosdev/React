@@ -118,3 +118,15 @@
   50% { transform: translateX(60%); }
   100% { transform: translateX(310%); }
 }
+
+/* GradientText pans a custom property so split letters can share one gradient. */
+@property --chaos-pan {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes chaos-gradient-var {
+  0%, 100% { --chaos-pan: 0; }
+  50% { --chaos-pan: 1; }
+}

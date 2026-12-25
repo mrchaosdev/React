@@ -8,7 +8,17 @@ export type RegistryEntry = {
   /** file name of the production component, e.g. "GlowBorder.tsx" */
   file: string;
   loadDemo: () => Promise<ComponentType>;
-  loadSource: () => Promise<{ file: string; code: string; lang: string }[]>;
+  /** Gallery thumbnail, from the optional `X.card.tsx`. */
+  loadCard?: () => Promise<ComponentType>;
+  loadSource: () => Promise<SourceFile[]>;
+};
+
+export type SourceFile = {
+  file: string;
+  code: string;
+  lang: string;
+  /** Lives outside the component folder, but the component imports it. */
+  required?: boolean;
 };
 
 export type SectionEntry = {
@@ -28,6 +38,5 @@ export type TemplateEntry = {
   description: string;
   stack: string[];
   sections: string[];
-  accent: string;
   load: () => Promise<{ default: ComponentType }>;
 };

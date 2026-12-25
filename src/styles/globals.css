@@ -3,6 +3,26 @@
 @import "./animations.css";
 @import "./utilities.css";
 
+/* Metric-matched local fallbacks, so the webfont swap barely moves anything. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial Bold"), local("Arial");
+  font-weight: 600 800;
+  size-adjust: 92.9%;
+  ascent-override: 100.1%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.2%;
+  ascent-override: 90.5%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where(html.dark, html.dark *));
 
 @theme inline {
@@ -14,6 +34,8 @@
   --color-surface-3: var(--surface-3);
   --color-primary: var(--primary);
   --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-line: var(--border);
@@ -24,7 +46,8 @@
   --radius-chaos-lg: var(--radius-lg);
   --radius-chaos-xl: var(--radius-xl);
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 
   --animate-chaos-float: chaos-float 6s ease-in-out infinite;
@@ -43,26 +66,12 @@
   }
 
   body {
-    background:
-      radial-gradient(circle at 12% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 34rem),
-      radial-gradient(circle at 88% 4%, color-mix(in oklab, var(--secondary) 14%, transparent), transparent 30rem),
-      linear-gradient(180deg, color-mix(in oklab, var(--surface) 22%, var(--background)), var(--background) 38rem);
+    background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04";
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: linear-gradient(to bottom, black, transparent 70%);
   }
 
   ::selection {

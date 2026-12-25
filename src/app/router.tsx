@@ -10,6 +10,7 @@ const ComponentsPage = lazy(() => import("@/pages/ComponentsPage"));
 const ComponentDetailPage = lazy(() => import("@/pages/ComponentDetailPage"));
 const SectionsPage = lazy(() => import("@/pages/SectionsPage"));
 const SectionDetailPage = lazy(() => import("@/pages/SectionDetailPage"));
+const SectionFramePage = lazy(() => import("@/pages/SectionFramePage"));
 const TemplatesPage = lazy(() => import("@/pages/TemplatesPage"));
 const TemplateDetailPage = lazy(() => import("@/pages/TemplateDetailPage"));
 const PlaygroundPage = lazy(() => import("@/pages/PlaygroundPage"));
@@ -34,6 +35,16 @@ export function AppRoutes() {
         element={
           <Suspense fallback={<RouteFallback />}>
             <TemplateDetailPage />
+          </Suspense>
+        }
+      />
+
+      {/* loaded by the section preview iframes, so no chrome and no spinner */}
+      <Route
+        path="/frame/sections/:id"
+        element={
+          <Suspense fallback={null}>
+            <SectionFramePage />
           </Suspense>
         }
       />

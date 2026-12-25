@@ -4,9 +4,16 @@ export const site = {
   description:
     "A personal library of React components, effects, backgrounds, sections and templates. One effect, one component — composed up into whole pages.",
   version: "v0.1",
-  repo: "https://github.com/",
+  /** Full repository URL. GitHub links stay hidden while this is empty. */
+  repo: "",
   author: "Chaos",
 };
+
+export const repoUrl: string | null = /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(
+  site.repo,
+)
+  ? site.repo
+  : null;
 
 export const navigation = [
   { label: "Components", to: "/components" },

@@ -2,14 +2,16 @@
  * Tiny dependency-free TSX/CSS highlighter.
  * Shiki would be nicer but costs ~1MB — a source viewer does not need that.
  */
+/* Hues come from the active theme, pulled toward the text colour so every
+   preset stays readable in both light and dark. */
 const TOKEN_CLASS = {
-  comment: "text-[color-mix(in_oklab,var(--muted)_75%,transparent)] italic",
-  string: "text-[#7dd3a0]",
-  keyword: "text-[#a78bfa]",
-  number: "text-[#f0a97c]",
-  tag: "text-[#7cc7f0]",
-  attr: "text-[#e6c07b]",
-  fn: "text-[#8ab4f8]",
+  comment: "text-[var(--muted)] italic",
+  string: "text-[color-mix(in_oklab,var(--secondary)_60%,var(--foreground))]",
+  keyword: "text-[color-mix(in_oklab,var(--primary)_65%,var(--foreground))]",
+  number: "text-[color-mix(in_oklab,var(--accent)_55%,var(--foreground))]",
+  tag: "text-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
+  attr: "text-[color-mix(in_oklab,var(--accent)_70%,var(--foreground))]",
+  fn: "text-[color-mix(in_oklab,var(--primary)_40%,var(--foreground))]",
 } as const;
 
 type Kind = keyof typeof TOKEN_CLASS;

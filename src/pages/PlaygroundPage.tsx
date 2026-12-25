@@ -7,7 +7,7 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Dice5, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
@@ -19,6 +19,10 @@ import {
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { RouteFallback } from "@/components/site/RouteFallback";
 import { FpsMeter } from "@/components/site/FpsMeter";
+import { CopyButton } from "@/components/site/gallery/CopyButton";
+import { PreviewBoundary } from "@/components/site/gallery/PreviewBoundary";
+import { readProps, writeProps } from "@/components/site/gallery/playgroundUrl";
+import { getComponent } from "@/registry/components";
 import { Button } from "@/components/ui/button/Button";
 import NotFoundPage from "./NotFoundPage";
 
@@ -68,7 +72,7 @@ function ControlRow({
   if (control.kind === "number") {
     return (
       <label className="block">
-        <span className="flex items-center justify-between font-mono text-[11px] text-[var(--muted)]">
+        <span className="flex items-center justify-between text-xs text-[var(--muted)]">
           {label}
           <span className="text-[var(--foreground)]">{String(value)}</span>
         </span>
@@ -79,7 +83,7 @@ function ControlRow({
           step={control.step}
           value={Number(value)}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="mt-2 h-1 w-full cursor-pointer appearance-none rounded-full bg-[var(--surface-3)] accent-[var(--primary)]"
+          className="mt-2 h-4 w-full cursor-pointer accent-[var(--primary)]"
         />
       </label>
     );
@@ -88,10 +92,11 @@ function ControlRow({
   if (control.kind === "boolean") {
     return (
       <label className="flex cursor-pointer items-center justify-between gap-3">
-        <span className="font-mono text-[11px] text-[var(--muted)]">{label}</span>
+        <span className="text-xs text-[var(--muted)]">{label}</span>
         <button
           type="button"
           role="switch"
+          aria-label={label}
           aria-checked={Boolean(value)}
           onClick={() => onChange(!value)}
           className={cn(
@@ -115,7 +120,7 @@ function ControlRow({
   if (control.kind === "color") {
     return (
       <label className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[11px] text-[var(--muted)]">{label}</span>
+        <span className="text-xs text-[var(--muted)]">{label}</span>
         <span className="flex items-center gap-2">
           <span className="font-mono text-[11px]">{String(value)}</span>
           <input
@@ -132,11 +137,11 @@ function ControlRow({
   if (control.kind === "select") {
     return (
       <label className="block">
-        <span className="font-mono text-[11px] text-[var(--muted)]">{label}</span>
+        <span className="text-xs text-[var(--muted)]">{label}</span>
         <select
           value={String(value)}
           onChange={(event) => onChange(event.target.value)}
-          className="mt-2 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs outline-none"
+          className="mt-2 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs"
         >
           {control.options.map((option) => (
             <option key={option} value={option}>
@@ -150,11 +155,11 @@ function ControlRow({
 
   return (
     <label className="block">
-      <span className="font-mono text-[11px] text-[var(--muted)]">{label}</span>
+      <span className="text-xs text-[var(--muted)]">{label}</span>
       <input
         value={String(value)}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs outline-none"
+        className="mt-2 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs"
       />
     </label>
   );
@@ -196,28 +201,41 @@ function buildSnippet(config: PlaygroundConfig, props: Record<string, unknown>) 
 export default function PlaygroundPage() {
   const { id = "" } = useParams();
   const config = playgrounds.find((item) => item.id === id);
+  if (!config) return <NotFoundPage />;
+  return <Playground key={config.id} config={config} />;
+}
 
-  const [props, setProps] = useState<Record<string, unknown>>(() =>
-    config ? defaultProps(config) : {},
-  );
+function Playground({ config }: { config: PlaygroundConfig }) {
+  const [params, setParams] = useSearchParams();
+  const [props, setProps] = useState(() => readProps(config, params));
   const [nonce, setNonce] = useState(0);
+  const [link, setLink] = useState("");
 
+  // Sliders fire on every pixel, so the URL follows once they settle.
   useEffect(() => {
-    if (!config) return;
-    setProps(defaultProps(config));
-    setNonce((n) => n + 1);
-  }, [config]);
+    const timer = setTimeout(() => {
+      const next = writeProps(config, props);
+      if (next.toString() !== window.location.search.slice(1)) {
+        setParams(next, { replace: true });
+      }
+      const query = next.toString();
+      setLink(
+        `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ""}`,
+      );
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [config, props, setParams]);
 
-  const Component = useMemo<ComponentType<Record<string, unknown>> | null>(() => {
-    if (!config) return null;
-    return lazy(async () => {
-      const module = await config.load();
-      return { default: module[config.tag] };
-    });
-  }, [config]);
+  const Component = useMemo<ComponentType<Record<string, unknown>>>(
+    () =>
+      lazy(async () => {
+        const module = await config.load();
+        return { default: module[config.tag] };
+      }),
+    [config],
+  );
 
   const randomize = useCallback(() => {
-    if (!config) return;
     const next: Record<string, unknown> = {};
     for (const control of config.controls) {
       if (control.kind === "number") {
@@ -236,88 +254,92 @@ export default function PlaygroundPage() {
     setProps(next);
   }, [config]);
 
-  if (!config || !Component) return <NotFoundPage />;
-
-  const snippet = buildSnippet(config, props);
+  const entry = getComponent(config.id);
+  const importLine = entry
+    ? `import { ${config.tag} } from "@/components/${entry.dir}/${entry.file.replace(".tsx", "")}";\n\n`
+    : "";
+  const snippet = importLine + buildSnippet(config, props);
   const childProps = config.child
     ? { children: <StageChild kind={config.child} /> }
     : {};
 
   return (
-    <div className="py-8 sm:py-10">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">
-            Playground
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+    <div className="pt-4 pb-10 lg:pt-5">
+      <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
             {config.name}
           </h1>
-          <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
-            Drive the real component with real props, then copy the exact JSX.
-          </p>
+          <Link
+            to={`/components/${config.id}`}
+            className="text-[13px] text-[var(--muted)] underline underline-offset-4 hover:text-[var(--foreground)]"
+          >
+            Source and props
+          </Link>
         </div>
-        <Link
-          to={`/components/${config.id}`}
-          className="text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
-        >
-          Open {config.name} docs →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <CopyButton primary label="Copy JSX" text={snippet} />
+          <CopyButton label="Copy link" text={link} disabled={!link} />
+        </div>
       </header>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
-        <div className="min-w-0 space-y-5">
-          <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
-            <Suspense fallback={<RouteFallback label="loading" />}>
-              {config.stage === "fill" ? (
-                <div key={nonce} className="absolute inset-0">
-                  <Component {...props} />
-                </div>
-              ) : (
-                <div
-                  key={nonce}
-                  className={cn(
-                    "relative z-10 flex flex-wrap items-center justify-center gap-4 p-10 text-center",
-                    config.child === "tags" && "w-full",
-                  )}
-                >
-                  <Component {...props} {...childProps} />
-                </div>
-              )}
-            </Suspense>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0 space-y-3">
+          <div className="relative flex h-[min(62vh,640px)] min-h-[360px] items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] [contain:layout_paint]">
+            <PreviewBoundary key={nonce}>
+              <Suspense fallback={<RouteFallback label="loading" />}>
+                {config.stage === "fill" ? (
+                  <div className="absolute inset-0">
+                    <Component {...props} />
+                  </div>
+                ) : (
+                  <div
+                    className={cn(
+                      "relative z-10 flex flex-wrap items-center justify-center gap-4 p-6 text-center",
+                      config.child === "tags" && "w-full",
+                    )}
+                  >
+                    <Component {...props} {...childProps} />
+                  </div>
+                )}
+              </Suspense>
+            </PreviewBoundary>
             <FpsMeter className="absolute top-3 right-3 z-20" />
           </div>
 
-          <CodeBlock code={snippet} filename="generated.tsx" maxHeight={260} />
+          <CodeBlock code={snippet} filename="Generated JSX" maxHeight={260} />
         </div>
 
-        <aside className="h-fit rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 xl:sticky xl:top-24">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">
-              Controls
-            </h2>
+        <aside
+          aria-label="Controls"
+          className="h-fit rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] p-4 xl:sticky xl:top-20"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Controls</h2>
             <div className="flex gap-1">
               <button
+                type="button"
                 onClick={randomize}
-                aria-label="Randomize"
-                className="grid size-7 place-items-center rounded-[6px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
               >
                 <Dice5 className="size-3.5" />
+                Random
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setProps(defaultProps(config));
                   setNonce((n) => n + 1);
                 }}
-                aria-label="Reset"
-                className="grid size-7 place-items-center rounded-[6px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
               >
                 <RotateCcw className="size-3.5" />
+                Reset
               </button>
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             {config.controls.map((control) => (
               <ControlRow
                 key={control.name}

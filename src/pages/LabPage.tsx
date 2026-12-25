@@ -1,10 +1,6 @@
-import { Link } from "react-router-dom";
-import { FlaskConical } from "lucide-react";
 import { registry } from "@/registry/components";
 import { Container } from "@/components/ui/container/Container";
 import { ComponentCard } from "@/components/site/ComponentCard";
-import { Noise } from "@/components/backgrounds/noise/Noise";
-import { GridBackground } from "@/components/backgrounds/grid-background/GridBackground";
 
 const BACKLOG = [
   { name: "Fluid simulation", engine: "WebGL", note: "Navier-Stokes on a half-res target, mouse forces." },
@@ -21,68 +17,39 @@ export default function LabPage() {
   );
 
   return (
-    <div className="relative isolate">
-      <GridBackground size={72} />
-      <Noise opacity={0.05} />
+    <Container className="pt-4 pb-10 lg:pt-6">
+      <header className="mb-5">
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          Lab
+        </h1>
+        <p className="mt-1 max-w-prose text-sm text-[var(--muted)]">
+          {experimental.length
+            ? "Unfinished or expensive experiments. Expect them to change."
+            : "Nothing is experimental right now. These are the ideas waiting to be built."}
+        </p>
+      </header>
 
-      <Container className="relative py-12 sm:py-16">
-        <header className="mb-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1 font-mono text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">
-            <FlaskConical className="size-3.5" />
-            Lab
-          </span>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Things that are not production ready
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
-            Experiments live here until they earn a status of stable. Heavy,
-            unfinished, or fun but expensive — kept out of the main gallery on
-            purpose.
-          </p>
-        </header>
-
-        {experimental.length ? (
-          <div className="mb-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {experimental.map((entry) => (
-              <ComponentCard key={entry.meta.id} entry={entry} />
-            ))}
-          </div>
-        ) : (
-          <p className="mb-16 rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] px-5 py-8 text-center text-sm text-[var(--muted)]">
-            Nothing in the lab right now — everything shipped made it to stable.
-          </p>
-        )}
-
-        <h2 className="mb-4 font-mono text-[11px] tracking-[0.2em] text-[var(--muted)] uppercase">
-          Backlog
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {BACKLOG.map((item) => (
-            <div
-              key={item.name}
-              className="rounded-[var(--radius-md)] border border-dashed border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] p-5"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-medium">{item.name}</h3>
-                <span className="font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
-                  {item.engine}
-                </span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-                {item.note}
-              </p>
-            </div>
+      {experimental.length ? (
+        <div className="mb-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
+          {experimental.map((entry) => (
+            <ComponentCard key={entry.meta.id} entry={entry} />
           ))}
         </div>
+      ) : null}
 
-        <p className="mt-10 text-xs text-[var(--muted)]">
-          Promotion path: draft → experimental → stable. See the checklist in{" "}
-          <Link to="/components" className="text-[var(--primary)] hover:underline">
-            any component page
-          </Link>
-          .
-        </p>
-      </Container>
-    </div>
+      <h2 className="mb-2 font-display text-lg font-semibold">Not built yet</h2>
+      <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {BACKLOG.map((item) => (
+          <li
+            key={item.name}
+            className="grid gap-x-4 gap-y-0.5 py-3 text-sm sm:grid-cols-[16rem_6rem_minmax(0,1fr)]"
+          >
+            <h3 className="font-medium">{item.name}</h3>
+            <p className="text-[var(--muted)]">{item.engine}</p>
+            <p className="max-w-prose text-[var(--muted)]">{item.note}</p>
+          </li>
+        ))}
+      </ul>
+    </Container>
   );
 }

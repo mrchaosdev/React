@@ -25,7 +25,7 @@ export const splitTextMeta: ComponentMeta = {
     { name: "as", type: '"h1" | "h2" | "h3" | "p" | "span" | "div"', default: '"span"' },
   ],
   a11y: [
-    "Full string exposed with aria-label",
+    "Full string exposed once as screen-reader-only text",
     "Split pieces are aria-hidden so screen readers do not spell the word",
     "Renders plain text when prefers-reduced-motion is set",
   ],

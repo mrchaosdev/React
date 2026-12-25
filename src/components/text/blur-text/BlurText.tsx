@@ -57,7 +57,8 @@ export function BlurText({
           variants={variants}
           className="inline-block will-change-[filter,transform,opacity]"
         >
-          {value}
+          {/* a lone space collapses inside an inline-block */}
+          {value === " " ? "\u00a0" : value}
           {by === "word" && index < pieces.length - 1 ? " " : null}
         </motion.span>
       ))}

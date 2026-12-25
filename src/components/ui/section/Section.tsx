@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Container } from "../container/Container";
 
-export type SectionProps = HTMLAttributes<HTMLElement> & {
+export type SectionProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   eyebrow?: ReactNode;
   title?: ReactNode;
   description?: ReactNode;
@@ -26,7 +26,7 @@ export function Section({
   const header = eyebrow || title || description;
 
   return (
-    <section className={cn("py-16 sm:py-24", className)} {...props}>
+    <section className={cn("py-10 sm:py-12 lg:py-14", className)} {...props}>
       {bleed ? (
         children
       ) : (
@@ -34,17 +34,17 @@ export function Section({
           {header ? (
             <div
               className={cn(
-                "mb-10 flex flex-col gap-3",
+                "mb-6 flex flex-col gap-2 lg:mb-8",
                 align === "center" && "items-center text-center",
               )}
             >
               {eyebrow ? (
-                <span className="font-mono text-xs tracking-[0.18em] text-[var(--primary)] uppercase">
+                <span className="text-sm font-medium text-[var(--primary-text)]">
                   {eyebrow}
                 </span>
               ) : null}
               {title ? (
-                <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                   {title}
                 </h2>
               ) : null}

@@ -1,6 +1,6 @@
 import { Marquee } from "@/components/effects/marquee/Marquee";
-import { Spotlight } from "@/components/effects/spotlight/Spotlight";
-import { Section } from "@/components/ui/section/Section";
+import { Container } from "@/components/ui/container/Container";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export type Testimonial = {
   quote: string;
@@ -9,63 +9,62 @@ export type Testimonial = {
 };
 
 const DEFAULT: Testimonial[] = [
-  { quote: "Dropped the hero in on a Friday and shipped the site Monday.", name: "Mai", role: "Freelance dev" },
-  { quote: "The performance labels alone saved me a week of profiling.", name: "Tuan", role: "Frontend lead" },
-  { quote: "Finally an effects kit that does not smuggle in Three.js.", name: "Linh", role: "Product engineer" },
-  { quote: "Copy the folder, change the tokens, done. That is the whole ritual.", name: "Duc", role: "Design engineer" },
-  { quote: "Reduced-motion handled everywhere. My a11y audit was boring.", name: "Ha", role: "Accessibility eng" },
-  { quote: "Composing Tilt over Spotlight over GlowBorder just works.", name: "Nam", role: "Creative dev" },
-];
+  "Placeholder quote. One concrete thing the customer did and what changed afterwards.",
+  "Placeholder quote. Short ones work too.",
+  "Placeholder quote. Name the feature they use and the job it replaced, in their own words.",
+  "Placeholder quote. A doubt they had before trying it, and what settled it.",
+  "Placeholder quote. Only publish words a real customer agreed to.",
+  "Placeholder quote. Keep it under three lines so the row stays level.",
+].map((quote, index) => ({ quote, name: `Customer ${index + 1}`, role: "Role, company" }));
 
 function Quote({ item }: { item: Testimonial }) {
   return (
-    <Spotlight className="w-[320px] shrink-0 sm:w-[380px]" intensity={0.12}>
-      <figure className="flex h-full flex-col justify-between gap-6 p-6">
-        <blockquote className="text-sm leading-relaxed">
-          “{item.quote}”
-        </blockquote>
-        <figcaption className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-[linear-gradient(135deg,var(--primary),var(--secondary))] text-xs font-semibold text-white">
-            {item.name.slice(0, 1)}
-          </span>
-          <span className="text-xs">
-            <span className="block font-medium">{item.name}</span>
-            <span className="block text-[var(--muted)]">{item.role}</span>
-          </span>
-        </figcaption>
-      </figure>
-    </Spotlight>
+    <figure className="flex w-[min(320px,80vw)] shrink-0 flex-col justify-between gap-5 self-stretch border-t-2 border-[var(--border-strong)] pt-4 sm:w-[420px]">
+      <blockquote className="font-display text-xl leading-snug break-words">“{item.quote}”</blockquote>
+      <figcaption className="text-sm break-words">
+        {item.name} <span className="text-[var(--muted)]">{item.role}</span>
+      </figcaption>
+    </figure>
   );
 }
 
 export function TestimonialsMarquee({
   items = DEFAULT,
+  title = "What customers say",
 }: {
   items?: Testimonial[];
+  title?: string;
 }) {
+  const reduced = useReducedMotion();
   const half = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, half), items.slice(half)].filter((row) => row.length);
 
   return (
-    <Section
-      align="center"
-      eyebrow="Reception"
-      title="What people do with it"
-      bleed={false}
-      className="overflow-hidden"
-    >
-      <div className="space-y-4">
-        <Marquee speed={44}>
-          {items.slice(0, half).map((item) => (
-            <Quote key={item.name} item={item} />
+    <section className="w-full overflow-hidden py-10 md:py-16">
+      <Container>
+        <h2 className="mb-10 font-display text-4xl font-bold tracking-tight break-words sm:text-5xl">{title}</h2>
+        {reduced ? (
+          <ul className="grid gap-4 md:grid-cols-3">
+            {items.map((item, index) => (
+              <li key={index} className="[&>*]:h-full [&>*]:w-full">
+                <Quote item={item} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Container>
+      {reduced ? null : (
+        <div className="space-y-4">
+          {rows.map((row, rowIndex) => (
+            <Marquee key={rowIndex} speed={rowIndex ? 52 : 44} direction={rowIndex ? "right" : "left"}>
+              {row.map((item, index) => (
+                <Quote key={index} item={item} />
+              ))}
+            </Marquee>
           ))}
-        </Marquee>
-        <Marquee speed={52} direction="right">
-          {items.slice(half).map((item) => (
-            <Quote key={item.name} item={item} />
-          ))}
-        </Marquee>
-      </div>
-    </Section>
+        </div>
+      )}
+    </section>
   );
 }
 

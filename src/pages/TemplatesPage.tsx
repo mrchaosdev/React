@@ -1,78 +1,77 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
-import { templates } from "@/registry/templates";
+import { TemplatePreview } from "@/components/site/TemplatePreview";
 import { Container } from "@/components/ui/container/Container";
-import { Reveal } from "@/components/scroll/reveal/Reveal";
-import { Tilt } from "@/components/effects/tilt/Tilt";
+import { registry } from "@/registry/components";
+import { templates } from "@/registry/templates";
+import { cn } from "@/lib/cn";
+
+const ring = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--foreground)]";
+const componentId = new Map(registry.map((entry) => [entry.meta.name, entry.meta.id]));
 
 export default function TemplatesPage() {
   return (
-    <Container className="py-12 sm:py-16">
-      <header className="mb-10">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Templates
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
-          Whole pages composed from the sections. Each opens standalone, with its
-          own theme preset applied while you are inside it.
+    <Container className="py-8 lg:py-12">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-5xl font-bold tracking-tight sm:text-7xl">Templates</h1>
+        <p className="max-w-md text-base leading-relaxed text-[var(--muted)]">
+          {templates.length} whole pages built from the library. Each opens on its own, with its own colours, and every
+          brand in them is invented.
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {templates.map((template, index) => (
-          <Reveal key={template.id} delay={index * 0.08}>
-            <Tilt max={6} glare={false} className="h-full rounded-[var(--radius-lg)]">
+      <ul className="grid gap-x-4 gap-y-10 lg:grid-cols-2">
+        {templates.map((template, index) => {
+          const used = template.stack.filter((name) => componentId.has(name));
+          // an odd count would leave a hole at the end, so the first one takes a whole row
+          const wide = index === 0 && templates.length % 2 === 1;
+          return (
+            <li key={template.id} className={cn("min-w-0", wide && "lg:col-span-2")}>
               <Link
                 to={`/templates/${template.id}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+                aria-label={`Open ${template.name}`}
+                className={cn(
+                  "group block overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] transition-colors duration-[var(--dur-base)] hover:border-[var(--foreground)]",
+                  ring,
+                )}
               >
-                <div
-                  className="relative h-44 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{ background: template.accent }}
-                >
-                  <span className="absolute right-4 bottom-4 grid size-9 place-items-center rounded-full bg-black/25 text-white backdrop-blur-md">
-                    <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </span>
-                </div>
+                <TemplatePreview
+                  template={template}
+                  className={cn("aspect-[16/10]", wide && "lg:aspect-[21/9]")}
+                />
+              </Link>
 
-                <div className="flex flex-1 flex-col p-6">
-                  <h2 className="text-lg font-semibold tracking-tight">
+              <div className="mt-4">
+                <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                  <Link to={`/templates/${template.id}`} className={cn("hover:underline", ring)}>
                     {template.name}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                  </Link>
+                </h2>
+                <div>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
                     {template.description}
                   </p>
-
-                  <div className="mt-5">
-                    <p className="font-mono text-[10px] tracking-[0.2em] text-[var(--muted)] uppercase">
-                      Sections
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {template.sections.map((section) => (
-                        <span
-                          key={section}
-                          className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
-                        >
-                          {section}
+                  {used.length ? (
+                    <p className="mt-2 text-sm">
+                      Uses{" "}
+                      {used.map((name, i) => (
+                        <span key={name}>
+                          <Link
+                            to={`/components/${componentId.get(name)}`}
+                            className={cn("underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--foreground)]", ring)}
+                          >
+                            {name}
+                          </Link>
+                          {i < used.length - 1 ? ", " : ""}
                         </span>
                       ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-5 border-t border-[var(--border)] pt-4">
-                    <p className="font-mono text-[10px] tracking-[0.2em] text-[var(--muted)] uppercase">
-                      Built with
                     </p>
-                    <p className="mt-2 text-xs text-[var(--muted)]">
-                      {template.stack.join(" · ")}
-                    </p>
-                  </div>
+                  ) : null}
                 </div>
-              </Link>
-            </Tilt>
-          </Reveal>
-        ))}
-      </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </Container>
   );
 }

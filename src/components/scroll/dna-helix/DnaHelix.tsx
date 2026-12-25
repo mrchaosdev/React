@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useScroll } from "motion/react";
 import { cn } from "@/lib/cn";
-import { readToken, withAlpha } from "@/lib/colors";
+import { withAlpha, resolveColor } from "@/lib/colors";
 import { capDpr } from "@/lib/performance";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -103,9 +103,9 @@ export function DnaHelix({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const resolvedA = colorA || readToken("--primary", "#994ff3");
-    const resolvedB = colorB || readToken("--secondary", "#4fc4cf");
-    const resolvedThumb = thumbColor || readToken("--foreground", "#f5f5f6");
+    const resolvedA = resolveColor(colorA, "--primary", "#994ff3");
+    const resolvedB = resolveColor(colorB, "--secondary", "#4fc4cf");
+    const resolvedThumb = resolveColor(thumbColor, "--foreground", "#f5f5f6");
     // a plain neutral, not a token read — --border-strong resolves to rgba()
     // in this theme and the rungs don't need to track the accent colours.
     const resolvedRung = rungColor || "#71717a";
