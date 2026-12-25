@@ -1,0 +1,138 @@
+<!--
+  Border Beam — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  BorderBeam.tsx changes — nothing enforces the two staying identical.
+
+  How it works: a conic gradient fills the element, and a two-layer mask
+  punches out everything except the padding ring, leaving light travelling
+  around the border. @property registers --beam-angle as an angle so it can
+  be animated at all — an unregistered custom property cannot be tweened.
+
+  Drop .chaos-border-beam inside any positioned box. It takes the parent's
+  corner radius through border-radius: inherit.
+
+  Options, set on the beam element:
+    --beam-size      length of the light, % of the perimeter (default 28%)
+    --beam-duration  one lap (default 6s)
+    --beam-delay     negative value starts it mid-lap (default 0s)
+    --beam-width     ring thickness (default 1px)
+    --beam-color     head colour (default var(--primary))
+    --beam-color-2   tail colour (default var(--secondary))
+  For the reverse direction add style="animation-direction: reverse".
+
+  The beam is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 24px;
+    }
+  }
+</style>
+
+<style data-chaos-component="border-beam">
+  @property --beam-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .chaos-border-beam {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--beam-width, 1px);
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0,
+      var(--beam-color, var(--primary)) calc(var(--beam-size, 28%) * 0.5),
+      var(--beam-color-2, var(--secondary)) var(--beam-size, 28%),
+      transparent calc(var(--beam-size, 28%) * 1.2)
+    );
+    /* Keep the padding ring, cut the middle out. */
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    animation: chaos-beam-spin var(--beam-duration, 6s) linear infinite;
+    animation-delay: var(--beam-delay, 0s);
+  }
+
+  @keyframes chaos-beam-spin {
+    to { --beam-angle: 360deg; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-border-beam {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-card {
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 14px 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-card">
+  <span
+    class="chaos-border-beam"
+    aria-hidden="true"
+    style="--beam-size: 28%; --beam-duration: 6s; --beam-width: 1px;"
+  ></span>
+
+  <p class="chaos-demo-eyebrow">Chaos UI</p>
+  <h3 class="chaos-demo-title">Border Beam</h3>
+  <p class="chaos-demo-text">A light that travels around the border of the nearest positioned parent.</p>
+</div>

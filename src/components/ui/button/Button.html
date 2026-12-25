@@ -1,0 +1,178 @@
+<!--
+  Button — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes through cva, so this CSS
+  was hand-translated from it rather than copied. Re-check this file when
+  Button.tsx changes — nothing enforces the two staying identical.
+
+  One base class plus one variant and one size class:
+    variants  is-primary (default), is-secondary, is-outline, is-ghost,
+              is-gradient, is-glow
+    sizes     is-sm, is-md (default), is-lg, is-icon
+
+  Use a real <button> (or <a> for navigation). The class styles whatever it
+  is put on, but only the right element gives you keyboard access, the
+  disabled state and the correct role for free.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface-2: #262626;
+      --surface-3: #303030;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --accent: #fbdd74;
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --radius-sm: 8px;
+      --ring: rgba(153, 79, 243, 0.55);
+    }
+  }
+</style>
+
+<style data-chaos-component="button">
+  .chaos-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    transition:
+      transform 200ms,
+      background-color 200ms,
+      border-color 200ms,
+      color 200ms,
+      box-shadow 200ms;
+  }
+
+  .chaos-button:active {
+    transform: scale(0.98);
+  }
+
+  /* Focus has to be visible on every variant, including the transparent
+     ones, or the button is unusable from the keyboard. */
+  .chaos-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .chaos-button:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .chaos-button svg {
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+  }
+
+  .chaos-button.is-sm { height: 32px; padding: 0 12px; font-size: 12px; }
+  .chaos-button.is-lg { height: 48px; padding: 0 24px; font-size: 16px; }
+  .chaos-button.is-icon { width: 36px; height: 36px; padding: 0; }
+
+  .chaos-button,
+  .chaos-button.is-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 8px 24px -12px var(--primary);
+  }
+
+  .chaos-button.is-primary:hover { filter: brightness(1.1); }
+
+  .chaos-button.is-secondary {
+    background: var(--surface-3);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+
+  .chaos-button.is-secondary:hover { background: var(--surface-2); }
+
+  .chaos-button.is-outline {
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+  }
+
+  .chaos-button.is-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .chaos-button.is-ghost {
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+  }
+
+  .chaos-button.is-ghost:hover {
+    background: var(--surface-2);
+    color: var(--foreground);
+  }
+
+  .chaos-button.is-gradient {
+    background-image: linear-gradient(110deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+    background-size: 300% 100%;
+    color: #fff;
+    box-shadow: none;
+    transition: background-position 500ms;
+  }
+
+  .chaos-button.is-gradient:hover { background-position: 100% 0; }
+
+  .chaos-button.is-glow {
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    box-shadow: none;
+  }
+
+  .chaos-button.is-glow:hover { box-shadow: 0 0 28px -4px var(--primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-button {
+      transition-duration: 0.01ms !important;
+    }
+    .chaos-button:active {
+      transform: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <button type="button" class="chaos-button is-primary">Primary</button>
+  <button type="button" class="chaos-button is-secondary">Secondary</button>
+  <button type="button" class="chaos-button is-outline">Outline</button>
+  <button type="button" class="chaos-button is-ghost">Ghost</button>
+  <button type="button" class="chaos-button is-gradient">Gradient</button>
+  <button type="button" class="chaos-button is-glow">Glow</button>
+  <button type="button" class="chaos-button is-primary is-sm">Small</button>
+  <button type="button" class="chaos-button is-primary" disabled>Disabled</button>
+</div>

@@ -1,0 +1,152 @@
+<!--
+  Glow Border — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  GlowBorder.tsx changes — nothing enforces the two staying identical.
+
+  How it works: two copies of the same conic gradient sit behind the content.
+  The tight one is the border, the blurred one is the glow. The inner panel
+  covers the middle, so no gradient is visible except at the edge.
+
+  Options, set on the root element:
+    --glow-radius   corner radius (default 14px)
+    --glow-width    border thickness (default 1px)
+    --glow-blur     glow softness (default 18px)
+    --glow-opacity  strength, 0–1 (default 0.7)
+    --glow-color    first colour (default var(--primary))
+    --glow-color-2  second colour (default var(--secondary))
+
+  Add class="is-hover-only" to fade the glow in on hover instead of leaving
+  it on, and class="is-disabled" to drop it entirely.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+  }
+</style>
+
+<style data-chaos-component="glow-border">
+  .chaos-glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .chaos-glow-border__ring,
+  .chaos-glow-border__glow {
+    pointer-events: none;
+    position: absolute;
+    opacity: var(--glow-opacity, 0.7);
+    transition: opacity 300ms;
+    background: conic-gradient(
+      from var(--glow-angle, 0deg),
+      var(--glow-color, var(--primary)),
+      var(--glow-color-2, var(--secondary)),
+      var(--glow-color, var(--primary))
+    );
+  }
+
+  .chaos-glow-border__ring {
+    inset: calc(var(--glow-width, 1px) * -1);
+    z-index: -1;
+    border-radius: calc(var(--glow-radius, 14px) + var(--glow-width, 1px));
+  }
+
+  .chaos-glow-border__glow {
+    inset: -2px;
+    z-index: -2;
+    border-radius: var(--glow-radius, 14px);
+    filter: blur(var(--glow-blur, 18px));
+  }
+
+  .chaos-glow-border__content {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--glow-radius, 14px);
+    background: var(--surface);
+  }
+
+  .chaos-glow-border.is-hover-only .chaos-glow-border__ring,
+  .chaos-glow-border.is-hover-only .chaos-glow-border__glow {
+    opacity: 0;
+  }
+
+  .chaos-glow-border.is-hover-only:hover .chaos-glow-border__ring,
+  .chaos-glow-border.is-hover-only:hover .chaos-glow-border__glow {
+    opacity: var(--glow-opacity, 0.7);
+  }
+
+  .chaos-glow-border.is-disabled .chaos-glow-border__ring,
+  .chaos-glow-border.is-disabled .chaos-glow-border__glow {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-glow-border__ring,
+    .chaos-glow-border__glow {
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-width {
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 auto;
+  }
+
+  .chaos-demo-inset {
+    box-sizing: border-box;
+    padding: 28px;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 14px 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div
+  class="chaos-glow-border chaos-demo-width"
+  style="--glow-radius: 14px; --glow-width: 1px; --glow-blur: 18px; --glow-opacity: 0.7;"
+>
+  <span class="chaos-glow-border__ring" aria-hidden="true"></span>
+  <span class="chaos-glow-border__glow" aria-hidden="true"></span>
+
+  <div class="chaos-glow-border__content chaos-demo-inset">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Glow Border</h3>
+    <p class="chaos-demo-text">A conic gradient border with a blurred copy behind it doing the glow.</p>
+  </div>
+</div>

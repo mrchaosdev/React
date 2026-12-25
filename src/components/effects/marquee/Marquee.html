@@ -1,0 +1,181 @@
+<!--
+  Marquee — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Marquee.tsx changes — nothing enforces the two staying identical.
+
+  How it works: the track holds the same list twice and slides by -50%, so
+  the second copy lands exactly where the first began and the loop never
+  seams. The spacing is a trailing margin on every item, not flex gap —
+  flex gap only sits between items, so each copy would be half a gap too
+  narrow and -50% would overshoot once per lap.
+
+  Direction modifiers on the root:
+    default (left), is-right, is-up, is-down
+  A vertical marquee renders at height: 100%, so its parent needs a real
+  pixel height — never let a flex or grid row size it automatically.
+
+  Options, set on the root element:
+    --marquee-speed  one lap (default 28s)
+    --marquee-gap    spacing between items (default 24px)
+
+  Add class="is-sharp" to drop the edge fade, class="is-always" to keep it
+  running while hovered. The second copy is aria-hidden so screen readers
+  and page search see the list once.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --surface-2: #262626;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+  }
+</style>
+
+<style data-chaos-component="marquee">
+  .chaos-marquee {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .chaos-marquee.is-up,
+  .chaos-marquee.is-down {
+    width: auto;
+    height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .chaos-marquee.is-sharp {
+    mask-image: none;
+  }
+
+  .chaos-marquee__track {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
+    animation: chaos-marquee-x var(--marquee-speed, 28s) linear infinite;
+  }
+
+  .chaos-marquee.is-right .chaos-marquee__track {
+    animation-direction: reverse;
+  }
+
+  .chaos-marquee.is-up .chaos-marquee__track,
+  .chaos-marquee.is-down .chaos-marquee__track {
+    flex-direction: column;
+    width: auto;
+    animation-name: chaos-marquee-y;
+  }
+
+  .chaos-marquee.is-down .chaos-marquee__track {
+    animation-direction: reverse;
+  }
+
+  .chaos-marquee:hover .chaos-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .chaos-marquee.is-always:hover .chaos-marquee__track {
+    animation-play-state: running;
+  }
+
+  .chaos-marquee__copy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .chaos-marquee.is-up .chaos-marquee__copy,
+  .chaos-marquee.is-down .chaos-marquee__copy {
+    flex-direction: column;
+  }
+
+  .chaos-marquee__item {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline-end: var(--marquee-gap, 24px);
+  }
+
+  /* Vertical spacing has to be a bottom margin for the same reason the
+     horizontal one is an inline-end margin. */
+  .chaos-marquee.is-up .chaos-marquee__item,
+  .chaos-marquee.is-down .chaos-marquee__item {
+    margin-inline-end: 0;
+    margin-bottom: var(--marquee-gap, 24px);
+  }
+
+  @keyframes chaos-marquee-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes chaos-marquee-y {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-marquee__track {
+      animation: none;
+    }
+    .chaos-marquee {
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    padding: 32px 0;
+  }
+
+  .chaos-demo-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <div class="chaos-marquee" style="--marquee-speed: 28s; --marquee-gap: 24px;">
+    <div class="chaos-marquee__track">
+      <div class="chaos-marquee__copy">
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">motion</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">canvas</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">shaders</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">scroll</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">cursor</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">webgl</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">css</span></div>
+      </div>
+      <div class="chaos-marquee__copy" aria-hidden="true">
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">motion</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">canvas</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">shaders</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">scroll</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">cursor</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">webgl</span></div>
+        <div class="chaos-marquee__item"><span class="chaos-demo-pill">css</span></div>
+      </div>
+    </div>
+  </div>
+</div>

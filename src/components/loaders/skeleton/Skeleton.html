@@ -1,0 +1,114 @@
+<!--
+  Skeleton — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Skeleton.tsx changes — nothing enforces the two staying identical.
+
+  Two variants:
+    default            a band of light sweeping across the block
+    class="is-pulse"   the whole block fading in and out
+
+  Radius modifiers: is-radius-none, is-radius-sm (default), is-radius-md,
+  is-radius-lg, is-radius-full.
+
+  Options, set on the element:
+    --skeleton-speed  one sweep (default 1.6s)
+
+  Size comes from your own layout — give each placeholder the width and
+  height of the content it stands in for. Every skeleton is aria-hidden:
+  it is a placeholder, and a screen reader should be told the region is
+  busy instead (aria-busy on the container).
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --surface: #1f1f1f;
+      --surface-2: #262626;
+      --surface-3: #303030;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 24px;
+    }
+  }
+</style>
+
+<style data-chaos-component="skeleton">
+  .chaos-skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-2);
+    background-image: linear-gradient(
+      90deg,
+      var(--surface-2) 0%,
+      var(--surface-3) 50%,
+      var(--surface-2) 100%
+    );
+    background-size: 200% 100%;
+    animation: chaos-shimmer var(--skeleton-speed, 1.6s) linear infinite;
+  }
+
+  .chaos-skeleton.is-pulse {
+    background-image: none;
+    animation: chaos-skeleton-pulse calc(var(--skeleton-speed, 1.6s) * 1.25) ease-in-out infinite;
+  }
+
+  .chaos-skeleton.is-radius-none { border-radius: 0; }
+  .chaos-skeleton.is-radius-md { border-radius: var(--radius-md); }
+  .chaos-skeleton.is-radius-lg { border-radius: var(--radius-lg); }
+  .chaos-skeleton.is-radius-full { border-radius: 999px; }
+
+  @keyframes chaos-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @keyframes chaos-skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* A frozen skeleton reads as a broken layout, so reduced motion slows the
+     sweep rather than stopping it. */
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-skeleton {
+      animation-duration: calc(var(--skeleton-speed, 1.6s) * 2.5);
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-card {
+    box-sizing: border-box;
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    max-width: 24rem;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .chaos-demo-lines {
+    display: grid;
+    gap: 10px;
+    flex: 1;
+  }
+</style>
+
+<div class="chaos-demo-card" aria-busy="true" aria-label="Loading profile">
+  <div class="chaos-skeleton is-radius-full" aria-hidden="true" style="width: 48px; height: 48px;"></div>
+  <div class="chaos-demo-lines">
+    <div class="chaos-skeleton" aria-hidden="true" style="height: 14px; width: 60%;"></div>
+    <div class="chaos-skeleton" aria-hidden="true" style="height: 12px;"></div>
+    <div class="chaos-skeleton" aria-hidden="true" style="height: 12px; width: 80%;"></div>
+  </div>
+</div>

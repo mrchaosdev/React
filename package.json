@@ -11,7 +11,9 @@
     "smoke": "node scripts/smoke.mjs",
     "gen:index": "node scripts/gen-index.mjs",
     "gen:registry": "node scripts/gen-registry-json.mjs",
-    "verify": "npm run typecheck && npm run smoke && npm run build"
+    "verify": "npm run typecheck && npm run smoke && npm run audit:delivery && npm run build",
+    "audit:delivery": "node scripts/audit-delivery.mjs",
+    "gen:html-css": "node scripts/sync-html-css.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

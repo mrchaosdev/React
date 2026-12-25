@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { getComponent, importSpecifiers, registry } from "@/registry/components";
+import { buildUsageSource } from "@/lib/usage";
+import { getComponent, registry } from "@/registry/components";
+import { collectPackage, type PackageGraph } from "@/registry/source-graph";
 import { categories, categoryById } from "@/registry/categories";
 import { playgrounds } from "@/registry/playground";
 import { PreviewFrame } from "@/components/site/PreviewFrame";
+import { DeliveryPanel } from "@/components/site/DeliveryPanel";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { MetaChips } from "@/components/site/MetaChips";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
@@ -13,62 +16,16 @@ import { ComponentCard } from "@/components/site/ComponentCard";
 import { CopyButton } from "@/components/site/gallery/CopyButton";
 import { PropTable } from "@/components/site/gallery/PropTable";
 import NotFoundPage from "./NotFoundPage";
-import type { PropDoc } from "@/types/component";
 import type { RegistryEntry, SourceFile } from "@/types/registry";
 
-function guessPropValue(prop: PropDoc): string {
-  if (/=>/.test(prop.type)) return `${prop.name}={() => {}}`;
-  if (/boolean/.test(prop.type)) return prop.name;
-  if (/\[\]/.test(prop.type)) return `${prop.name}={[]}`;
-  if (/\bnumber\b/.test(prop.type)) return `${prop.name}={0}`;
-  if (/^"[^"]*"(\s*\|\s*"[^"]*")*$/.test(prop.type.trim())) {
-    const first = prop.type.split("|")[0].trim().replace(/"/g, "");
-    return `${prop.name}="${first}"`;
-  }
-  if (/\bstring\b/.test(prop.type)) return `${prop.name}="..."`;
-  // ReactNode, callbacks, or anything else unguessable — a placeholder
-  // string is a valid value for all of these (ReactNode includes string;
-  // an unused callback prop is harmless), and unlike a bare comment inside
-  // `{}`, it's never invalid JSX in attribute position.
-  return `${prop.name}="..."`;
-}
-
 /**
- * Fallback when a component's meta has no `usage` override: bare `<Name />`
- * only compiles when every prop is optional or defaulted. `meta.props`
- * already tracks which ones have a `default` — anything without one is
- * required, so this fills those in with a type-guessed placeholder instead
- * of shipping a Usage tab that doesn't actually work.
+ * Files the delivery cards above already own. The HTML file is handed out by
+ * the HTML card with its QA status attached, and the prompt by the AI card
+ * with the target stack folded in — showing either one again here, stripped
+ * of that context, is how a reader ends up trusting an unverified artefact.
  */
-function buildFallbackUsage(name: string, props: PropDoc[] = []): string {
-  const required = props.filter((p) => p.default === undefined && p.name !== "children");
-  const hasChildren = props.some((p) => p.name === "children" && p.default === undefined);
-
-  const attrs = required.map(guessPropValue);
-  const attrsBlock = attrs.length ? `\n      ${attrs.join("\n      ")}\n    ` : "";
-
-  if (hasChildren) {
-    return `  return (\n    <${name}${attrsBlock}>\n      Content\n    </${name}>\n  );`;
-  }
-  if (attrs.length) {
-    return `  return (\n    <${name}${attrsBlock}/>\n  );`;
-  }
-  return `  return <${name} />;`;
-}
-
-/** npm packages the listed files import, plus what the meta declares. */
-function packagesFor(files: SourceFile[], declared: string[]) {
-  const names = new Set(declared);
-  for (const { code } of files) {
-    for (const specifier of importSpecifiers(code)) {
-      if (specifier.startsWith(".") || specifier.startsWith("@/")) continue;
-      const parts = specifier.split("/");
-      names.add(specifier.startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0]);
-    }
-  }
-  names.delete("react");
-  names.delete("react-dom");
-  return [...names].sort();
+function ownedByDelivery(source: SourceFile) {
+  return source.lang === "html" || source.file.endsWith(".prompt.md");
 }
 
 /** Same category first, then whatever shares the most tags. */
@@ -103,12 +60,19 @@ export default function ComponentDetailPage() {
 function ComponentDetail({ entry }: { entry: RegistryEntry }) {
   const [sources, setSources] = useState<SourceFile[]>([]);
   const [failed, setFailed] = useState(false);
+  const [graph, setGraph] = useState<PackageGraph | null>(null);
   const [activeFile, setActiveFile] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    entry.loadSource().then(
-      (files) => alive && setSources(files),
+    // The import graph, not `meta.dependencies`, decides what the delivery
+    // cards and the install command below can honestly claim.
+    Promise.all([entry.loadSource(), collectPackage(entry.dir, entry.file)]).then(
+      ([files, next]) => {
+        if (!alive) return;
+        setSources(files);
+        setGraph(next);
+      },
       () => alive && setFailed(true),
     );
     return () => {
@@ -125,19 +89,15 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
   const next = ordered[index + 1];
   const related = relatedTo(entry);
   const playground = playgrounds.find((item) => item.id === meta.id);
-  const componentName = entry.file.replace(".tsx", "");
-  const importPath = `@/components/${entry.dir}/${componentName}`;
-  const usageBody = meta.usage ?? buildFallbackUsage(componentName, meta.props);
   const usage: SourceFile = {
     file: "Usage",
     lang: "tsx",
-    code: `import { ${componentName} } from "${importPath}";\n\nexport default function Demo() {\n${usageBody}\n}`,
+    code: buildUsageSource({ meta, dir: entry.dir, file: entry.file }),
   };
   const main = sources[0];
-  const tabs = main ? [usage, ...sources] : [usage];
+  const tabs = [usage, ...sources.filter((source) => !ownedByDelivery(source))];
   const active = tabs[activeFile] ?? usage;
-  const packages = packagesFor(sources, meta.dependencies);
-  const install = packages.length ? `npm install ${packages.join(" ")}` : "";
+  const install = graph?.packages.length ? `npm install ${graph.packages.join(" ")}` : "";
   const required = sources.filter((file) => file.required);
 
   return (
@@ -178,6 +138,10 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
 
       <PreviewFrame load={loadDemo} minHeight={420} />
       <MetaChips meta={meta} className="mt-2" />
+
+      {failed ? null : (
+        <DeliveryPanel meta={meta} dir={entry.dir} file={entry.file} sources={sources} graph={graph} />
+      )}
 
       <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-8">

@@ -8,7 +8,7 @@ import {
   type ComponentType,
 } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Dice5, RotateCcw } from "lucide-react";
+import { Bell, Dice5, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   defaultProps,
@@ -33,6 +33,10 @@ function StageChild({ kind }: { kind: PlaygroundConfig["child"] }) {
         Pull me
       </Button>
     );
+  }
+  if (kind === "icon") {
+    // Big enough that a few degrees of wiggle are actually visible on stage.
+    return <Bell className="size-12 text-[var(--primary)]" aria-hidden />;
   }
   if (kind === "tags") {
     return (

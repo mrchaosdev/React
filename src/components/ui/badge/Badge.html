@@ -1,0 +1,168 @@
+<!--
+  Badge — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Badge.tsx changes — nothing enforces the two staying identical.
+
+  Base class plus one variant:
+    is-default (default), is-primary, is-success, is-warning, is-outline
+
+  For the leading dot, add a .chaos-badge__dot span as the first child; add
+  class="is-pulse" to it for the expanding ring.
+
+  A badge is decoration around a word, so the word has to carry the meaning:
+  "Live", not a green dot alone. If the state is announced elsewhere, keep
+  it out of the accessibility tree instead of repeating it.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --muted: #a3a3a3;
+      --surface: #1f1f1f;
+      --surface-3: #303030;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --radius-md: 14px;
+    }
+  }
+</style>
+
+<style data-chaos-component="badge">
+  .chaos-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    background: var(--surface-3);
+    color: var(--muted);
+  }
+
+  .chaos-badge.is-primary {
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+    color: var(--primary);
+  }
+
+  .chaos-badge.is-success {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+  }
+
+  .chaos-badge.is-warning {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+  }
+
+  .chaos-badge.is-outline {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+  }
+
+  .chaos-badge__dot {
+    position: relative;
+    display: flex;
+    width: 6px;
+    height: 6px;
+  }
+
+  .chaos-badge__dot::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .chaos-badge__dot.is-pulse::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.7;
+    animation: chaos-badge-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes chaos-badge-ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-badge__dot.is-pulse::before {
+      animation: none;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--border);
+  }
+
+  @media (min-width: 560px) {
+    .chaos-demo-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .chaos-demo-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 12px;
+    background: var(--surface);
+  }
+
+  .chaos-demo-caption {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-grid">
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge">Default</span>
+    <span class="chaos-demo-caption">default</span>
+  </div>
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge is-primary">Primary</span>
+    <span class="chaos-demo-caption">primary</span>
+  </div>
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge is-outline">v0.1</span>
+    <span class="chaos-demo-caption">outline</span>
+  </div>
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge is-success"><span class="chaos-badge__dot is-pulse"></span>Live</span>
+    <span class="chaos-demo-caption">success · dot pulse</span>
+  </div>
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge is-warning"><span class="chaos-badge__dot"></span>Experimental</span>
+    <span class="chaos-demo-caption">warning · dot</span>
+  </div>
+  <div class="chaos-demo-cell">
+    <span class="chaos-badge"><span class="chaos-badge__dot"></span>Queued</span>
+    <span class="chaos-demo-caption">default · dot</span>
+  </div>
+</div>

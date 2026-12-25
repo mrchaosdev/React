@@ -1,0 +1,127 @@
+<!--
+  Progress Bar — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  ProgressBar.tsx changes — nothing enforces the two staying identical.
+
+  Two modes:
+    determinate    set --progress-value to a percentage on the fill
+    indeterminate  add class="is-indeterminate" to the track, and drop the
+                   aria-valuenow attribute — you do not know the value
+
+  Options, set on the track:
+    --progress-height  bar thickness (default 6px)
+    --progress-track   track colour (default var(--surface-3))
+    --progress-fill    fill, any background value (default primary→secondary)
+    --progress-speed   one indeterminate sweep (default 1.4s)
+
+  Accessibility: the track carries role="progressbar" with aria-valuemin,
+  aria-valuemax and, when the value is known, aria-valuenow. Update
+  aria-valuenow from the same code that sets the width, or a screen reader
+  will read a number that no longer matches the bar.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --muted: #a3a3a3;
+      --surface-3: #303030;
+      --primary: #994ff3;
+      --secondary: #4fc4cf;
+    }
+  }
+</style>
+
+<style data-chaos-component="progress-bar">
+  .chaos-progress-bar {
+    width: 100%;
+    height: var(--progress-height, 6px);
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--progress-track, var(--surface-3));
+  }
+
+  .chaos-progress-bar__fill {
+    display: block;
+    height: 100%;
+    width: var(--progress-value, 0%);
+    border-radius: 999px;
+    background: var(--progress-fill, linear-gradient(90deg, var(--primary), var(--secondary)));
+    transition: width 500ms ease-out;
+  }
+
+  /* Indeterminate: a third-width bar sweeping across, width fixed. */
+  .chaos-progress-bar.is-indeterminate .chaos-progress-bar__fill {
+    width: 33.333%;
+    transition: none;
+    animation: chaos-progress-sweep var(--progress-speed, 1.4s) ease-in-out infinite;
+  }
+
+  @keyframes chaos-progress-sweep {
+    0% { transform: translateX(-110%); }
+    50% { transform: translateX(60%); }
+    100% { transform: translateX(310%); }
+  }
+
+  /* A frozen indeterminate bar looks like a stuck upload, so reduced motion
+     slows the sweep instead of stopping it. */
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-progress-bar.is-indeterminate .chaos-progress-bar__fill {
+      animation-duration: calc(var(--progress-speed, 1.4s) * 2.5);
+    }
+    .chaos-progress-bar__fill {
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stack {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .chaos-demo-caption {
+    display: block;
+    margin-bottom: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-stack">
+  <div>
+    <span class="chaos-demo-caption">determinate · 68%</span>
+    <div
+      class="chaos-progress-bar"
+      role="progressbar"
+      aria-valuenow="68"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span class="chaos-progress-bar__fill" style="--progress-value: 68%;"></span>
+    </div>
+  </div>
+
+  <div>
+    <span class="chaos-demo-caption">indeterminate</span>
+    <div
+      class="chaos-progress-bar is-indeterminate"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span class="chaos-progress-bar__fill"></span>
+    </div>
+  </div>
+</div>

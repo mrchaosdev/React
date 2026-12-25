@@ -1,0 +1,175 @@
+<!--
+  Spinner — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Spinner.tsx changes — nothing enforces the two staying identical.
+
+  Three variants, each its own block of markup below: ring, dots, bars.
+  Copy the one you want and delete the rest.
+
+  Options, set on the root element:
+    --spinner-size   overall size (default 24px)
+    --spinner-color  colour (default var(--primary))
+    --spinner-speed  one cycle (default 0.8s)
+
+  Accessibility: the root carries role="status" and an accessible label, so
+  a screen reader announces the wait. Keep both, and change the label to
+  whatever the user is actually waiting for.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --muted: #a3a3a3;
+      --primary: #994ff3;
+    }
+  }
+</style>
+
+<style data-chaos-component="spinner">
+  .chaos-spinner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--spinner-color, var(--primary));
+  }
+
+  /* Ring: a circle with two transparent sides, rotating. */
+  .chaos-spinner__ring {
+    display: inline-block;
+    width: var(--spinner-size, 24px);
+    height: var(--spinner-size, 24px);
+    border: 3px solid currentColor;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-radius: 999px;
+    opacity: 0.9;
+    animation: chaos-spin var(--spinner-speed, 0.8s) linear infinite;
+  }
+
+  /* Dots and bars run slower than the ring, as in the React component. */
+  .chaos-spinner__dots,
+  .chaos-spinner__bars {
+    display: inline-flex;
+    height: var(--spinner-size, 24px);
+  }
+
+  .chaos-spinner__dots {
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .chaos-spinner__dot {
+    width: calc(var(--spinner-size, 24px) / 3.4);
+    height: calc(var(--spinner-size, 24px) / 3.4);
+    border-radius: 999px;
+    background: currentColor;
+    animation: chaos-dot-bounce calc(var(--spinner-speed, 0.8s) * 1.5) ease-in-out infinite;
+  }
+
+  .chaos-spinner__dot:nth-child(2) { animation-delay: calc(var(--spinner-speed, 0.8s) * 0.375); }
+  .chaos-spinner__dot:nth-child(3) { animation-delay: calc(var(--spinner-speed, 0.8s) * 0.75); }
+
+  .chaos-spinner__bars {
+    align-items: flex-end;
+    gap: 0.2em;
+  }
+
+  .chaos-spinner__bar {
+    width: calc(var(--spinner-size, 24px) / 5);
+    height: 100%;
+    border-radius: 999px;
+    background: currentColor;
+    animation: chaos-bar-scale calc(var(--spinner-speed, 0.8s) * 1.2) ease-in-out infinite;
+  }
+
+  .chaos-spinner__bar:nth-child(2) { animation-delay: calc(var(--spinner-speed, 0.8s) * 0.2); }
+  .chaos-spinner__bar:nth-child(3) { animation-delay: calc(var(--spinner-speed, 0.8s) * 0.4); }
+  .chaos-spinner__bar:nth-child(4) { animation-delay: calc(var(--spinner-speed, 0.8s) * 0.6); }
+
+  @keyframes chaos-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes chaos-dot-bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes chaos-bar-scale {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* A spinner that stops spinning says nothing, so reduced motion keeps the
+     animation and only slows the parts that flash. */
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-spinner__ring {
+      animation-duration: calc(var(--spinner-speed, 0.8s) * 2.5);
+    }
+    .chaos-spinner__dot,
+    .chaos-spinner__bar {
+      animation-duration: calc(var(--spinner-speed, 0.8s) * 3);
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 32px;
+  }
+
+  .chaos-demo-item {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .chaos-demo-caption {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <span class="chaos-demo-item">
+    <span class="chaos-spinner" role="status" aria-label="Loading" style="--spinner-size: 28px;">
+      <span class="chaos-spinner__ring"></span>
+    </span>
+    <span class="chaos-demo-caption">ring</span>
+  </span>
+
+  <span class="chaos-demo-item">
+    <span class="chaos-spinner" role="status" aria-label="Loading" style="--spinner-size: 28px;">
+      <span class="chaos-spinner__dots">
+        <span class="chaos-spinner__dot"></span>
+        <span class="chaos-spinner__dot"></span>
+        <span class="chaos-spinner__dot"></span>
+      </span>
+    </span>
+    <span class="chaos-demo-caption">dots</span>
+  </span>
+
+  <span class="chaos-demo-item">
+    <span class="chaos-spinner" role="status" aria-label="Loading" style="--spinner-size: 28px;">
+      <span class="chaos-spinner__bars">
+        <span class="chaos-spinner__bar"></span>
+        <span class="chaos-spinner__bar"></span>
+        <span class="chaos-spinner__bar"></span>
+        <span class="chaos-spinner__bar"></span>
+      </span>
+    </span>
+    <span class="chaos-demo-caption">bars</span>
+  </span>
+</div>

@@ -10,17 +10,17 @@ serves it.
 ```
 npm install
 npm run dev      # http://localhost:5173
-npm run verify   # typecheck + render smoke test + production build
+npm run verify   # typecheck + render smoke test + delivery audit + production build
 ```
 
 ## What is in v0.1
 
 | Layer | Count | Where |
 |---|---|---|
-| Components | 103 | `src/components/**` |
+| Components | 105 | `src/components/**` |
 | Sections | 19 | `src/sections/**` |
 | Templates | 7 | `src/templates/**` |
-| Playground presets | 19 | `src/registry/playground.ts` |
+| Playground presets | 20 | `src/registry/playground.ts` |
 
 Categories: primitives, text, effects, backgrounds, cursor, scroll, cards,
 buttons, navigation, media, loaders, data, 3D. An effect only goes in 3D when it
@@ -36,12 +36,17 @@ src/components/effects/glow-border/
 ├── GlowBorder.demo.tsx   # what the gallery renders
 ├── GlowBorder.card.tsx   # optional: gallery thumbnail, when the demo does not fit
 ├── GlowBorder.meta.ts    # category, engine, performance, props, notes
+├── GlowBorder.html       # optional dependency-free version users can copy
+├── GlowBorder.prompt.md  # optional handwritten override for the generated AI prompt
 └── index.ts              # generated barrel
 ```
 
 Add the component, its demo and its meta and the component appears everywhere — gallery, search,
 category counts, routes, source viewer — with nothing to register by hand. The
 registry is built from `import.meta.glob` at `src/registry/components.ts`.
+An optional `.prompt.md` replaces the generated AI prompt; an optional `.html`
+adds a standalone copy. Neither is advertised as verified until `delivery` in
+the meta file records that a human checked it — see [Delivery](#delivery).
 
 ```bash
 npm run gen:index      # rewrite the index.ts barrels
@@ -55,7 +60,7 @@ sidebar (`src/components/site/DocsLayout.tsx`), so the tree keeps working as
 the library grows:
 
 ```
-/components          grid + filters      sidebar: every category, 103 entries
+/components          grid + filters      sidebar: every category, 105 entries
 /components/:id      detail page         sidebar stays mounted, keeps its scroll
 /sections            grouped overview    sidebar: 10 section families
 /sections/:id        preview + source
@@ -83,6 +88,40 @@ add navigation weight without anything to navigate between.
 
 The code shown on a component page is imported from the real file with Vite's
 `?raw`, so the preview and the source can never drift apart.
+
+## Delivery
+
+Under the preview, every component page offers three ways out — React, HTML,
+Build with AI — each with its own status. The statuses are derived, not
+declared:
+
+- **React** walks the real import graph (`src/registry/source-graph.ts`), so
+  `Copy package` hands over the component, its CSS, every shared hook and
+  utility it reaches, the exact `npm install` line and a usage example.
+  `Verified` means the graph closes over every internal import and these are
+  the files this repo builds.
+- **HTML** is `Verified` only when `delivery.html` in the meta file says a
+  human ran it in a browser — desktop, mobile and reduced motion. A `.html`
+  file existing earns `In review`, nothing more. `Preview` renders the file in
+  a sandboxed iframe with none of this site's CSS, which is how you check one.
+  A `.html` inlines its component's stylesheet inside a marked block, and
+  `npm run gen:html-css` refills those from the real file — the audit fails on
+  drift, so the two copies cannot diverge.
+- **Build with AI** is always `Generated` unless `delivery.ai` says otherwise.
+  The prompt is built for a chosen target, styling system, output shape and
+  dependency policy, and defaults to specification-only; source is attached on
+  request.
+
+```bash
+npm run audit:delivery   # fails on unresolved imports and stale inlined CSS
+npm run gen:html-css     # refill the inlined CSS blocks in every .html
+```
+
+18 of 96 components ship a standalone `.html` today — the ones whose visual is
+pure CSS. The rest still go through the AI path with an HTML target.
+
+The audit runs inside `npm run verify`, and is what the React `Verified` label
+stands on.
 
 ## Conventions
 

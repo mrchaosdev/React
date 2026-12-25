@@ -70,6 +70,21 @@ const CSS_RULES: Rule[] = [
   { re: /\b\d+(?:\.\d+)?(?:px|rem|em|s|ms|%|vh|vw|deg)?\b/g, kind: "number" },
 ];
 
+const HTML_RULES: Rule[] = [
+  { re: /<!--[\s\S]*?-->/g, kind: "comment" },
+  { re: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, kind: "string" },
+  { re: /<\/?[a-z][\w-]*/gi, kind: "tag" },
+  { re: /\b[a-z_:][\w:.-]*(?=\s*=)/gi, kind: "attr" },
+  { re: /\b\d+(?:\.\d+)?\b/g, kind: "number" },
+];
+
+const MARKDOWN_RULES: Rule[] = [
+  { re: /```[\s\S]*?```/g, kind: "string" },
+  { re: /`[^`\n]+`/g, kind: "string" },
+  { re: /^#{1,6}\s+.+$/gm, kind: "keyword" },
+  { re: /^\s*(?:[-*+] |\d+\. ).+$/gm, kind: "attr" },
+];
+
 function escapeHtml(input: string) {
   return input
     .replace(/&/g, "&amp;")
@@ -79,7 +94,13 @@ function escapeHtml(input: string) {
 
 /** Returns HTML with token spans. Input is escaped, so it is safe to inject. */
 export function highlight(code: string, lang = "tsx"): string {
-  const rules = lang === "css" ? CSS_RULES : TSX_RULES;
+  const rules = lang === "css"
+    ? CSS_RULES
+    : lang === "html"
+      ? HTML_RULES
+      : lang === "markdown"
+        ? MARKDOWN_RULES
+        : TSX_RULES;
   const matches: { start: number; end: number; kind: Kind }[] = [];
 
   for (const rule of rules) {

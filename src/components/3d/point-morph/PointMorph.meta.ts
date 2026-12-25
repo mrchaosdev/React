@@ -15,10 +15,10 @@ export const pointMorphMeta: ComponentMeta = {
   dependencies: ["ogl"],
   featured: true,
   inspiredBy: ["https://noa-ferreira-template.modulify.website/"],
-  usage: `const stages = [
+  usage: `const stages = useMemo(() => [
   { shape: "/points/umbrella.bin" },
   { shape: "/points/camera.bin", x: 0.4, turn: -20 },
-];
+], []);
 
 const [index, setIndex] = useState(0);
 

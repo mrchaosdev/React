@@ -174,6 +174,19 @@
       ]
     },
     {
+      "name": "chaos-sphere",
+      "type": "registry:component",
+      "title": "Chaos Sphere",
+      "description": "A pulsing AI orb built from a Fibonacci dot lattice, with travelling ripples, LED colour cycles and drag-to-rotate interaction.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/3d/chaos-sphere/ChaosSphere.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "chromatic-glitch",
       "type": "registry:component",
       "title": "Chromatic Glitch",
@@ -573,6 +586,19 @@
       "files": [
         {
           "path": "src/components/scroll/horizontal-scroll/HorizontalScroll.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "icon-effect",
+      "type": "registry:component",
+      "title": "Icon Effect",
+      "description": "Eight hover animations for any icon — bounce, spin, pulse, wiggle, flip, glow, nudge and orbit — driven by CSS and triggered by the icon or its parent button.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/effects/icon-effect/IconEffect.tsx",
           "type": "registry:component"
         }
       ]

@@ -26,7 +26,8 @@ const cardModules = import.meta.glob("../components/**/*.card.tsx") as Record<
 
 const sourceModules = import.meta.glob(
   [
-    "../components/**/*.{tsx,ts,css}",
+    "../components/**/*.{tsx,ts,css,html}",
+    "../components/**/*.prompt.md",
     "!../components/**/*.{demo,card}.tsx",
     "../{lib,hooks,types}/*.{ts,tsx}",
   ],
@@ -34,7 +35,7 @@ const sourceModules = import.meta.glob(
 ) as Record<string, () => Promise<string>>;
 
 /** Every module specifier a source file imports or re-exports. */
-export function importSpecifiers(code: string): string[] {
+function importSpecifiers(code: string): string[] {
   const statement =
     /^\s*(?:(?:import|export)\s[^'";]*?from\s*|import\s*)["']([^"']+)["']/gm;
   return [...code.matchAll(statement)].map((match) => match[1]);
@@ -74,6 +75,7 @@ async function loadFiles(own: string[], dir: string): Promise<SourceFile[]> {
       lang: langOf(path),
       required,
     });
+    if (!/\.(tsx?|css)$/.test(path)) continue;
     for (const specifier of importSpecifiers(code)) {
       const next = resolveLocal(specifier, path);
       if (next && !queue.includes(next)) queue.push(next);
@@ -94,6 +96,8 @@ function isMeta(value: unknown): value is ComponentMeta {
 
 function langOf(file: string) {
   if (file.endsWith(".css")) return "css";
+  if (file.endsWith(".html")) return "html";
+  if (file.endsWith(".prompt.md")) return "markdown";
   if (file.endsWith(".tsx")) return "tsx";
   return "ts";
 }

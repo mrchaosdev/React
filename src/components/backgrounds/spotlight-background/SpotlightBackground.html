@@ -1,0 +1,137 @@
+<!--
+  Spotlight Background — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  SpotlightBackground.tsx changes — nothing enforces the two staying identical.
+
+  One heavily blurred radial gradient hanging above the top edge, drifting
+  left and right. Drop it into any positioned box.
+
+  Options, set on the root element:
+    --spot-color      light colour (default var(--primary))
+    --spot-x          horizontal centre, % (default 50)
+    --spot-y          vertical offset, % — negative hangs it above (default -10)
+    --spot-size       beam width, % (default 90)
+    --spot-opacity    strength, 0–1 (default 0.28)
+    --spot-speed      one sweep (default 12s)
+
+  Add class="is-static" to stop the sweep.
+  The root is aria-hidden: it is decoration, never content.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --muted: #a3a3a3;
+      --primary: #994ff3;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-xl: 32px;
+    }
+  }
+</style>
+
+<style data-chaos-component="spotlight-background">
+  .chaos-spotlight-background {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .chaos-spotlight-background__beam {
+    position: absolute;
+    left: 50%;
+    top: var(--spot-y, -10%);
+    width: 120%;
+    height: 140%;
+    transform: translateX(-50%);
+    opacity: var(--spot-opacity, 0.28);
+    filter: blur(90px);
+    background: radial-gradient(
+      var(--spot-size, 90%) 55% at var(--spot-x, 50%) 0%,
+      var(--spot-color, var(--primary)),
+      transparent 70%
+    );
+    animation: chaos-spotlight-sweep var(--spot-speed, 12s) ease-in-out infinite alternate;
+  }
+
+  .chaos-spotlight-background.is-static .chaos-spotlight-background__beam {
+    animation: none;
+  }
+
+  @keyframes chaos-spotlight-sweep {
+    from { transform: translateX(-56%) rotate(-4deg); }
+    to { transform: translateX(-44%) rotate(4deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-spotlight-background__beam {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-stage {
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    padding: 32px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+  }
+
+  .chaos-demo-body {
+    position: relative;
+  }
+
+  .chaos-demo-eyebrow {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .chaos-demo-title {
+    margin: 16px 0 0;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--foreground);
+  }
+
+  .chaos-demo-text {
+    margin: 12px auto 0;
+    max-width: 24rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>
+
+<div class="chaos-demo-stage">
+  <div class="chaos-spotlight-background" aria-hidden="true" style="--spot-opacity: 0.28; --spot-speed: 12s;">
+    <div class="chaos-spotlight-background__beam"></div>
+  </div>
+
+  <div class="chaos-demo-body">
+    <p class="chaos-demo-eyebrow">Chaos UI</p>
+    <h3 class="chaos-demo-title">Spotlight Background</h3>
+    <p class="chaos-demo-text">A soft overhead light for hero sections, drifting slowly from side to side.</p>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+<!--
+  Shine — standalone HTML + CSS. No build step, no dependencies.
+
+  The React component is written in utility classes, so this CSS was
+  hand-translated from it rather than copied. Re-check this file when
+  Shine.tsx changes — nothing enforces the two staying identical.
+
+  How it works: an overlay carries a diagonal light band as a background
+  image, 250% wide. Hover moves the background position across it, so the
+  animation is one background-position transition and nothing else — cheap
+  enough for a whole grid of cards.
+
+  Two modes:
+    default            one sweep on hover
+    class="is-loop"    sweeps forever
+
+  Options, set on the wrapper:
+    --shine-duration  one sweep (default 1.1s)
+    --shine-color     the light (default a faint tint of --foreground)
+    --shine-angle     band angle (default 115deg)
+    --shine-width     band width, % (default 28)
+
+  The wrapper takes its corner radius from whatever it wraps.
+-->
+
+<style data-chaos-tokens>
+  /* Fallback palette in a cascade layer: an unlayered :root in the host page
+     overrides all of it, so this only fills in what the page does not define. */
+  @layer chaos-tokens {
+    :root {
+      --background: #181818;
+      --foreground: #fffffe;
+      --primary: #994ff3;
+      --primary-soft: #b98af5;
+      --radius-md: 14px;
+    }
+  }
+</style>
+
+<style data-chaos-component="shine">
+  .chaos-shine {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .chaos-shine__light {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      var(--shine-angle, 115deg),
+      transparent 40%,
+      var(--shine-color, color-mix(in oklab, var(--foreground) 22%, transparent)) 50%,
+      transparent calc(50% + var(--shine-width, 28) * 0.5%)
+    );
+    background-size: 250% 100%;
+    background-position: 200% 0;
+    transition: background-position var(--shine-duration, 1.1s) ease-out;
+  }
+
+  .chaos-shine:hover .chaos-shine__light {
+    background-position: -100% 0;
+  }
+
+  /* Looping mode drives the same band with a keyframe instead of hover. */
+  .chaos-shine.is-loop .chaos-shine__light {
+    transition: none;
+    animation: chaos-shimmer var(--shine-duration, 1.1s) linear infinite;
+  }
+
+  @keyframes chaos-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-shine__light {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-row {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .chaos-demo-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+    color: var(--background);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+
+<div class="chaos-demo-row">
+  <span class="chaos-shine" style="--shine-duration: 1.1s; border-radius: var(--radius-md);">
+    <button type="button" class="chaos-demo-button">Hover for the sweep</button>
+    <span class="chaos-shine__light" aria-hidden="true"></span>
+  </span>
+</div>
