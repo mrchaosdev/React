@@ -1,64 +1,86 @@
 .chaos-radar-ping {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
+  aspect-ratio: 1;
+  container-type: inline-size;
 }
 
-.chaos-radar-ping::before,
-.chaos-radar-ping::after {
+.chaos-radar-ping__scope {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background:
+    linear-gradient(color-mix(in oklab, var(--primary) 32%, transparent) 0 0) 50% 50% / 1px 100% no-repeat,
+    linear-gradient(color-mix(in oklab, var(--primary) 32%, transparent) 0 0) 50% 50% / 100% 1px no-repeat,
+    repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), color-mix(in oklab, var(--primary) 40%, transparent) calc(25% - 1px) 25%),
+    color-mix(in oklab, var(--primary) 9%, #050807);
+}
+
+.chaos-radar-ping__scope::before {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: clamp(11rem, 42%, 14rem);
-  aspect-ratio: 1;
-  pointer-events: none;
-  z-index: 0;
+  inset: 0;
   border-radius: 50%;
-}
-
-.chaos-radar-ping::before {
   opacity: var(--fx-opacity);
-  background: conic-gradient(
-    from -35deg,
-    transparent 0 72%,
-    color-mix(in oklab, var(--secondary) 8%, transparent) 80%,
-    color-mix(in oklab, var(--primary) 48%, transparent) 98%,
-    transparent 100%
-  );
-  transform: translate(-50%, -50%) rotate(0deg);
-  animation: chaos-radar-ping var(--fx-speed) linear infinite;
+  background: conic-gradient(transparent 62%, color-mix(in oklab, var(--primary) 70%, transparent) 99.4%, white 99.5%);
+  animation: chaos-radar-turn var(--fx-speed) linear infinite;
 }
 
-.chaos-radar-ping::after {
-  opacity: calc(var(--fx-opacity) * 0.82);
-  border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
-  background:
-    radial-gradient(circle at 68% 32%, color-mix(in oklab, var(--secondary) 72%, transparent) 0 2px, transparent 3px),
-    linear-gradient(transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
-    linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in oklab, var(--primary) 20%, transparent) 50%, transparent calc(50% + 0.5px)),
-    repeating-radial-gradient(circle, transparent 0 31px, color-mix(in oklab, var(--secondary) 34%, transparent) 32px 33px, transparent 34px 63px);
-  transform: translate(-50%, -50%);
+/* A contact flares as the arm crosses its bearing, then fades until the next pass. */
+.chaos-radar-ping__contact {
+  position: absolute;
+  top: calc(50% - cos(var(--bearing)) * var(--range) * 50%);
+  left: calc(50% + sin(var(--bearing)) * var(--range) * 50%);
+  z-index: 1;
+  width: 3.4cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--primary) 40%, white);
+  box-shadow: 0 0 3cqi 0.6cqi var(--primary);
+  animation: chaos-radar-contact var(--fx-speed) linear infinite;
+  animation-delay: calc(var(--fx-speed) * (var(--turn) - 1));
+}
+
+.chaos-radar-ping__label {
+  position: absolute;
+  top: 50%;
+  left: 150%;
+  translate: 0 -50%;
+  color: var(--foreground);
+  font-size: max(10px, 4cqi);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .chaos-radar-ping__content {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
-.chaos-radar-ping.is-disabled::before,
-.chaos-radar-ping.is-disabled::after {
+.chaos-radar-ping.is-disabled .chaos-radar-ping__scope::before {
   display: none;
 }
 
-@keyframes chaos-radar-ping {
-  to {
-    transform: translate(-50%, -50%) rotate(1turn);
-  }
+.chaos-radar-ping.is-disabled .chaos-radar-ping__contact {
+  animation: none;
+}
+
+@keyframes chaos-radar-turn {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes chaos-radar-contact {
+  0% { opacity: 1; }
+  70%, 100% { opacity: 0.12; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-radar-ping::before {
+  .chaos-radar-ping__scope::before,
+  .chaos-radar-ping__contact {
     animation: none;
   }
 }

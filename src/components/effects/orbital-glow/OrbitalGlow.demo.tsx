@@ -1,19 +1,11 @@
 import { OrbitalGlow } from "./OrbitalGlow";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function OrbitalGlowDemo() {
   return (
-    <div className="w-full max-w-xl rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)]">
-      <OrbitalGlow>
-        <div className="p-8 text-center">
-          <p className="font-mono text-xs tracking-[0.2em] text-[var(--primary)] uppercase">
-            Ambient motion
-          </p>
-          <h3 className="mt-4 text-2xl font-bold tracking-tight">Orbital glow surface</h3>
-          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
-            Two blurred orbs orbit behind the content without adding canvas or WebGL.
-          </p>
-        </div>
-      </OrbitalGlow>
-    </div>
+    <OrbitalGlow className="grid aspect-[8/5] w-full max-w-xl place-items-center overflow-hidden bg-[#0c0b0d]" contentClassName="w-[38%]">
+      <img src={photo("coffee-red")} alt="A cup of coffee on a red table" className="aspect-square w-full rounded-full object-cover" />
+    </OrbitalGlow>
   );
 }

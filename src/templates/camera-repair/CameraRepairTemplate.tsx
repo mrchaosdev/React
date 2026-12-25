@@ -184,7 +184,7 @@ export function CameraRepairTemplate() {
           className="absolute inset-0 size-full object-cover object-[52%_50%] sm:object-[72%_50%]"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.25)_55%,transparent),linear-gradient(180deg,rgba(0,0,0,.7),transparent_22%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.25)_55%,transparent),linear-gradient(180deg,rgba(0,0,0,.7),transparent_22%,transparent_40%,rgba(0,0,0,.65)_72%)] sm:bg-[linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.25)_55%,transparent),linear-gradient(180deg,rgba(0,0,0,.7),transparent_22%)]" />
         <nav aria-label="Second Shutter" className="relative flex items-center gap-7 px-5 py-5 text-[15px] sm:px-8">
           <a href="#estimate" className={cn("mr-auto text-lg font-semibold", focus)}>Second Shutter</a>
           <a href="#bench" className={cn("hidden hover:underline sm:block", focus)}>The bench</a>
@@ -193,10 +193,10 @@ export function CameraRepairTemplate() {
         </nav>
         <div className="relative mt-auto max-w-xl px-5 pb-20 sm:px-8 sm:pb-16">
           <h1 className="text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.05] font-semibold tracking-tight text-balance">
-            Your grandfather’s camera still works. Nearly.
+            We repair old film cameras
           </h1>
           <p className="mt-5 max-w-md text-lg text-white/85">
-            We mend film cameras and early digitals at a bench in the back of the shop. Post it or bring it in.
+            Early digital cameras too. Bring yours to the shop or post it, and we will tell you the price before we start.
           </p>
         </div>
       </header>

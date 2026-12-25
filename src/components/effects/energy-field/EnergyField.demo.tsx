@@ -1,13 +1,18 @@
+import { Zap } from "lucide-react";
 import { EnergyField } from "./EnergyField";
 
 export default function EnergyFieldDemo() {
   return (
-    <EnergyField className="grid min-h-64 w-full max-w-xl place-items-center rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <div>
-        <p className="font-mono text-xs tracking-[0.22em] text-[var(--primary)] uppercase">Special effect</p>
-        <h3 className="mt-4 text-3xl font-black tracking-[-0.05em]">Energy Field</h3>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">Animated energy border with electric corner flares.</p>
-      </div>
-    </EnergyField>
+    <div className="grid w-full max-w-xl place-items-center p-10">
+      <EnergyField className="w-full max-w-sm bg-[var(--background)]">
+        <div className="flex items-end justify-between p-8">
+          <div>
+            <p className="text-7xl leading-none font-bold tracking-tighter tabular-nums">84%</p>
+            <p className="mt-3 text-lg text-[var(--muted)]">Full in 12 minutes</p>
+          </div>
+          <Zap aria-hidden className="size-14 fill-[var(--primary)] text-[var(--primary)]" />
+        </div>
+      </EnergyField>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ npm run verify   # typecheck + render smoke test + delivery audit + production b
 |---|---|---|
 | Components | 105 | `src/components/**` |
 | Sections | 19 | `src/sections/**` |
-| Templates | 7 | `src/templates/**` |
+| Templates | 14 | `src/templates/**` |
 | Playground presets | 20 | `src/registry/playground.ts` |
 
 Categories: primitives, text, effects, backgrounds, cursor, scroll, cards,
@@ -181,10 +181,22 @@ blender -b -P blender/lens.py -- glb frames   # public/models/lens.glb, public/i
 blender -b -P blender/turntable.py -- all     # public/images/turntable
 blender -b -P blender/room.py -- all          # public/images/room, one image per light
 blender -b -P blender/points.py               # public/points, objects as dots
+blender -b -P blender/radio.py -- glb         # public/models/radio.glb
+blender -b -P blender/panel.py                # public/models/panel.glb, the home page
+blender -b -P blender/house.py -- all         # public/images/house, one frame per half hour
+blender -b -P blender/house.py -- details     # the three close-ups
+blender -b -P blender/films.py -- all         # public/images/films, needed by cinema.py
+blender -b -P blender/cinema.py -- all        # public/images/cinema, 110 frames, about half an hour
+blender -b -P blender/objects.py -- all       # public/images/objects, AI SaaS and Developer Portfolio
+blender -b -P blender/covers.py -- all        # public/images/covers, the 12 record sleeves in Halfspeed
+blender -b -P blender/bike.py                 # public/models/bike.glb, Ha Giang Loop
+blender -b -P blender/home.py -- glb          # public/models/home.glb and its shadow maps, from portfolio-kit/home.json
+blender -b -P blender/home.py -- photos       # public/images/home, the same house in Cycles
+blender -b -P blender/card.py -- models       # four card models; use "samples" for the six materials
 ```
 
-In the first three, swap the last word for `test <folder>` to get quick previews. `lens.glb` is
-compressed afterwards, which takes it from about 2.5 MB to a fraction of that:
+For anything but `points.py` and `panel.py`, swap the last word for `test <folder>` to get quick previews. The GLB files
+are compressed afterwards, which takes them to about a fifth of their size:
 
 ```bash
 npx @gltf-transform/cli optimize public/models/lens.glb public/models/lens.glb \
@@ -198,11 +210,14 @@ npx @gltf-transform/cli optimize public/models/lens.glb public/models/lens.glb \
 | Light Mixer | three passes of the desk |
 | Point Morph | five objects as 36,000 dots each, in the Lost Property template |
 | Scroll Sequence | the lens frames, in the Camera Repair template |
+| Picture House template | the cinema walk-in and four film stills |
+| Rooftop template | 37 frames of one house, with a clear background |
+| Wren Radio template | the radio GLB, live in Three.js |
 
 ## Verification
 
 `npm run smoke` boots Vite in SSR mode and renders every page, every demo, every
-section and both templates to a string. It fails on the first crash, which
+section and every template to a string. It fails on the first crash, which
 catches broken imports and bad render paths without a browser.
 
 ## Deploy

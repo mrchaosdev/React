@@ -1,13 +1,11 @@
 import { BeamSweep } from "./BeamSweep";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function BeamSweepDemo() {
   return (
-    <BeamSweep className="grid min-h-64 w-full max-w-xl place-items-center rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <div>
-        <p className="font-mono text-xs tracking-[0.22em] text-[var(--primary)] uppercase">Special effect</p>
-        <h3 className="mt-4 text-3xl font-black tracking-[-0.05em]">Beam Sweep</h3>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">A cinematic diagonal beam sweep overlay for cards and buttons.</p>
-      </div>
+    <BeamSweep className="w-full max-w-xl">
+      <img src={photo("camera")} alt="An old film camera on piano keys" className="aspect-[8/5] w-full object-cover object-[70%_50%]" />
     </BeamSweep>
   );
 }

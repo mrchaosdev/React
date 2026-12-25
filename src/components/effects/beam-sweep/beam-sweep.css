@@ -4,37 +4,26 @@
   isolation: isolate;
 }
 
+/* One hard bar of light with a soft tail, laid over the content so it lifts what is underneath. */
 .chaos-beam-sweep::before,
 .chaos-beam-sweep::after {
   content: "";
   position: absolute;
-  inset: -55% -50%;
+  inset: -20% 0;
+  z-index: 2;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 42%,
-    color-mix(in oklab, white 10%, transparent) 46%,
-    color-mix(in oklab, var(--primary) 30%, transparent) 49%,
-    color-mix(in oklab, white 28%, transparent) 50%,
-    color-mix(in oklab, var(--secondary) 18%, transparent) 53%,
-    transparent 58%
-  );
-  transform: translate3d(-25%, 0, 0);
-  animation: chaos-beam-sweep var(--fx-speed) ease-in-out infinite;
+  opacity: var(--fx-opacity);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: chaos-beam-sweep var(--fx-speed) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+.chaos-beam-sweep::before {
+  background: linear-gradient(90deg, transparent 20%, color-mix(in oklab, var(--primary) 75%, transparent) 78%, white 80%, transparent 80.5%);
+  mix-blend-mode: overlay;
 }
 
 .chaos-beam-sweep::after {
-  inset: -55% -50%;
-  background: linear-gradient(
-    112deg,
-    transparent 47%,
-    color-mix(in oklab, var(--secondary) 20%, transparent) 49.5%,
-    color-mix(in oklab, white 20%, transparent) 50%,
-    transparent 53%
-  );
-  animation-delay: calc(var(--fx-speed) * -0.52);
+  background: linear-gradient(90deg, transparent 55%, color-mix(in oklab, var(--primary) 34%, transparent) 79%, white 79.4%, white 80%, transparent 80.3%);
 }
 
 .chaos-beam-sweep__content {
@@ -48,21 +37,13 @@
 }
 
 @keyframes chaos-beam-sweep {
-  0%,
-  18% {
-    opacity: 0;
-    transform: translate3d(-25%, 0, 0);
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
   }
 
-  28%,
-  54% {
-    opacity: var(--fx-opacity);
-  }
-
-  64%,
+  60%,
   100% {
-    opacity: 0;
-    transform: translate3d(25%, 0, 0);
+    transform: translateX(130%) skewX(-18deg);
   }
 }
 
@@ -70,7 +51,6 @@
   .chaos-beam-sweep::before,
   .chaos-beam-sweep::after {
     animation: none;
-    opacity: calc(var(--fx-opacity) * 0.45);
-    transform: translate3d(0, 0, 0);
+    transform: translateX(-25%) skewX(-18deg);
   }
 }

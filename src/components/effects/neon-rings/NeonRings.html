@@ -11,7 +11,7 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --fx-speed     one ring pulse (default 8s)
+    --fx-speed     seconds for one cycle (default 7s)
     --fx-opacity   glow strength, 0–1 (default 1)
     class="is-disabled"  stops the animation
 
@@ -26,7 +26,7 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --secondary: #4fc4cf;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
@@ -40,32 +40,30 @@
     position: relative;
     overflow: hidden;
     isolation: isolate;
+    container-type: size;
   }
 
-  .chaos-neon-rings::before,
-  .chaos-neon-rings::after {
-    content: "";
+  /* Glass tubes, not outlines: a near-white core, a coloured wall and light spilling both ways. */
+  .chaos-neon-rings__ring {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: clamp(6rem, 30%, 10rem);
-    aspect-ratio: 1;
-    pointer-events: none;
     z-index: 0;
-    border: 1px solid color-mix(in oklab, var(--primary) 72%, transparent);
+    width: calc(46cqmin + var(--ring) * 23cqmin);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    pointer-events: none;
+    border: max(2px, 1.1cqmin) solid color-mix(in oklab, var(--tube) 35%, white);
     border-radius: 50%;
-    opacity: 0;
-    box-shadow:
-      0 0 22px color-mix(in oklab, var(--primary) 46%, transparent),
-      inset 0 0 18px color-mix(in oklab, var(--secondary) 30%, transparent);
-    transform: translate(-50%, -50%) scale(0.58);
-    animation: chaos-neon-rings-pulse var(--fx-speed) ease-out infinite;
+    opacity: var(--fx-opacity);
+    box-shadow: 0 0 1cqmin var(--tube), 0 0 6cqmin var(--tube), inset 0 0 1cqmin var(--tube), inset 0 0 6cqmin var(--tube);
+    --tube: var(--primary);
+    animation: chaos-neon-rings var(--fx-speed) linear infinite;
+    animation-delay: calc(var(--fx-speed) * var(--ring) * 0.07);
   }
 
-  .chaos-neon-rings::after {
-    width: clamp(4.5rem, 22%, 7rem);
-    border-color: color-mix(in oklab, var(--secondary) 78%, transparent);
-    animation-delay: calc(var(--fx-speed) * -0.5);
+  .chaos-neon-rings__ring:nth-child(2) {
+    --tube: var(--secondary);
   }
 
   .chaos-neon-rings__content {
@@ -73,103 +71,35 @@
     z-index: 1;
   }
 
-  .chaos-neon-rings.is-disabled::before,
-  .chaos-neon-rings.is-disabled::after {
-    display: none;
+  .chaos-neon-rings.is-disabled .chaos-neon-rings__ring {
+    animation: none;
   }
 
-  @keyframes chaos-neon-rings-pulse {
-    0% {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.58);
-    }
-
-    18% {
-      opacity: var(--fx-opacity);
-    }
-
-    72%,
-    100% {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(1.68);
-    }
+  /* Strikes like a real tube: two false starts, then steady. */
+  @keyframes chaos-neon-rings {
+    0%, 2.9%, 5%, 7.9% { opacity: 0.08; }
+    3%, 4.9% { opacity: calc(var(--fx-opacity) * 0.7); }
+    8%, 82% { opacity: var(--fx-opacity); }
+    90%, 100% { opacity: 0.08; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chaos-neon-rings::before,
-    .chaos-neon-rings::after {
+    .chaos-neon-rings__ring {
       animation: none;
-      opacity: calc(var(--fx-opacity) * 0.55);
-      transform: translate(-50%, -50%) scale(1);
     }
   }
 </style>
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { display: grid; place-items: center; width: min(100%, 36rem); aspect-ratio: 8 / 5; margin: 0 auto; background: #0c0b0d; }
+  .chaos-demo-title { margin: 0; color: #fff; font: 700 44px/1 system-ui, sans-serif; text-shadow: 0 0 18px var(--primary); }
 </style>
 
-<div class="chaos-neon-rings chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
-  <div class="chaos-neon-rings__content">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Neon Rings</h3>
-    <p class="chaos-demo-text">Pulsing concentric neon rings for badges, avatars and hero ornaments.</p>
-  </div>
+<!-- The root needs a height, because the rings are sized from its shorter side. -->
+<div class="chaos-neon-rings chaos-demo-box" style="--fx-speed: 7s; --fx-opacity: 1;">
+  <span class="chaos-neon-rings__ring" style="--ring: 0" aria-hidden="true"></span>
+  <span class="chaos-neon-rings__ring" style="--ring: 1" aria-hidden="true"></span>
+  <span class="chaos-neon-rings__ring" style="--ring: 2" aria-hidden="true"></span>
+  <div class="chaos-neon-rings__content"><p class="chaos-demo-title">Open</p></div>
 </div>

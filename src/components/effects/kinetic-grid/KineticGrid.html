@@ -11,8 +11,8 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --kg-speed     one grid pass (default 12s)
-    --kg-opacity   grid strength, 0–1 (default 0.85)
+    --kg-speed     seconds for one cycle (default 5s)
+    --kg-opacity   grid strength, 0–1 (default 1)
     class="is-disabled"  stops the animation
 
   Reduced motion is handled inside the component CSS.
@@ -26,7 +26,7 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --secondary: #4fc4cf;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
@@ -38,37 +38,25 @@
 <style data-chaos-css="kinetic-grid.css">
   .chaos-kinetic-grid {
     position: relative;
-    min-height: 260px;
     overflow: hidden;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border);
     isolation: isolate;
-    perspective: 720px;
-    background: radial-gradient(circle at 50% 10%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 48%), var(--surface);
   }
 
-  .chaos-kinetic-grid__plane {
+  /* A sheet of tiles. Each one swells in turn, so a wave crosses from corner to corner. */
+  .chaos-kinetic-grid__tiles {
     position: absolute;
-    inset: -55% -12% auto;
-    height: 150%;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--kg-columns), 1fr);
     opacity: var(--kg-opacity);
-    transform: rotateX(68deg) translateY(0);
-    transform-origin: 50% 0%;
-    background-image:
-      linear-gradient(color-mix(in oklab, var(--primary) 34%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklab, var(--secondary) 28%, transparent) 1px, transparent 1px);
-    background-size: 52px 52px;
-    mask-image: linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
   }
 
-  .chaos-kinetic-grid__plane--front {
-    animation: chaos-kinetic-grid-run var(--kg-speed) linear infinite;
-  }
-
-  .chaos-kinetic-grid__plane--back {
-    opacity: calc(var(--kg-opacity) * 0.34);
-    filter: blur(8px);
-    animation: chaos-kinetic-grid-run calc(var(--kg-speed) * 1.35) linear infinite reverse;
+  .chaos-kinetic-grid__tile {
+    background: var(--primary);
+    transform: scale(0.1);
+    animation: chaos-kinetic-grid var(--kg-speed) ease-in-out infinite;
+    animation-delay: calc(var(--kg-speed) * (var(--at) - 1));
   }
 
   .chaos-kinetic-grid__content {
@@ -76,90 +64,36 @@
     z-index: 1;
   }
 
-  .chaos-kinetic-grid.is-disabled .chaos-kinetic-grid__plane {
+  .chaos-kinetic-grid.is-disabled .chaos-kinetic-grid__tile {
     animation: none;
   }
 
-  @keyframes chaos-kinetic-grid-run {
-    to {
-      background-position: 0 52px, 52px 0;
-    }
+  @keyframes chaos-kinetic-grid {
+    0%, 60%, 100% { transform: scale(0.1); }
+    30% { transform: scale(1.01) rotate(90deg); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chaos-kinetic-grid__plane {
-      animation: none;
+    .chaos-kinetic-grid__tile {
+      animation-play-state: paused;
     }
   }
 </style>
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { width: min(100%, 36rem); aspect-ratio: 4 / 3; margin: 0 auto; background: var(--surface); }
 </style>
 
-<div class="chaos-kinetic-grid" style="--kg-speed: 12s; --kg-opacity: 0.85;">
-  <div class="chaos-kinetic-grid__plane chaos-kinetic-grid__plane--back"></div>
-  <div class="chaos-kinetic-grid__plane chaos-kinetic-grid__plane--front"></div>
-  <div class="chaos-kinetic-grid__content chaos-demo-inset" style="display: flex; flex-direction: column; justify-content: flex-end; min-height: 260px;">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Kinetic Grid</h3>
-    <p class="chaos-demo-text" style="margin-left: 0;">A CSS perspective grid tunnel with layered moving planes for cyber-style hero panels.</p>
+<!-- --at is (column + row) / (columns + rows): how late each tile joins the wave -->
+<div class="chaos-kinetic-grid chaos-demo-box" style="--kg-speed: 5s; --kg-opacity: 1; --kg-columns: 8;">
+  <div class="chaos-kinetic-grid__tiles" aria-hidden="true">
+    <i class="chaos-kinetic-grid__tile" style="--at:0.00"></i><i class="chaos-kinetic-grid__tile" style="--at:0.07"></i><i class="chaos-kinetic-grid__tile" style="--at:0.14"></i><i class="chaos-kinetic-grid__tile" style="--at:0.21"></i><i class="chaos-kinetic-grid__tile" style="--at:0.29"></i><i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i>
+    <i class="chaos-kinetic-grid__tile" style="--at:0.07"></i><i class="chaos-kinetic-grid__tile" style="--at:0.14"></i><i class="chaos-kinetic-grid__tile" style="--at:0.21"></i><i class="chaos-kinetic-grid__tile" style="--at:0.29"></i><i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i><i class="chaos-kinetic-grid__tile" style="--at:0.57"></i>
+    <i class="chaos-kinetic-grid__tile" style="--at:0.14"></i><i class="chaos-kinetic-grid__tile" style="--at:0.21"></i><i class="chaos-kinetic-grid__tile" style="--at:0.29"></i><i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i><i class="chaos-kinetic-grid__tile" style="--at:0.57"></i><i class="chaos-kinetic-grid__tile" style="--at:0.64"></i>
+    <i class="chaos-kinetic-grid__tile" style="--at:0.21"></i><i class="chaos-kinetic-grid__tile" style="--at:0.29"></i><i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i><i class="chaos-kinetic-grid__tile" style="--at:0.57"></i><i class="chaos-kinetic-grid__tile" style="--at:0.64"></i><i class="chaos-kinetic-grid__tile" style="--at:0.71"></i>
+    <i class="chaos-kinetic-grid__tile" style="--at:0.29"></i><i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i><i class="chaos-kinetic-grid__tile" style="--at:0.57"></i><i class="chaos-kinetic-grid__tile" style="--at:0.64"></i><i class="chaos-kinetic-grid__tile" style="--at:0.71"></i><i class="chaos-kinetic-grid__tile" style="--at:0.79"></i>
+    <i class="chaos-kinetic-grid__tile" style="--at:0.36"></i><i class="chaos-kinetic-grid__tile" style="--at:0.43"></i><i class="chaos-kinetic-grid__tile" style="--at:0.50"></i><i class="chaos-kinetic-grid__tile" style="--at:0.57"></i><i class="chaos-kinetic-grid__tile" style="--at:0.64"></i><i class="chaos-kinetic-grid__tile" style="--at:0.71"></i><i class="chaos-kinetic-grid__tile" style="--at:0.79"></i><i class="chaos-kinetic-grid__tile" style="--at:0.86"></i>
   </div>
+  <div class="chaos-kinetic-grid__content"></div>
 </div>

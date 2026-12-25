@@ -17,7 +17,7 @@ export function OrbitalGlow({
   children,
   className,
   contentClassName,
-  speed = 10,
+  speed = 8,
   intensity = 0.9,
   color = "var(--primary)",
   secondaryColor = "var(--secondary)",
@@ -35,8 +35,8 @@ export function OrbitalGlow({
       style={style}
       className={cn("chaos-orbital-glow", disabled && "is-disabled", className)}
     >
-      <span className="chaos-orbital-glow__orb chaos-orbital-glow__orb--one" />
-      <span className="chaos-orbital-glow__orb chaos-orbital-glow__orb--two" />
+      <span aria-hidden className="chaos-orbital-glow__orb chaos-orbital-glow__orb--one" />
+      <span aria-hidden className="chaos-orbital-glow__orb chaos-orbital-glow__orb--two" />
       <div className={cn("chaos-orbital-glow__content", contentClassName)}>
         {children}
       </div>

@@ -1,13 +1,11 @@
 import { DepthLines } from "./DepthLines";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function DepthLinesDemo() {
   return (
-    <DepthLines className="grid min-h-64 w-full max-w-xl place-items-center rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <div>
-        <p className="font-mono text-xs tracking-[0.22em] text-[var(--primary)] uppercase">Special effect</p>
-        <h3 className="mt-4 text-3xl font-black tracking-[-0.05em]">Depth Lines</h3>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">Layered parallax line field for technical panels.</p>
-      </div>
+    <DepthLines className="w-full max-w-xl">
+      <img src={photo("hot-rod")} alt="A hot rod seen from the front" className="aspect-[8/5] w-full object-cover" />
     </DepthLines>
   );
 }

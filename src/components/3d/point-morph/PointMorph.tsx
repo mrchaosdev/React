@@ -160,7 +160,7 @@ export function PointMorph({
     const paint = () => {
       const tone = new Color(resolveColor(color, "--foreground", "#ffffff"));
       uniforms.uColor.value = tone;
-      uniforms.uAccent.value = new Color(resolveColor(accentColor, "--primary", "#994ff3"));
+      uniforms.uAccent.value = new Color(resolveColor(accentColor, "--primary", "#fbdd74"));
       // dark dots on a light page: shadows get the ink instead of the highlights
       uniforms.uInk.value = tone.r * 0.3 + tone.g * 0.6 + tone.b * 0.1 < 0.4 ? 1 : 0;
       state.wake();

@@ -1,22 +1,15 @@
 import { Shine } from "./Shine";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function ShineDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6">
-      <Shine className="rounded-[var(--radius-md)]">
-        <div className="grid h-28 w-52 place-items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--muted)]">
-          hover to sweep
-        </div>
+    <div className="flex items-center justify-center gap-6">
+      <Shine mode="loop" duration={2.8} className="w-56">
+        <img src={photo("typewriter-parts")} alt="The inside of a typewriter" className="aspect-square w-full object-cover" />
       </Shine>
-      <Shine
-        mode="loop"
-        duration={2.4}
-        color="color-mix(in oklab, var(--primary) 55%, transparent)"
-        className="rounded-[var(--radius-md)]"
-      >
-        <div className="grid h-28 w-52 place-items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--muted)]">
-          looping shine
-        </div>
+      <Shine className="w-56">
+        <img src={photo("turntable")} alt="A record on a turntable" className="aspect-square w-full object-cover" />
       </Shine>
     </div>
   );

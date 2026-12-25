@@ -11,7 +11,7 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --og-speed     one full orbit (default 10s)
+    --og-speed     seconds for one cycle (default 8s)
     --og-opacity   orb strength, 0–1 (default 0.9)
     --og-color     first orb colour (default var(--primary))
     --og-color-2   second orb colour (default var(--secondary))
@@ -28,7 +28,7 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
       --radius-xl: 32px;
@@ -39,152 +39,90 @@
 <style data-chaos-css="orbital-glow.css">
   .chaos-orbital-glow {
     position: relative;
-    overflow: hidden;
-    border-radius: inherit;
     isolation: isolate;
+    container-type: inline-size;
   }
 
+  /* Two lights circle the content. The nearer half of the loop passes in front of it, the far half behind. */
   .chaos-orbital-glow__orb {
     position: absolute;
-    width: 38%;
-    aspect-ratio: 1;
-    border-radius: 999px;
+    inset: 0;
+    display: grid;
+    place-items: center;
     pointer-events: none;
-    z-index: -1;
+    animation:
+      chaos-orbital-x calc(var(--og-speed) / 2) cubic-bezier(0.364, 0, 0.636, 1) infinite alternate,
+      chaos-orbital-depth var(--og-speed) step-end infinite;
+  }
+
+  .chaos-orbital-glow__orb::before {
+    content: "";
+    width: 11cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
     opacity: var(--og-opacity);
-    filter: blur(28px);
-    transform-origin: 50% 50%;
+    background: radial-gradient(circle at 38% 34%, white, var(--orb) 48%);
+    box-shadow: 0 0 5cqi var(--orb), 0 0 16cqi 2cqi var(--orb);
+    animation: chaos-orbital-y calc(var(--og-speed) / 2) cubic-bezier(0.364, 0, 0.636, 1) calc(var(--og-speed) / -4) infinite alternate;
   }
 
   .chaos-orbital-glow__orb--one {
-    top: -12%;
-    left: -12%;
-    background: var(--og-color);
-    animation: chaos-orbit-one var(--og-speed) ease-in-out infinite;
+    --orb: var(--og-color);
   }
 
   .chaos-orbital-glow__orb--two {
-    right: -14%;
-    bottom: -16%;
-    background: var(--og-color-2);
-    animation: chaos-orbit-two calc(var(--og-speed) * 1.25) ease-in-out infinite;
+    --orb: var(--og-color-2);
+    animation-delay: calc(var(--og-speed) * -0.5);
+  }
+
+  .chaos-orbital-glow__orb--two::before {
+    width: 6.5cqi;
+    animation-delay: calc(var(--og-speed) * -0.75);
   }
 
   .chaos-orbital-glow__content {
     position: relative;
-    z-index: 0;
+    z-index: 1;
   }
 
   .chaos-orbital-glow.is-disabled .chaos-orbital-glow__orb {
     display: none;
   }
 
-  @keyframes chaos-orbit-one {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-
-    42% {
-      transform: translate3d(230%, 75%, 0) scale(1.2);
-    }
-
-    72% {
-      transform: translate3d(105%, 185%, 0) scale(0.82);
-    }
+  @keyframes chaos-orbital-x {
+    from { transform: translateX(-41%); }
+    to { transform: translateX(41%); }
   }
 
-  @keyframes chaos-orbit-two {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1.05);
-    }
+  @keyframes chaos-orbital-y {
+    from { transform: translateY(-9cqi) scale(0.55); }
+    to { transform: translateY(9cqi) scale(1.25); }
+  }
 
-    38% {
-      transform: translate3d(-185%, -80%, 0) scale(0.8);
-    }
-
-    76% {
-      transform: translate3d(-70%, -190%, 0) scale(1.22);
-    }
+  @keyframes chaos-orbital-depth {
+    0% { z-index: 2; }
+    50% { z-index: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chaos-orbital-glow__orb {
-      animation: none;
+    .chaos-orbital-glow__orb,
+    .chaos-orbital-glow__orb::before {
+      animation-play-state: paused;
     }
   }
 </style>
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { display: grid; place-items: center; width: min(100%, 36rem); aspect-ratio: 8 / 5; margin: 0 auto; overflow: hidden; background: #0c0b0d; }
+  .chaos-demo-picture { width: 200px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(160deg, #c8402a, #5d160d); }
 </style>
 
-<div class="chaos-demo-panel">
-  <div class="chaos-orbital-glow" style="--og-speed: 10s; --og-opacity: 0.9; --og-color: var(--primary); --og-color-2: var(--secondary);">
-    <span class="chaos-orbital-glow__orb chaos-orbital-glow__orb--one"></span>
-    <span class="chaos-orbital-glow__orb chaos-orbital-glow__orb--two"></span>
-    <div class="chaos-orbital-glow__content chaos-demo-inset">
-      <p class="chaos-demo-eyebrow">Chaos UI</p>
-      <h3 class="chaos-demo-title">Orbital Glow</h3>
-      <p class="chaos-demo-text">A lightweight ambient glow wrapper with two blurred color orbs orbiting behind the content.</p>
-    </div>
+<div class="chaos-orbital-glow chaos-demo-box" style="--og-speed: 8s; --og-opacity: 0.9; --og-color: var(--primary); --og-color-2: var(--secondary);">
+  <span class="chaos-orbital-glow__orb chaos-orbital-glow__orb--one" aria-hidden="true"></span>
+  <span class="chaos-orbital-glow__orb chaos-orbital-glow__orb--two" aria-hidden="true"></span>
+  <div class="chaos-orbital-glow__content">
+    <!-- put your picture here -->
+    <div class="chaos-demo-picture"></div>
   </div>
 </div>

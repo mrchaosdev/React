@@ -3,8 +3,7 @@ import type { ComponentMeta } from "@/types/component";
 export const orbitalGlowMeta: ComponentMeta = {
   id: "orbital-glow",
   name: "Orbital Glow",
-  description:
-    "A lightweight ambient glow wrapper with two blurred color orbs orbiting behind the content.",
+  description: "Two lights circle the content and pass in front of it, then behind it.",
   category: "effects",
   tags: ["glow", "orb", "ambient", "surface", "css"],
   engine: "css",
@@ -16,11 +15,10 @@ export const orbitalGlowMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
-    { name: "speed", type: "number", default: "10", description: "Base orbit duration in seconds." },
+    { name: "speed", type: "number", default: "8", description: "Seconds for one cycle." },
     { name: "intensity", type: "number", default: "0.9", description: "Orb opacity." },
     { name: "color", type: "string", default: "var(--primary)" },
     { name: "secondaryColor", type: "string", default: "var(--secondary)" },
     { name: "disabled", type: "boolean", default: "false" },
   ],
-  notes: ["CSS-only ambient motion. Good for hero panels, cards and CTAs."],
 };

@@ -1,42 +1,41 @@
 .chaos-energy-field {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
+  border-radius: var(--ef-radius);
 }
 
-.chaos-energy-field::before,
-.chaos-energy-field::after {
-  content: "";
+.chaos-energy-field__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Plain outlines, bent into arcs by the SVG noise filter the markup points them at. */
+.chaos-energy-field__arc {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
+  border: 2px solid color-mix(in oklab, var(--primary) 55%, white);
+  border-radius: inherit;
+  opacity: var(--fx-opacity);
+}
+
+.chaos-energy-field__arc--wide {
+  border-color: var(--primary);
+  opacity: calc(var(--fx-opacity) * 0.75);
+  rotate: 180deg;
 }
 
 .chaos-energy-field::before {
-  z-index: 2;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(90deg, var(--primary), transparent 20%, var(--secondary) 42%, transparent 62%, var(--accent), var(--primary));
-  background-size: 260% 100%;
-  opacity: var(--fx-opacity);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: chaos-energy-border var(--fx-speed) linear infinite;
-}
-
-.chaos-energy-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   z-index: 0;
+  pointer-events: none;
   border-radius: inherit;
-  background:
-    radial-gradient(circle at 0 0, color-mix(in oklab, var(--primary) 58%, transparent), transparent 24%),
-    radial-gradient(circle at 100% 0, color-mix(in oklab, var(--secondary) 48%, transparent), transparent 22%),
-    radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 24%),
-    radial-gradient(circle at 0 100%, color-mix(in oklab, var(--secondary) 36%, transparent), transparent 22%);
-  opacity: calc(var(--fx-opacity) * 0.62);
-  filter: blur(14px);
-  animation: chaos-energy-flare calc(var(--fx-speed) * 0.55) ease-in-out infinite alternate;
+  opacity: var(--fx-opacity);
+  box-shadow: 0 0 6px var(--primary), 0 0 34px -4px var(--primary), inset 0 0 30px -10px var(--primary);
 }
 
 .chaos-energy-field__content {
@@ -45,29 +44,12 @@
 }
 
 .chaos-energy-field.is-disabled::before,
-.chaos-energy-field.is-disabled::after {
+.chaos-energy-field.is-disabled .chaos-energy-field__arc {
   display: none;
 }
 
-@keyframes chaos-energy-border {
-  to {
-    background-position: -260% 0;
-  }
-}
-
-@keyframes chaos-energy-flare {
-  from {
-    opacity: calc(var(--fx-opacity) * 0.28);
-  }
-
-  to {
-    opacity: calc(var(--fx-opacity) * 0.72);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .chaos-energy-field::before,
-  .chaos-energy-field::after {
-    animation: none;
+  .chaos-energy-field__arc {
+    filter: none !important;
   }
 }

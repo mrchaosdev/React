@@ -15,7 +15,7 @@ export function BeamSweep({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 4,
   intensity = 1,
   disabled = false,
 }: BeamSweepProps) {

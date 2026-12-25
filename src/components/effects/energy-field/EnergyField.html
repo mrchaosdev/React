@@ -11,9 +11,11 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --fx-speed     one border pass (default 8s)
+    --ef-radius    corner radius (default 20px)
     --fx-opacity   flare strength, 0–1 (default 1)
-    class="is-disabled"  stops the animation
+    class="is-disabled"  hides the arcs
+
+  Speed is the dur="1s" on the <animate> tag. The filter id must be unique on the page.
 
   Reduced motion is handled inside the component CSS.
 -->
@@ -26,9 +28,9 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --secondary: #4fc4cf;
-      --accent: #fbdd74;
+      --accent: #b98af5;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
       --radius-xl: 32px;
@@ -39,43 +41,42 @@
 <style data-chaos-css="energy-field.css">
   .chaos-energy-field {
     position: relative;
-    overflow: hidden;
     isolation: isolate;
+    border-radius: var(--ef-radius);
   }
 
-  .chaos-energy-field::before,
-  .chaos-energy-field::after {
-    content: "";
+  .chaos-energy-field__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* Plain outlines, bent into arcs by the SVG noise filter the markup points them at. */
+  .chaos-energy-field__arc {
     position: absolute;
     inset: 0;
+    z-index: 2;
     pointer-events: none;
+    border: 2px solid color-mix(in oklab, var(--primary) 55%, white);
+    border-radius: inherit;
+    opacity: var(--fx-opacity);
+  }
+
+  .chaos-energy-field__arc--wide {
+    border-color: var(--primary);
+    opacity: calc(var(--fx-opacity) * 0.75);
+    rotate: 180deg;
   }
 
   .chaos-energy-field::before {
-    z-index: 2;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(90deg, var(--primary), transparent 20%, var(--secondary) 42%, transparent 62%, var(--accent), var(--primary));
-    background-size: 260% 100%;
-    opacity: var(--fx-opacity);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    animation: chaos-energy-border var(--fx-speed) linear infinite;
-  }
-
-  .chaos-energy-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     z-index: 0;
+    pointer-events: none;
     border-radius: inherit;
-    background:
-      radial-gradient(circle at 0 0, color-mix(in oklab, var(--primary) 58%, transparent), transparent 24%),
-      radial-gradient(circle at 100% 0, color-mix(in oklab, var(--secondary) 48%, transparent), transparent 22%),
-      radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 24%),
-      radial-gradient(circle at 0 100%, color-mix(in oklab, var(--secondary) 36%, transparent), transparent 22%);
-    opacity: calc(var(--fx-opacity) * 0.62);
-    filter: blur(14px);
-    animation: chaos-energy-flare calc(var(--fx-speed) * 0.55) ease-in-out infinite alternate;
+    opacity: var(--fx-opacity);
+    box-shadow: 0 0 6px var(--primary), 0 0 34px -4px var(--primary), inset 0 0 30px -10px var(--primary);
   }
 
   .chaos-energy-field__content {
@@ -84,99 +85,39 @@
   }
 
   .chaos-energy-field.is-disabled::before,
-  .chaos-energy-field.is-disabled::after {
+  .chaos-energy-field.is-disabled .chaos-energy-field__arc {
     display: none;
   }
 
-  @keyframes chaos-energy-border {
-    to {
-      background-position: -260% 0;
-    }
-  }
-
-  @keyframes chaos-energy-flare {
-    from {
-      opacity: calc(var(--fx-opacity) * 0.28);
-    }
-
-    to {
-      opacity: calc(var(--fx-opacity) * 0.72);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .chaos-energy-field::before,
-    .chaos-energy-field::after {
-      animation: none;
+    .chaos-energy-field__arc {
+      filter: none !important;
     }
   }
 </style>
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { width: min(80%, 24rem); margin: 48px auto; }
+  .chaos-demo-inset { padding: 32px; color: var(--foreground); font-family: system-ui, sans-serif; }
+  .chaos-demo-number { margin: 0; font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+  .chaos-demo-note { margin: 12px 0 0; color: var(--muted); }
 </style>
 
-<div class="chaos-energy-field chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
-  <div class="chaos-energy-field__content">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Energy Field</h3>
-    <p class="chaos-demo-text">Animated energy border with electric corner flares.</p>
+<div class="chaos-energy-field chaos-demo-box" style="--ef-radius: 20px; --fx-opacity: 1;">
+  <svg class="chaos-energy-field__defs" aria-hidden="true">
+    <filter id="chaos-arc" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="turbulence" baseFrequency="0.028" numOctaves="3" result="noise">
+        <!-- dur is the speed: how long before the noise repeats -->
+        <animate attributeName="seed" values="1;2;3;4;5;6;7;8;9;10;11;12" dur="1s" calcMode="discrete" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div class="chaos-energy-field__content chaos-demo-inset">
+    <p class="chaos-demo-number">84%</p>
+    <p class="chaos-demo-note">Full in 12 minutes</p>
   </div>
+  <span class="chaos-energy-field__arc chaos-energy-field__arc--wide" aria-hidden="true" style="filter: url(#chaos-arc) blur(1px)"></span>
+  <span class="chaos-energy-field__arc" aria-hidden="true" style="filter: url(#chaos-arc)"></span>
 </div>

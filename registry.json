@@ -76,7 +76,7 @@
       "name": "beam-sweep",
       "type": "registry:component",
       "title": "Beam Sweep",
-      "description": "A cinematic diagonal beam sweep overlay for cards and buttons.",
+      "description": "A bar of light that crosses a picture or card and brightens what it passes over.",
       "dependencies": [],
       "files": [
         {
@@ -190,7 +190,7 @@
       "name": "chromatic-glitch",
       "type": "registry:component",
       "title": "Chromatic Glitch",
-      "description": "RGB split glitch wrapper for headings and labels.",
+      "description": "Splits any content into two colours, then tears slices out of it now and then.",
       "dependencies": [],
       "files": [
         {
@@ -292,7 +292,7 @@
       "name": "depth-lines",
       "type": "registry:component",
       "title": "Depth Lines",
-      "description": "Layered parallax line field for technical panels.",
+      "description": "Comic-book speed lines that burst from the middle of a picture.",
       "dependencies": [],
       "files": [
         {
@@ -363,7 +363,7 @@
       "name": "energy-field",
       "type": "registry:component",
       "title": "Energy Field",
-      "description": "Animated energy border with electric corner flares.",
+      "description": "An outline that crackles like an electric arc, bent by an SVG noise filter.",
       "dependencies": [],
       "files": [
         {
@@ -452,7 +452,7 @@
       "name": "glass-orbit",
       "type": "registry:component",
       "title": "Glass Orbit",
-      "description": "Glassmorphism orbital dots circling around any content block.",
+      "description": "Two glass lenses circle over the content and blur what is behind them.",
       "dependencies": [],
       "files": [
         {
@@ -566,7 +566,7 @@
       "name": "hologram-card",
       "type": "registry:component",
       "title": "Hologram Card",
-      "description": "A high-impact holographic wrapper with grid glare, chromatic shine and animated bloom.",
+      "description": "A foil trading card. Tip it with the pointer and the colours slide.",
       "dependencies": [],
       "files": [
         {
@@ -637,7 +637,7 @@
       "name": "kinetic-grid",
       "type": "registry:component",
       "title": "Kinetic Grid",
-      "description": "A CSS perspective grid tunnel with layered moving planes for cyber-style hero panels.",
+      "description": "A sheet of tiles that swell one after another, so a wave crosses the panel.",
       "dependencies": [],
       "files": [
         {
@@ -708,7 +708,7 @@
       "name": "liquid-metal",
       "type": "registry:component",
       "title": "Liquid Metal",
-      "description": "A glossy animated metallic text effect with flowing highlights and chromatic reflections.",
+      "description": "Chrome lettering with a moving horizon reflected in it.",
       "dependencies": [],
       "files": [
         {
@@ -778,7 +778,7 @@
       "name": "morphing-frame",
       "type": "registry:component",
       "title": "Morphing Frame",
-      "description": "Soft animated blob frame wrapper for images and profile cards.",
+      "description": "Cuts a picture to a soft shape that keeps changing, with a flat colour trailing behind it.",
       "dependencies": [],
       "files": [
         {
@@ -791,7 +791,7 @@
       "name": "neon-rings",
       "type": "registry:component",
       "title": "Neon Rings",
-      "description": "Pulsing concentric neon rings for badges, avatars and hero ornaments.",
+      "description": "Three neon tubes around the content that flicker on one after another.",
       "dependencies": [],
       "files": [
         {
@@ -832,7 +832,7 @@
       "name": "orbital-glow",
       "type": "registry:component",
       "title": "Orbital Glow",
-      "description": "A lightweight ambient glow wrapper with two blurred color orbs orbiting behind the content.",
+      "description": "Two lights circle the content and pass in front of it, then behind it.",
       "dependencies": [],
       "files": [
         {
@@ -888,7 +888,7 @@
       "name": "pixel-burst",
       "type": "registry:component",
       "title": "Pixel Burst",
-      "description": "Pixel particles bursting from the surface on hover.",
+      "description": "Throws square pixels from the point you click. They fly out, then fall.",
       "dependencies": [],
       "files": [
         {
@@ -929,7 +929,7 @@
       "name": "prismatic-border",
       "type": "registry:component",
       "title": "Prismatic Border",
-      "description": "An animated chromatic border wrapper powered by a rotating conic gradient and isolated CSS.",
+      "description": "Flat bands of colour that travel around the edge of a card.",
       "dependencies": [],
       "files": [
         {
@@ -981,7 +981,7 @@
       "name": "radar-ping",
       "type": "registry:component",
       "title": "Radar Ping",
-      "description": "Radar scanner sweep with concentric targeting rings.",
+      "description": "A radar scope. Each contact lights up as the arm crosses its bearing.",
       "dependencies": [],
       "files": [
         {
@@ -1052,7 +1052,7 @@
       "name": "scanline-overlay",
       "type": "registry:component",
       "title": "Scanline Overlay",
-      "description": "A CRT-style overlay with fine scanlines and a slow vertical light sweep for terminal surfaces.",
+      "description": "Makes any picture look like an old television: lines, colour grille and a rolling bar.",
       "dependencies": [],
       "files": [
         {
@@ -1233,7 +1233,7 @@
       "name": "signal-waves",
       "type": "registry:component",
       "title": "Signal Waves",
-      "description": "Broadcast-style signal rings expanding from the center.",
+      "description": "Wide rings that leave one point at an even pace, from any corner you pick.",
       "dependencies": [],
       "files": [
         {

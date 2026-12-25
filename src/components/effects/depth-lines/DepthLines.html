@@ -11,7 +11,7 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --fx-speed     one drift cycle (default 8s)
+    --fx-speed     seconds for one cycle (default 1.2s)
     --fx-opacity   line strength, 0–1 (default 1)
     class="is-disabled"  stops the animation
 
@@ -26,7 +26,7 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
       --radius-xl: 32px;
@@ -41,28 +41,28 @@
     isolation: isolate;
   }
 
+  /* Comic-book speed lines: uneven wedges around the middle, redrawn a few times a second. */
   .chaos-depth-lines::before,
   .chaos-depth-lines::after {
     content: "";
     position: absolute;
-    inset: -24%;
+    inset: -60%;
+    z-index: 2;
     pointer-events: none;
-    z-index: 0;
     opacity: var(--fx-opacity);
-    background-image: linear-gradient(100deg, transparent 0 44px, color-mix(in oklab, var(--foreground) 11%, transparent) 45px 47px, transparent 48px);
-    background-size: 48px 100%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
-    mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
-    animation: chaos-depth-lines var(--fx-speed) linear infinite;
+    animation: chaos-depth-lines var(--fx-speed) steps(1, end) infinite;
+  }
+
+  .chaos-depth-lines::before {
+    background: repeating-conic-gradient(var(--foreground) 0 0.7deg, transparent 0.9deg 5deg, var(--foreground) 5deg 6.1deg, transparent 6.3deg 9deg, var(--foreground) 9deg 9.3deg, transparent 9.5deg 17deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 34%, black 58%);
+    mask-image: radial-gradient(closest-side, transparent 34%, black 58%);
   }
 
   .chaos-depth-lines::after {
-    opacity: calc(var(--fx-opacity) * 0.38);
-    background-image: linear-gradient(104deg, transparent 0 68px, color-mix(in oklab, var(--primary) 18%, transparent) 69px 71px, transparent 72px);
-    background-size: 72px 100%;
-    filter: blur(2px);
-    animation-name: chaos-depth-lines-far;
-    animation-duration: calc(var(--fx-speed) * 1.55);
+    background: repeating-conic-gradient(from 3deg, var(--primary) 0 0.8deg, transparent 1deg 13deg, var(--primary) 13deg 14.4deg, transparent 14.6deg 23deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 26%, black 46%);
+    mask-image: radial-gradient(closest-side, transparent 26%, black 46%);
     animation-direction: reverse;
   }
 
@@ -77,15 +77,12 @@
   }
 
   @keyframes chaos-depth-lines {
-    to {
-      background-position: 48px 0;
-    }
-  }
-
-  @keyframes chaos-depth-lines-far {
-    to {
-      background-position: 72px 0;
-    }
+    0% { transform: rotate(0deg) scale(1); }
+    17% { transform: rotate(47deg) scale(1.08); }
+    33% { transform: rotate(101deg) scale(0.97); }
+    50% { transform: rotate(163deg) scale(1.05); }
+    67% { transform: rotate(222deg) scale(0.99); }
+    83% { transform: rotate(289deg) scale(1.1); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -98,69 +95,13 @@
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { width: min(100%, 36rem); margin: 0 auto; }
+  .chaos-demo-picture { aspect-ratio: 8 / 5; background: #c8402a; }
 </style>
 
-<div class="chaos-depth-lines chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+<div class="chaos-depth-lines chaos-demo-box" style="--fx-speed: 1.2s; --fx-opacity: 1;">
   <div class="chaos-depth-lines__content">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Depth Lines</h3>
-    <p class="chaos-demo-text">Layered parallax line field for technical panels.</p>
+    <!-- put your picture here -->
+    <div class="chaos-demo-picture"></div>
   </div>
 </div>

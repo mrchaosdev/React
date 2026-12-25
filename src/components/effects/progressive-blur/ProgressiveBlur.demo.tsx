@@ -1,24 +1,13 @@
 import { ProgressiveBlur } from "./ProgressiveBlur";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function ProgressiveBlurDemo() {
   return (
-    <div className="relative h-64 w-full max-w-lg overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)]">
-      <div className="grid h-full grid-cols-6 gap-1 p-1">
-        {Array.from({ length: 36 }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-sm"
-            style={{
-              background: `linear-gradient(${i * 10}deg, var(--primary), var(--secondary))`,
-              opacity: 0.35 + (i % 6) * 0.1,
-            }}
-          />
-        ))}
-      </div>
-      <ProgressiveBlur side="bottom" height={140} />
-      <p className="absolute right-0 bottom-4 left-0 z-20 text-center text-xs text-[var(--muted)]">
-        content fades into blur, not into a flat colour
-      </p>
+    <div className="relative aspect-[8/5] w-full max-w-xl overflow-hidden text-white">
+      <img src={photo("lighthouse")} alt="A lighthouse above the sea" className="size-full object-cover" />
+      <ProgressiveBlur side="bottom" height={170} />
+      <p className="absolute bottom-6 left-7 z-20 text-3xl font-semibold [text-shadow:0_1px_12px_rgb(0_0_0/.6)]">The path closes at high tide</p>
     </div>
   );
 }

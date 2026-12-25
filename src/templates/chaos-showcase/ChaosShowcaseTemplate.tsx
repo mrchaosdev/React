@@ -128,7 +128,7 @@ export function ChaosShowcaseTemplate() {
           </div>
           <div className="grid place-items-center px-6 pb-20 lg:py-20">
             <Card3D className="aspect-[4/5] w-full max-w-md" max={14} depth={60}>
-              <img src={`${import.meta.env.BASE_URL}images/chaosjpg.jpg`} alt="Neon portrait, the Chaos mascot" loading="lazy" className="size-full object-cover" />
+              <img src={photo("leopard")} alt="A leopard on a dirt road looking at the camera" loading="lazy" className="size-full object-cover object-[63%_50%]" />
             </Card3D>
           </div>
         </section>

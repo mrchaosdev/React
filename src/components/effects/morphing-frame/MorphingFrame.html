@@ -11,7 +11,7 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --fx-speed     one morph cycle (default 8s)
+    --fx-speed     seconds for one cycle (default 9s)
     --fx-opacity   frame strength, 0–1 (default 1)
     class="is-disabled"  stops the animation
 
@@ -26,9 +26,9 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --secondary: #4fc4cf;
-      --accent: #fbdd74;
+      --accent: #b98af5;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
       --radius-xl: 32px;
@@ -39,9 +39,13 @@
 <style data-chaos-css="morphing-frame.css">
   .chaos-morphing-frame {
     position: relative;
-    overflow: hidden;
     isolation: isolate;
-    border-radius: 32% 68% 55% 45% / 42% 36% 64% 58%;
+  }
+
+  /* The content is cut to a soft shape. The same shape in a flat colour trails half a beat behind it. */
+  .chaos-morphing-frame::before,
+  .chaos-morphing-frame__content {
+    border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
     animation: chaos-morphing-frame var(--fx-speed) ease-in-out infinite;
   }
 
@@ -51,60 +55,38 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+    background: var(--primary);
     opacity: var(--fx-opacity);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-
-  .chaos-morphing-frame::after {
-    content: "";
-    position: absolute;
-    inset: 8%;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 68%);
-    opacity: calc(var(--fx-opacity) * 0.72);
-    filter: blur(24px);
+    scale: 1.05;
+    rotate: 7deg;
+    animation-delay: calc(var(--fx-speed) * -0.12);
   }
 
   .chaos-morphing-frame__content {
     position: relative;
     z-index: 1;
+    overflow: hidden;
   }
 
-  .chaos-morphing-frame.is-disabled {
+  .chaos-morphing-frame.is-disabled::before {
+    display: none;
+  }
+
+  .chaos-morphing-frame.is-disabled .chaos-morphing-frame__content {
     animation: none;
     border-radius: var(--radius-xl);
   }
 
-  .chaos-morphing-frame.is-disabled::before,
-  .chaos-morphing-frame.is-disabled::after {
-    display: none;
-  }
-
   @keyframes chaos-morphing-frame {
-    0%,
-    100% {
-      border-radius: 32% 68% 55% 45% / 42% 36% 64% 58%;
-    }
-
-    45% {
-      border-radius: 64% 36% 42% 58% / 58% 62% 38% 42%;
-    }
-
-    75% {
-      border-radius: 46% 54% 70% 30% / 36% 42% 58% 64%;
-    }
+    0%, 100% { border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%; }
+    25% { border-radius: 72% 28% 44% 56% / 34% 68% 32% 66%; }
+    50% { border-radius: 28% 72% 30% 70% / 66% 36% 64% 34%; }
+    75% { border-radius: 58% 42% 74% 26% / 60% 30% 70% 40%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chaos-morphing-frame {
+    .chaos-morphing-frame::before,
+    .chaos-morphing-frame__content {
       animation: none;
     }
   }
@@ -112,69 +94,13 @@
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { width: min(100%, 24rem); margin: 24px auto; }
+  .chaos-demo-picture { aspect-ratio: 6 / 5; background: linear-gradient(90deg, #d9482b 0 20%, #f2b632 0 38%, #2c8c7c 0 60%, #ece3d2 0 78%, #2b5aa0 0); }
 </style>
 
-<div class="chaos-morphing-frame chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+<div class="chaos-morphing-frame chaos-demo-box" style="--fx-speed: 9s; --fx-opacity: 1;">
   <div class="chaos-morphing-frame__content">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Morphing Frame</h3>
-    <p class="chaos-demo-text">Soft animated blob frame wrapper for images and profile cards.</p>
+    <!-- put your picture here -->
+    <div class="chaos-demo-picture"></div>
   </div>
 </div>

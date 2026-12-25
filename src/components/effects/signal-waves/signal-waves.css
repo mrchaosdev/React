@@ -2,34 +2,24 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  container-type: inline-size;
 }
 
-.chaos-signal-waves::before,
-.chaos-signal-waves::after {
-  content: "";
+/* Wide bands leaving one point at an even pace, like a broadcast. */
+.chaos-signal-waves__wave {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: clamp(3.75rem, 16%, 5.5rem);
-  aspect-ratio: 1;
-  pointer-events: none;
+  top: var(--sw-y);
+  left: var(--sw-x);
   z-index: 0;
-  border: 1px solid color-mix(in oklab, var(--secondary) 76%, transparent);
+  width: 150cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
   border-radius: 50%;
-  opacity: 0;
-  box-shadow:
-    0 0 18px color-mix(in oklab, var(--secondary) 22%, transparent),
-    inset 0 0 12px color-mix(in oklab, var(--secondary) 18%, transparent);
-  transform: translate(-50%, -50%) scale(0.6);
-  animation: chaos-signal-waves var(--fx-speed) ease-out infinite;
-}
-
-.chaos-signal-waves::after {
-  border-color: color-mix(in oklab, var(--primary) 78%, transparent);
-  box-shadow:
-    0 0 18px color-mix(in oklab, var(--primary) 22%, transparent),
-    inset 0 0 12px color-mix(in oklab, var(--primary) 18%, transparent);
-  animation-delay: calc(var(--fx-speed) * -0.5);
+  background: radial-gradient(closest-side, transparent 80%, var(--primary) 80.4% 99.4%, transparent);
+  transform: scale(0);
+  animation: chaos-signal-waves var(--fx-speed) linear infinite;
+  animation-delay: calc(var(--fx-speed) * var(--at) * -1);
 }
 
 .chaos-signal-waves__content {
@@ -37,37 +27,17 @@
   z-index: 1;
 }
 
-.chaos-signal-waves.is-disabled::before,
-.chaos-signal-waves.is-disabled::after {
+.chaos-signal-waves.is-disabled .chaos-signal-waves__wave {
   display: none;
 }
 
 @keyframes chaos-signal-waves {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-  }
-
-  18% {
-    opacity: var(--fx-opacity);
-  }
-
-  78%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(3.5);
-  }
+  0% { opacity: var(--fx-opacity); transform: scale(0.04); }
+  100% { opacity: 0; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-signal-waves::before,
-  .chaos-signal-waves::after {
-    animation: none;
-    opacity: calc(var(--fx-opacity) * 0.42);
-    transform: translate(-50%, -50%) scale(1.45);
-  }
-
-  .chaos-signal-waves::after {
-    transform: translate(-50%, -50%) scale(2.35);
+  .chaos-signal-waves__wave {
+    animation-play-state: paused;
   }
 }

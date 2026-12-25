@@ -9,6 +9,8 @@ export type PrismaticBorderProps = {
   speed?: number;
   intensity?: number;
   radius?: number;
+  /** Thickness of the edge in px. */
+  width?: number;
   disabled?: boolean;
 };
 
@@ -16,15 +18,17 @@ export function PrismaticBorder({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 6,
   intensity = 1,
   radius = 24,
+  width = 7,
   disabled = false,
 }: PrismaticBorderProps) {
   const style = {
     "--pb-speed": `${speed}s`,
     "--pb-opacity": intensity,
     "--pb-radius": `${radius}px`,
+    "--pb-width": `${width}px`,
   } as CSSProperties;
 
   return (

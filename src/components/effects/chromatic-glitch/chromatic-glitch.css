@@ -1,105 +1,68 @@
 .chaos-chromatic-glitch {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
 }
 
-.chaos-chromatic-glitch::before,
-.chaos-chromatic-glitch::after {
-  content: "";
+/* Two copies of the content sit on top, each cut to a few slices and pushed sideways. */
+.chaos-chromatic-glitch__slice {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   z-index: 2;
+  pointer-events: none;
   opacity: 0;
-  mix-blend-mode: screen;
-  background:
-    linear-gradient(90deg, color-mix(in oklab, var(--primary) 34%, transparent), transparent 42%),
-    repeating-linear-gradient(0deg, transparent 0 7px, color-mix(in oklab, white 6%, transparent) 8px 9px);
-  clip-path: inset(12% 0 72% 0);
-  animation: chaos-chromatic-slice var(--fx-speed) steps(1, end) infinite;
+  color: var(--primary);
+  animation: chaos-chromatic-a var(--fx-speed) steps(1, end) infinite;
 }
 
-.chaos-chromatic-glitch::after {
-  background:
-    linear-gradient(270deg, color-mix(in oklab, var(--secondary) 36%, transparent), transparent 44%),
-    repeating-linear-gradient(0deg, transparent 0 9px, color-mix(in oklab, white 5%, transparent) 10px 11px);
-  clip-path: inset(66% 0 14% 0);
-  animation-delay: calc(var(--fx-speed) * -0.38);
+.chaos-chromatic-glitch__slice + .chaos-chromatic-glitch__slice {
+  color: var(--secondary);
+  animation-name: chaos-chromatic-b;
 }
 
 .chaos-chromatic-glitch__content {
   position: relative;
   z-index: 1;
-  animation: chaos-chromatic-content var(--fx-speed) steps(1, end) infinite;
+  --split: calc(var(--fx-opacity) * 0.03em);
+  filter: drop-shadow(calc(var(--split) * -1) 0 var(--primary)) drop-shadow(var(--split) 0 var(--secondary));
+  animation: chaos-chromatic-split var(--fx-speed) steps(1, end) infinite;
 }
 
-.chaos-chromatic-glitch.is-disabled::before,
-.chaos-chromatic-glitch.is-disabled::after {
+.chaos-chromatic-glitch.is-disabled .chaos-chromatic-glitch__slice {
   display: none;
 }
 
 .chaos-chromatic-glitch.is-disabled .chaos-chromatic-glitch__content {
   animation: none;
+  filter: none;
 }
 
-@keyframes chaos-chromatic-slice {
-  0%,
-  6%,
-  12%,
-  82%,
-  88%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-
-  7% {
-    opacity: calc(var(--fx-opacity) * 0.72);
-    transform: translate3d(12px, -2px, 0);
-  }
-
-  9% {
-    opacity: calc(var(--fx-opacity) * 0.52);
-    transform: translate3d(-9px, 3px, 0);
-  }
-
-  84% {
-    opacity: calc(var(--fx-opacity) * 0.64);
-    transform: translate3d(7px, 0, 0);
-  }
+@keyframes chaos-chromatic-split {
+  0%, 24%, 52%, 100% { --split: calc(var(--fx-opacity) * 0.03em); }
+  4%, 40% { --split: calc(var(--fx-opacity) * 0.12em); }
+  8%, 44% { --split: calc(var(--fx-opacity) * -0.07em); }
 }
 
-@keyframes chaos-chromatic-content {
-  0%,
-  6%,
-  12%,
-  82%,
-  88%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    filter: none;
-  }
+@keyframes chaos-chromatic-a {
+  0%, 16%, 48%, 100% { opacity: 0; }
+  3% { opacity: 1; clip-path: inset(18% 0 64% 0); transform: translateX(-7%); }
+  6% { opacity: 1; clip-path: inset(58% 0 22% 0); transform: translateX(6%); }
+  10% { opacity: 1; clip-path: inset(36% 0 52% 0); transform: translateX(-3%); }
+  40% { opacity: 1; clip-path: inset(70% 0 12% 0); transform: translateX(8%); }
+  43% { opacity: 1; clip-path: inset(28% 0 58% 0); transform: translateX(-5%); }
+}
 
-  7% {
-    transform: translate3d(2px, 0, 0);
-    filter:
-      drop-shadow(-4px 0 color-mix(in oklab, var(--primary) 68%, transparent))
-      drop-shadow(4px 0 color-mix(in oklab, var(--secondary) 62%, transparent));
-  }
-
-  9%,
-  84% {
-    transform: translate3d(-1px, 1px, 0);
-    filter:
-      drop-shadow(3px 0 color-mix(in oklab, var(--primary) 58%, transparent))
-      drop-shadow(-3px 0 color-mix(in oklab, var(--secondary) 54%, transparent));
-  }
+@keyframes chaos-chromatic-b {
+  0%, 14%, 47%, 100% { opacity: 0; }
+  4% { opacity: 1; clip-path: inset(66% 0 20% 0); transform: translateX(9%); }
+  8% { opacity: 1; clip-path: inset(44% 0 46% 0); transform: translateX(-6%); }
+  41% { opacity: 1; clip-path: inset(12% 0 76% 0); transform: translateX(5%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-chromatic-glitch::before,
-  .chaos-chromatic-glitch::after,
+  .chaos-chromatic-glitch__slice {
+    display: none;
+  }
+
   .chaos-chromatic-glitch__content {
     animation: none;
   }

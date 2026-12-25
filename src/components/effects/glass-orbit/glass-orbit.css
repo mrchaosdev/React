@@ -1,47 +1,35 @@
 .chaos-glass-orbit {
-  --go-orbit-x: clamp(5.5rem, 29cqi, 10.5rem);
-  --go-orbit-y: clamp(3.25rem, 14cqi, 5rem);
-  --go-orbit-x-diagonal: clamp(3.85rem, 20.3cqi, 7.35rem);
-  --go-orbit-y-diagonal: clamp(2.275rem, 9.8cqi, 3.5rem);
   position: relative;
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
 }
 
+/* Two lenses travel over the content. They blur and brighten what is behind them. */
 .chaos-glass-orbit::before,
 .chaos-glass-orbit::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(3.25rem, 12%, 4.25rem);
+  z-index: 2;
+  width: 34cqi;
   aspect-ratio: 1;
+  margin: -17cqi;
   pointer-events: none;
-  z-index: 0;
-  border: 1px solid color-mix(in oklab, white 24%, transparent);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, color-mix(in oklab, white 32%, transparent), transparent 24%),
-    linear-gradient(145deg, color-mix(in oklab, var(--primary) 58%, transparent), color-mix(in oklab, var(--secondary) 14%, transparent));
   opacity: var(--fx-opacity);
-  box-shadow:
-    0 12px 34px color-mix(in oklab, var(--primary) 24%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 34%, transparent);
-  backdrop-filter: blur(8px) saturate(1.25);
+  background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.55), transparent 22%), radial-gradient(circle, transparent 58%, rgb(255 255 255 / 0.22) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), inset -1.5cqi -2cqi 4cqi rgb(255 255 255 / 0.2), 0 3cqi 6cqi -2cqi rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(1.4cqi) saturate(1.7) brightness(1.12);
+  backdrop-filter: blur(1.4cqi) saturate(1.7) brightness(1.12);
   animation: chaos-glass-orbit var(--fx-speed) linear infinite;
 }
 
 .chaos-glass-orbit::after {
-  width: clamp(2rem, 8%, 2.75rem);
-  background:
-    radial-gradient(circle at 34% 28%, color-mix(in oklab, white 38%, transparent), transparent 24%),
-    linear-gradient(145deg, color-mix(in oklab, var(--secondary) 62%, transparent), color-mix(in oklab, var(--accent) 16%, transparent));
-  box-shadow:
-    0 10px 28px color-mix(in oklab, var(--secondary) 28%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 38%, transparent);
-  animation-duration: calc(var(--fx-speed) * 0.72);
-  animation-direction: reverse;
+  width: 18cqi;
+  margin: -9cqi;
+  animation-delay: calc(var(--fx-speed) * -0.5);
 }
 
 .chaos-glass-orbit__content {
@@ -55,51 +43,19 @@
 }
 
 @keyframes chaos-glass-orbit {
-  0%,
-  100% {
-    transform: translate3d(calc(-50% + var(--go-orbit-x)), -50%, 0);
-  }
-
-  12.5% {
-    transform: translate3d(calc(-50% + var(--go-orbit-x-diagonal)), calc(-50% + var(--go-orbit-y-diagonal)), 0);
-  }
-
-  25% {
-    transform: translate3d(-50%, calc(-50% + var(--go-orbit-y)), 0);
-  }
-
-  37.5% {
-    transform: translate3d(calc(-50% - var(--go-orbit-x-diagonal)), calc(-50% + var(--go-orbit-y-diagonal)), 0);
-  }
-
-  50% {
-    transform: translate3d(calc(-50% - var(--go-orbit-x)), -50%, 0);
-  }
-
-  62.5% {
-    transform: translate3d(calc(-50% - var(--go-orbit-x-diagonal)), calc(-50% - var(--go-orbit-y-diagonal)), 0);
-  }
-
-  75% {
-    transform: translate3d(-50%, calc(-50% - var(--go-orbit-y)), 0);
-  }
-
-  87.5% {
-    transform: translate3d(calc(-50% + var(--go-orbit-x-diagonal)), calc(-50% - var(--go-orbit-y-diagonal)), 0);
-  }
+  0%, 100% { transform: translate(27cqi, 0); }
+  12.5% { transform: translate(19cqi, 9cqi); }
+  25% { transform: translate(0, 13cqi); }
+  37.5% { transform: translate(-19cqi, 9cqi); }
+  50% { transform: translate(-27cqi, 0); }
+  62.5% { transform: translate(-19cqi, -9cqi); }
+  75% { transform: translate(0, -13cqi); }
+  87.5% { transform: translate(19cqi, -9cqi); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chaos-glass-orbit::before,
   .chaos-glass-orbit::after {
-    animation: none;
-  }
-
-  .chaos-glass-orbit::before {
-    transform: translate3d(calc(-50% + var(--go-orbit-x)), -50%, 0);
-  }
-
-  .chaos-glass-orbit::after {
-    transform: translate3d(calc(-50% - var(--go-orbit-x)), -50%, 0);
+    animation-play-state: paused;
   }
 }

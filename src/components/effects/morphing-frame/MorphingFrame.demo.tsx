@@ -1,13 +1,11 @@
 import { MorphingFrame } from "./MorphingFrame";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function MorphingFrameDemo() {
   return (
-    <MorphingFrame className="grid min-h-64 w-full max-w-xl place-items-center rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <div>
-        <p className="font-mono text-xs tracking-[0.22em] text-[var(--primary)] uppercase">Special effect</p>
-        <h3 className="mt-4 text-3xl font-black tracking-[-0.05em]">Morphing Frame</h3>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">Soft animated blob frame wrapper for images and profile cards.</p>
-      </div>
+    <MorphingFrame className="w-full max-w-[22rem]">
+      <img src={photo("cliff-village")} alt="A village built down a cliff to the sea" className="aspect-[6/5] w-full object-cover" />
     </MorphingFrame>
   );
 }

@@ -3,7 +3,7 @@ import type { ComponentMeta } from "@/types/component";
 export const radarPingMeta: ComponentMeta = {
   id: "radar-ping",
   name: "Radar Ping",
-  description: "Radar scanner sweep with concentric targeting rings.",
+  description: "A radar scope. Each contact lights up as the arm crosses its bearing.",
   category: "effects",
   tags: ["radar", "scanner", "sweep", "ping", "css"],
   engine: "css",
@@ -15,7 +15,8 @@ export const radarPingMeta: ComponentMeta = {
   dependencies: [],
   featured: true,
   props: [
-    { name: "speed", type: "number", default: "8" },
+    { name: "contacts", type: "RadarContact[]", description: "Each has a bearing in degrees from the top, a range from 0 to 1 and an optional label." },
+    { name: "speed", type: "number", default: "5", description: "Seconds for one cycle." },
     { name: "intensity", type: "number", default: "1" },
     { name: "disabled", type: "boolean", default: "false" },
   ],

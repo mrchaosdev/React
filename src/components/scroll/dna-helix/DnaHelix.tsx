@@ -103,7 +103,7 @@ export function DnaHelix({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const resolvedA = resolveColor(colorA, "--primary", "#994ff3");
+    const resolvedA = resolveColor(colorA, "--primary", "#fbdd74");
     const resolvedB = resolveColor(colorB, "--secondary", "#4fc4cf");
     const resolvedThumb = resolveColor(thumbColor, "--foreground", "#f5f5f6");
     // a plain neutral, not a token read — --border-strong resolves to rgba()

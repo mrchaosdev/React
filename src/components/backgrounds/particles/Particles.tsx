@@ -69,7 +69,7 @@ export function Particles({
     if (!ctx) return;
 
     const dpr = capDpr(2);
-    const resolved = resolveColor(color, "--primary", "#994ff3");
+    const resolved = resolveColor(color, "--primary", "#fbdd74");
     const pointer = { x: -9999, y: -9999 };
     let particles: Particle[] = [];
     let width = 0;

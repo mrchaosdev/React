@@ -150,7 +150,7 @@ export function ExplodedModel({
                 amount={value}
                 roll={roll}
                 active={active}
-                accent={readToken("--primary", "#994ff3")}
+                accent={readToken("--primary", "#fbdd74")}
                 reduced={reduced}
                 onParts={setParts}
                 onActive={setActive}

@@ -207,7 +207,7 @@ export function Globe({
 }: GlobeProps) {
   const { ref, inView } = useInView<HTMLDivElement>({ margin: "200px", once: false });
   const reduced = useReducedMotion();
-  const resolvedColor = resolveColor(color, "--primary", "#994ff3");
+  const resolvedColor = resolveColor(color, "--primary", "#fbdd74");
   const accentColor = readToken("--secondary", "#4fc4cf");
   const backgroundToken = readToken("--background", "#181818");
 

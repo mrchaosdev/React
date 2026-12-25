@@ -16,8 +16,8 @@ export function ScanlineOverlay({
   children,
   className,
   contentClassName,
-  speed = 7,
-  intensity = 0.5,
+  speed = 6,
+  intensity = 0.9,
   color = "var(--primary)",
   disabled = false,
 }: ScanlineOverlayProps) {

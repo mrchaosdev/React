@@ -2,32 +2,30 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  container-type: size;
 }
 
-.chaos-neon-rings::before,
-.chaos-neon-rings::after {
-  content: "";
+/* Glass tubes, not outlines: a near-white core, a coloured wall and light spilling both ways. */
+.chaos-neon-rings__ring {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(6rem, 30%, 10rem);
-  aspect-ratio: 1;
-  pointer-events: none;
   z-index: 0;
-  border: 1px solid color-mix(in oklab, var(--primary) 72%, transparent);
+  width: calc(46cqmin + var(--ring) * 23cqmin);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  border: max(2px, 1.1cqmin) solid color-mix(in oklab, var(--tube) 35%, white);
   border-radius: 50%;
-  opacity: 0;
-  box-shadow:
-    0 0 22px color-mix(in oklab, var(--primary) 46%, transparent),
-    inset 0 0 18px color-mix(in oklab, var(--secondary) 30%, transparent);
-  transform: translate(-50%, -50%) scale(0.58);
-  animation: chaos-neon-rings-pulse var(--fx-speed) ease-out infinite;
+  opacity: var(--fx-opacity);
+  box-shadow: 0 0 1cqmin var(--tube), 0 0 6cqmin var(--tube), inset 0 0 1cqmin var(--tube), inset 0 0 6cqmin var(--tube);
+  --tube: var(--primary);
+  animation: chaos-neon-rings var(--fx-speed) linear infinite;
+  animation-delay: calc(var(--fx-speed) * var(--ring) * 0.07);
 }
 
-.chaos-neon-rings::after {
-  width: clamp(4.5rem, 22%, 7rem);
-  border-color: color-mix(in oklab, var(--secondary) 78%, transparent);
-  animation-delay: calc(var(--fx-speed) * -0.5);
+.chaos-neon-rings__ring:nth-child(2) {
+  --tube: var(--secondary);
 }
 
 .chaos-neon-rings__content {
@@ -35,33 +33,20 @@
   z-index: 1;
 }
 
-.chaos-neon-rings.is-disabled::before,
-.chaos-neon-rings.is-disabled::after {
-  display: none;
+.chaos-neon-rings.is-disabled .chaos-neon-rings__ring {
+  animation: none;
 }
 
-@keyframes chaos-neon-rings-pulse {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.58);
-  }
-
-  18% {
-    opacity: var(--fx-opacity);
-  }
-
-  72%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.68);
-  }
+/* Strikes like a real tube: two false starts, then steady. */
+@keyframes chaos-neon-rings {
+  0%, 2.9%, 5%, 7.9% { opacity: 0.08; }
+  3%, 4.9% { opacity: calc(var(--fx-opacity) * 0.7); }
+  8%, 82% { opacity: var(--fx-opacity); }
+  90%, 100% { opacity: 0.08; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-neon-rings::before,
-  .chaos-neon-rings::after {
+  .chaos-neon-rings__ring {
     animation: none;
-    opacity: calc(var(--fx-opacity) * 0.55);
-    transform: translate(-50%, -50%) scale(1);
   }
 }

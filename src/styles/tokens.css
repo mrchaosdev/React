@@ -5,7 +5,7 @@
    law, not a pick, and each mode gets its own complete Happy Hues
    palette rather than one inverted into the other:
 
-     dark  (default) — background, purple + teal + yellow
+     dark  (default) — background, yellow + teal + purple
      light            — happyhues.co/palettes/15, warm cream + coral
 
    Individual effect components are still free to accept their own
@@ -25,11 +25,11 @@
   --surface-2: #262626;
   --surface-3: #303030;
 
-  /* brand — purple + teal + yellow */
-  --primary: #994ff3;
-  --primary-soft: #b98af5;
+  /* brand — the same three hues, yellow leading */
+  --primary: #fbdd74;
+  --primary-soft: #fdebad;
   --secondary: #4fc4cf;
-  --accent: #fbdd74;
+  --accent: #b98af5;
 
   /* text on a --primary fill, and --primary used as small text. Both hold AA. */
   --on-primary: #000000;
@@ -41,7 +41,7 @@
   /* lines */
   --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --ring: rgba(153, 79, 243, 0.55);
+  --ring: rgba(251, 221, 116, 0.55);
 
   /* radius */
   --radius-sm: 6px;

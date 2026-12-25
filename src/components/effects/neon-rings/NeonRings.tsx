@@ -15,7 +15,7 @@ export function NeonRings({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 7,
   intensity = 1,
   disabled = false,
 }: NeonRingsProps) {
@@ -26,6 +26,9 @@ export function NeonRings({
 
   return (
     <div style={style} className={cn("chaos-neon-rings", disabled && "is-disabled", className)}>
+      {[0, 1, 2].map((ring) => (
+        <span key={ring} aria-hidden className="chaos-neon-rings__ring" style={{ "--ring": ring } as CSSProperties} />
+      ))}
       <div className={cn("chaos-neon-rings__content", contentClassName)}>{children}</div>
     </div>
   );

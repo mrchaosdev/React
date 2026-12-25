@@ -1,77 +1,73 @@
 .chaos-orbital-glow {
   position: relative;
-  overflow: hidden;
-  border-radius: inherit;
   isolation: isolate;
+  container-type: inline-size;
 }
 
+/* Two lights circle the content. The nearer half of the loop passes in front of it, the far half behind. */
 .chaos-orbital-glow__orb {
   position: absolute;
-  width: 38%;
-  aspect-ratio: 1;
-  border-radius: 999px;
+  inset: 0;
+  display: grid;
+  place-items: center;
   pointer-events: none;
-  z-index: -1;
+  animation:
+    chaos-orbital-x calc(var(--og-speed) / 2) cubic-bezier(0.364, 0, 0.636, 1) infinite alternate,
+    chaos-orbital-depth var(--og-speed) step-end infinite;
+}
+
+.chaos-orbital-glow__orb::before {
+  content: "";
+  width: 11cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
   opacity: var(--og-opacity);
-  filter: blur(28px);
-  transform-origin: 50% 50%;
+  background: radial-gradient(circle at 38% 34%, white, var(--orb) 48%);
+  box-shadow: 0 0 5cqi var(--orb), 0 0 16cqi 2cqi var(--orb);
+  animation: chaos-orbital-y calc(var(--og-speed) / 2) cubic-bezier(0.364, 0, 0.636, 1) calc(var(--og-speed) / -4) infinite alternate;
 }
 
 .chaos-orbital-glow__orb--one {
-  top: -12%;
-  left: -12%;
-  background: var(--og-color);
-  animation: chaos-orbit-one var(--og-speed) ease-in-out infinite;
+  --orb: var(--og-color);
 }
 
 .chaos-orbital-glow__orb--two {
-  right: -14%;
-  bottom: -16%;
-  background: var(--og-color-2);
-  animation: chaos-orbit-two calc(var(--og-speed) * 1.25) ease-in-out infinite;
+  --orb: var(--og-color-2);
+  animation-delay: calc(var(--og-speed) * -0.5);
+}
+
+.chaos-orbital-glow__orb--two::before {
+  width: 6.5cqi;
+  animation-delay: calc(var(--og-speed) * -0.75);
 }
 
 .chaos-orbital-glow__content {
   position: relative;
-  z-index: 0;
+  z-index: 1;
 }
 
 .chaos-orbital-glow.is-disabled .chaos-orbital-glow__orb {
   display: none;
 }
 
-@keyframes chaos-orbit-one {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  42% {
-    transform: translate3d(230%, 75%, 0) scale(1.2);
-  }
-
-  72% {
-    transform: translate3d(105%, 185%, 0) scale(0.82);
-  }
+@keyframes chaos-orbital-x {
+  from { transform: translateX(-41%); }
+  to { transform: translateX(41%); }
 }
 
-@keyframes chaos-orbit-two {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-  }
+@keyframes chaos-orbital-y {
+  from { transform: translateY(-9cqi) scale(0.55); }
+  to { transform: translateY(9cqi) scale(1.25); }
+}
 
-  38% {
-    transform: translate3d(-185%, -80%, 0) scale(0.8);
-  }
-
-  76% {
-    transform: translate3d(-70%, -190%, 0) scale(1.22);
-  }
+@keyframes chaos-orbital-depth {
+  0% { z-index: 2; }
+  50% { z-index: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-orbital-glow__orb {
-    animation: none;
+  .chaos-orbital-glow__orb,
+  .chaos-orbital-glow__orb::before {
+    animation-play-state: paused;
   }
 }

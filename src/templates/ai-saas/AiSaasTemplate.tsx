@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from "react";
-import { Check, FileText, Inbox, CalendarDays, Search, Users } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { Check, Copy, FileText, Inbox, CalendarDays, Plus, Search, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { TemplatePage } from "../shared/TemplatePage";
-import { photo } from "../shared/photo";
 
 type Contract = {
   id: string;
@@ -12,6 +11,8 @@ type Contract = {
   renews: string;
   days: number;
   owner: string;
+  /** Last day the other side can receive the letter. */
+  writeBy: string;
   clause: [string, string, string];
   page: number;
   summary: string;
@@ -19,31 +20,41 @@ type Contract = {
 
 const CONTRACTS: Contract[] = [
   {
-    id: "lisbon", vendor: "Lisbon office lease", kind: "Property", value: "€84,000", renews: "3 Mar", days: 30, owner: "Ana R.", page: 4,
+    id: "lisbon", vendor: "Lisbon office lease", kind: "Property", value: "€84,000", renews: "3 Mar", days: 30, writeBy: "1 Feb", owner: "Ana R.", page: 4,
     clause: ["The term shall renew for a further period of twelve (12) months ", "unless either party gives written notice no fewer than thirty (30) days before the expiry date", ", such notice to be delivered to the registered address."],
     summary: "Renews for a year unless you write to them by 1 February. Post only, email does not count.",
   },
   {
-    id: "cloud", vendor: "Northbank Cloud", kind: "Infrastructure", value: "$212,400", renews: "18 Mar", days: 60, owner: "Jo K.", page: 11,
+    id: "cloud", vendor: "Northbank Cloud", kind: "Infrastructure", value: "$212,400", renews: "18 Mar", days: 60, writeBy: "17 Jan", owner: "Jo K.", page: 11,
     clause: ["Fees for any renewal term ", "may be increased by up to nine percent (9%)", " over the fees for the preceding term, provided that Customer is notified ninety (90) days in advance."],
     summary: "They can raise the price by 9%. You have not had the 90 day notice, so this year they cannot.",
   },
   {
-    id: "payroll", vendor: "Tally Payroll", kind: "Finance", value: "$18,900", renews: "2 Apr", days: 45, owner: "Sam O.", page: 2,
+    id: "payroll", vendor: "Tally Payroll", kind: "Finance", value: "$18,900", renews: "2 Apr", days: 45, writeBy: "16 Feb", owner: "Sam O.", page: 2,
     clause: ["Subscription is billed on ", "the greater of active employees or one hundred (100) seats", " in each calendar month of the term."],
     summary: "You pay for 100 seats and use 71. Ask for a lower minimum before you renew.",
   },
   {
-    id: "design", vendor: "Fold design tool", kind: "Software", value: "$9,600", renews: "21 Apr", days: 30, owner: "Mia T.", page: 7,
+    id: "design", vendor: "Fold design tool", kind: "Software", value: "$9,600", renews: "21 Apr", days: 30, writeBy: "22 Mar", owner: "Mia T.", page: 7,
     clause: ["Either party may terminate this agreement ", "for convenience at any time on thirty (30) days’ notice", " without penalty or refund of prepaid fees."],
     summary: "You can leave whenever you like, but what you already paid stays with them.",
   },
   {
-    id: "clean", vendor: "Harbour Cleaning", kind: "Property", value: "€14,300", renews: "9 May", days: 14, owner: "Ana R.", page: 1,
+    id: "clean", vendor: "Harbour Cleaning", kind: "Property", value: "€14,300", renews: "9 May", days: 14, writeBy: "25 Apr", owner: "Ana R.", page: 1,
     clause: ["This agreement continues month to month ", "and may be ended with fourteen (14) days’ notice", " by either party in writing or by email."],
     summary: "Month to month. Two weeks’ notice by email is enough.",
   },
 ];
+
+const letter = (item: Contract) =>
+  `To ${item.vendor},
+
+We are giving you ${item.days} days’ notice under the agreement we signed with you (page ${item.page}). We do not want it to continue after ${item.renews}.
+
+Please confirm in writing that you have received this letter.
+
+${item.owner}
+Marlow Ltd`;
 
 const KINDS = ["All", "Property", "Software", "Infrastructure", "Finance"];
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
@@ -58,6 +69,17 @@ function AppWindow() {
   );
   const current = CONTRACTS.find((item) => item.id === id)!;
   const drafted = drafts.includes(id);
+  const [copied, setCopied] = useState(false);
+  const letterRef = useRef<HTMLTextAreaElement>(null);
+  const copy = async () => {
+    letterRef.current?.select();
+    try {
+      await navigator.clipboard.writeText(letterRef.current?.value ?? "");
+      setCopied(true);
+    } catch {
+      setCopied(false); // the text stays selected, so the keyboard shortcut still works
+    }
+  };
 
   return (
     <div className="overflow-hidden rounded-xl border border-black/15 bg-[var(--surface)] text-sm leading-normal shadow-[0_40px_80px_-30px_rgba(20,30,70,.5)]">
@@ -111,7 +133,10 @@ function AppWindow() {
                 <button
                   type="button"
                   aria-pressed={item.id === id}
-                  onClick={() => setId(item.id)}
+                  onClick={() => {
+                    setId(item.id);
+                    setCopied(false);
+                  }}
                   className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 border-b border-[var(--border)] px-4 py-3 text-left hover:bg-[#f7f8fb] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--primary)] aria-pressed:bg-[#eef1fc] sm:grid-cols-[1fr_6rem_5rem_4rem]"
                 >
                   <span className="min-w-0">
@@ -138,17 +163,31 @@ function AppWindow() {
             <p className="mt-3 font-[Onest,sans-serif] text-xs text-[var(--muted)]">Page {current.page} of the signed copy</p>
           </div>
           {drafted ? (
-            <p className="mt-4 flex items-start gap-2 text-[#1c6b3c]">
-              <Check aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Notice drafted. {current.owner.split(" ")[0]} has to approve it before anything is sent.
-            </p>
+            <div className="mt-4">
+              <label htmlFor={`letter-${id}`} className="font-medium">Your letter</label>
+              <textarea
+                key={id}
+                ref={letterRef}
+                id={`letter-${id}`}
+                defaultValue={letter(current)}
+                onChange={() => setCopied(false)}
+                className={cn("mt-1.5 h-52 w-full resize-y rounded-md border border-[var(--border-strong)] bg-white p-3 leading-relaxed", focus)}
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button type="button" onClick={copy} className={cn("flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 font-medium text-white hover:bg-[#2238a8]", focus)}>
+                  {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+                  {copied ? "Copied" : "Copy letter"}
+                </button>
+                <span className="text-[var(--muted)]">Must arrive by {current.writeBy}</span>
+              </div>
+            </div>
           ) : (
             <button
               type="button"
               onClick={() => setDrafts((all) => [...all, id])}
               className={cn("mt-4 w-full rounded-md bg-[var(--primary)] py-2.5 font-medium text-white hover:bg-[#2238a8]", focus)}
             >
-              Draft the {current.days} day notice
+              Write the letter to end it
             </button>
           )}
         </div>
@@ -157,29 +196,51 @@ function AppWindow() {
   );
 }
 
+/** Months since 1 January. `write` is the last day for a letter, `renews` the day the contract rolls over. */
+const YEAR = [
+  { id: "cloud", write: 0.53, renews: 2.57 },
+  { id: "lisbon", write: 1.02, renews: 2.08 },
+  { id: "payroll", write: 1.55, renews: 3.05 },
+  { id: "design", write: 2.69, renews: 3.68 },
+  { id: "clean", write: 3.81, renews: 4.27 },
+];
+const LATE = "repeating-linear-gradient(135deg,#8d96b4 0 1.5px,transparent 1.5px 6px)";
+
 function Year() {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-  const bars = [
-    { label: "Lisbon office lease", from: 0.4, to: 2.1 },
-    { label: "Northbank Cloud", from: 0.55, to: 2.6 },
-    { label: "Tally Payroll", from: 1.6, to: 3.05 },
-    { label: "Fold design tool", from: 2.7, to: 3.7 },
-    { label: "Harbour Cleaning", from: 3.8, to: 4.3 },
-  ];
+  const at = (month: number) => `${(month / 5) * 100}%`;
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Notice windows, January to June">
-      <div className="min-w-[44rem]">
-        <div className="grid grid-cols-6 border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--muted)]">
-          {months.map((month) => <span key={month}>{month}</span>)}
+    <div>
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+        <li className="flex items-center gap-2"><span className="h-3.5 w-7 rounded-[3px] bg-[var(--primary)]" />You can still end it</li>
+        <li className="flex items-center gap-2"><span className="h-3.5 w-7 rounded-[3px] border border-[#8d96b4]" style={{ background: LATE }} />Too late, it will renew</li>
+      </ul>
+      <div className="mt-6">
+        <div>
+          <div className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[12rem_1fr] border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--muted)]">
+            <span>Contract</span>
+            <div className="grid grid-cols-5">{["Jan", "Feb", "Mar", "Apr", "May"].map((month) => <span key={month}>{month}</span>)}</div>
+          </div>
+          <ul>
+            {YEAR.map((bar) => {
+              const item = CONTRACTS.find((contract) => contract.id === bar.id)!;
+              return (
+                <li key={bar.id} className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[12rem_1fr] items-center border-b border-[var(--border)]">
+                  <span className="pr-2 text-[15px] leading-snug">
+                    {item.vendor}
+                    <span className="block text-[13px] sm:hidden">Write by <b className="font-semibold">{item.writeBy}</b></span>
+                  </span>
+                  <div className="relative h-16 bg-[linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-[size:20%_100%] text-[13px]">
+                    <span className="absolute inset-y-4 left-0 rounded-r-[4px] bg-[var(--primary)]" style={{ width: at(bar.write) }} />
+                    <span className="absolute inset-y-4 rounded-r-[4px] border border-l-0 border-[#8d96b4]" style={{ left: `calc(${at(bar.write)} + 2px)`, width: `calc(${at(bar.renews - bar.write)} - 2px)`, background: LATE }} />
+                    <span className="absolute top-1/2 hidden -translate-y-1/2 pl-3 whitespace-nowrap sm:block" style={{ left: at(bar.renews) }}>
+                      Write by <b className="font-semibold">{item.writeBy}</b>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <ul className="relative space-y-2 bg-[linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-[size:16.666%_100%] py-4">
-          {bars.map((bar) => (
-            <li key={bar.label} className="flex h-10 items-center" style={{ paddingLeft: `${(bar.from / 6) * 100}%` }}>
-              <span className="h-full shrink-0 rounded-[4px] bg-[var(--primary)]" style={{ width: `${((bar.to - bar.from) / (6 - bar.from)) * 100}%` }} />
-              <span className="pl-3 text-sm whitespace-nowrap">{bar.label}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );
@@ -203,7 +264,7 @@ function Signup() {
   );
 }
 
-/** Software page where the hero is the product itself: every control in the window works. */
+/** Software page with the product running in it: every control in the window works. */
 export function AiSaasTemplate() {
   return (
     <TemplatePage
@@ -220,38 +281,72 @@ export function AiSaasTemplate() {
         "--primary": "#2f49c9",
       }}
     >
-      <header className="relative isolate overflow-hidden">
-        <img src={photo("dawn-sea")} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-top" />
-        <nav aria-label="Vector" className="flex items-center gap-6 px-5 py-5 text-[15px] sm:px-8">
-          <a href="#dates" className={cn("mr-auto text-lg font-semibold", focus)}>Vector</a>
-          <a href="#dates" className={cn("hidden hover:underline sm:block", focus)}>Dates</a>
-          <a href="#pricing" className={cn("hover:underline", focus)}>Pricing</a>
-          <a href="#trial" className={cn("rounded-md bg-[var(--foreground)] px-4 py-2 font-medium text-white hover:bg-black", focus)}>Start a trial</a>
-        </nav>
-        <div className="grid gap-4 px-5 pt-10 pb-9 sm:px-8 lg:grid-cols-2 lg:items-end lg:pt-16">
-          <h1 className="max-w-2xl text-[clamp(2.25rem,4vw,3.9rem)] leading-[1.06] font-semibold tracking-tight text-balance">
+      <header className="relative isolate flex flex-col bg-[#b4c4ff] lg:min-h-[min(46rem,92svh)]">
+        <img
+          src={`${import.meta.env.BASE_URL}images/objects/contracts.webp`}
+          alt="A printed contract with one sentence marked in yellow and coloured tabs down the side"
+          width={2400}
+          height={1350}
+          fetchPriority="high"
+          className="absolute inset-0 size-full object-cover object-[100%_30%] max-lg:static max-lg:order-last max-lg:aspect-square max-lg:h-auto lg:-z-10"
+        />
+          <nav aria-label="Vector" className="flex items-center gap-6 px-5 py-5 text-[15px] sm:px-8">
+            <a href="#demo" className={cn("mr-auto text-lg font-semibold", focus)}>Vector</a>
+            <a href="#dates" className={cn("hidden hover:underline sm:block", focus)}>Dates</a>
+            <a href="#pricing" className={cn("hover:underline", focus)}>Pricing</a>
+          </nav>
+        <div className="px-5 pt-10 pb-12 sm:px-8 lg:w-[46%] lg:pt-[9vh]">
+          <h1 className="text-[clamp(2.6rem,4.9vw,5rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
             Know what you signed before it renews
           </h1>
-          <p className="max-w-lg text-lg lg:justify-self-end">
-            Vector reads your contracts, tells you in plain words what each one commits you to, and shows the sentence
-            it got that from.
+          <p className="mt-5 max-w-md text-lg">
+            Vector reads your contracts, explains each one in plain words and tells you the last day you can leave.
           </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 font-medium">
+            <a href="#trial" className={cn("rounded-md bg-[var(--foreground)] px-5 py-3 text-white hover:bg-black", focus)}>Start a trial</a>
+            <a href="#demo" className={cn("underline underline-offset-4", focus)}>Try five sample contracts</a>
+          </div>
         </div>
-        <div className="px-3 pb-12 sm:px-8 sm:pb-20"><AppWindow /></div>
       </header>
 
       <main>
-        <section id="dates" className="px-5 py-14 sm:px-8 lg:py-20">
-          <div className="mb-10 grid gap-4 lg:grid-cols-2">
-            <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">The window to say no is shorter than you think</h2>
-            <p className="max-w-lg text-[var(--muted)] lg:justify-self-end">
-              Each bar is the time you have left to give notice. Miss the right-hand edge and you have bought another year.
-            </p>
+        <section id="demo" className="px-3 pt-14 sm:px-8 lg:pt-20">
+          <div className="mb-8 px-2 sm:px-0">
+            <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Pick a contract and see the sentence that matters</h2>
+            <p className="mt-3 max-w-xl text-[var(--muted)]">This is the real screen with sample data. It can also write the letter that ends the contract.</p>
           </div>
+          <AppWindow />
+        </section>
+
+        <section id="dates" className="px-5 py-16 sm:px-8 lg:py-24">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">You have to write weeks before the renewal date</h2>
+          <p className="mt-3 mb-8 max-w-xl text-[var(--muted)]">
+            Most contracts ask for notice in advance. Vector works out the last day for each one and emails the owner two weeks before it.
+          </p>
           <Year />
         </section>
 
-        <section id="pricing" className="px-5 pb-14 sm:px-8 lg:pb-20">
+        <section className="grid gap-x-16 gap-y-8 bg-[var(--foreground)] px-5 py-16 text-white sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:py-24">
+          <h2 className="max-w-sm text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Questions people ask before they upload anything</h2>
+          <div>
+            {[
+              ["Does it read scanned paper?", "Yes, if a person can read the scan. When a word is unclear, Vector marks it and asks you."],
+              ["Can it get a contract wrong?", "Yes. That is why every answer shows the page and the sentence it came from. It does not replace a lawyer."],
+              ["Do you train on our contracts?", "No. Your files are used to answer your own questions and for nothing else."],
+              ["Does it send letters by itself?", "No. It writes a draft. Someone on your team reads it and sends it."],
+            ].map(([question, answer]) => (
+              <details key={question} name="vector-questions" className="group border-t border-white/20 last:border-b">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <Plus aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none" />
+                </summary>
+                <p className="max-w-xl pb-6 text-white/75">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="pricing" className="px-5 py-16 sm:px-8 lg:py-24">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Pricing</h2>
           <div className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Pricing">
             <table className="w-full min-w-[40rem] border-collapse bg-white text-left">
@@ -286,12 +381,12 @@ export function AiSaasTemplate() {
         </section>
 
         <section id="trial" className="grid gap-8 border-t border-[var(--border)] bg-white px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
-          <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Start with the contract you are most worried about</h2>
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Try it free for 14 days with your own contracts</h2>
           <div className="lg:justify-self-end"><Signup /></div>
         </section>
       </main>
       <footer className="bg-white px-5 pt-5 pb-24 text-sm text-[var(--muted)] sm:px-8">
-        <p>Vector, Marlow and every contract here are made up. Photo: Kelly Sikkema.</p>
+        <p>Vector, Marlow and every contract here are made up. The picture was made in Blender.</p>
       </footer>
     </TemplatePage>
   );

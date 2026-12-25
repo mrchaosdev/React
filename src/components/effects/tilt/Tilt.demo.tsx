@@ -1,19 +1,15 @@
 import { Tilt } from "./Tilt";
 
+const photo = (name: string) => `${import.meta.env.BASE_URL}images/photos/${name}.webp`;
+
 export default function TiltDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
-      <Tilt className="rounded-[var(--radius-md)]">
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
-          <p className="text-sm font-semibold">Tilt + glare</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">max = 12 degrees</p>
-        </div>
+    <div className="flex items-center justify-center gap-8">
+      <Tilt className="w-56">
+        <img src={photo("camper-van")} alt="A camper van" className="aspect-square w-full object-cover" />
       </Tilt>
-      <Tilt max={22} glare={false} className="rounded-[var(--radius-md)]">
-        <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
-          <p className="text-sm font-semibold">Steeper, no glare</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">max = 22 degrees</p>
-        </div>
+      <Tilt max={22} glare={false} className="w-56">
+        <img src={photo("tuk-tuk")} alt="A tuk-tuk" className="aspect-square w-full object-cover" />
       </Tilt>
     </div>
   );

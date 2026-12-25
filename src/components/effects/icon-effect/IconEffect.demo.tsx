@@ -65,7 +65,7 @@ export default function IconEffectDemo() {
               className={cn(
                 "rounded-full border px-3 py-1 font-mono text-[10px] tracking-wide transition-colors",
                 trigger === option
-                  ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                  ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
                   : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]",
               )}
             >
@@ -78,7 +78,7 @@ export default function IconEffectDemo() {
             to the icon's own two square centimetres. */}
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white"
+          className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--on-primary)]"
         >
           Continue
           <IconEffect effect="nudge" trigger="hover">

@@ -15,7 +15,7 @@ export function LiquidMetal({
   children,
   className,
   text,
-  speed = 5,
+  speed = 6,
   intensity = 1,
   disabled = false,
 }: LiquidMetalProps) {

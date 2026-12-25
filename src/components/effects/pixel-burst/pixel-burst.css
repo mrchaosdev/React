@@ -1,71 +1,6 @@
 .chaos-pixel-burst {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-}
-
-.chaos-pixel-burst::before,
-.chaos-pixel-burst::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  pointer-events: none;
-  z-index: 0;
-  color: var(--primary);
-  background: currentColor;
-  opacity: 0;
-  filter: drop-shadow(0 0 3px currentColor);
-  box-shadow:
-    -124px -72px 0 currentColor,
-    -82px -94px 0 currentColor,
-    -42px -58px 0 currentColor,
-    18px -90px 0 currentColor,
-    68px -62px 0 currentColor,
-    126px -78px 0 currentColor,
-    -142px -18px 0 currentColor,
-    -96px 34px 0 currentColor,
-    -54px 76px 0 currentColor,
-    42px 70px 0 currentColor,
-    92px 38px 0 currentColor,
-    144px 12px 0 currentColor,
-    118px 84px 0 currentColor,
-    -132px 88px 0 currentColor;
-  transform: translate(-50%, -50%) scale(0.15) rotate(0deg);
-}
-
-.chaos-pixel-burst::after {
-  width: 3px;
-  height: 3px;
-  color: var(--secondary);
-  box-shadow:
-    -112px -48px 0 currentColor,
-    -68px -78px 0 currentColor,
-    -18px -108px 0 currentColor,
-    38px -66px 0 currentColor,
-    88px -98px 0 currentColor,
-    138px -38px 0 currentColor,
-    -148px 22px 0 currentColor,
-    -74px 58px 0 currentColor,
-    -24px 92px 0 currentColor,
-    22px 56px 0 currentColor,
-    72px 96px 0 currentColor,
-    112px 54px 0 currentColor,
-    152px 74px 0 currentColor;
-}
-
-.chaos-pixel-burst:hover::before,
-.chaos-pixel-burst:focus-within::before,
-.chaos-pixel-burst:active::before {
-  animation: chaos-pixel-burst calc(var(--fx-speed) * 0.45) cubic-bezier(0.2, 0.7, 0.25, 1) infinite;
-}
-
-.chaos-pixel-burst:hover::after,
-.chaos-pixel-burst:focus-within::after,
-.chaos-pixel-burst:active::after {
-  animation: chaos-pixel-burst-alt calc(var(--fx-speed) * 0.45) cubic-bezier(0.2, 0.7, 0.25, 1) infinite;
 }
 
 .chaos-pixel-burst__content {
@@ -73,54 +8,39 @@
   z-index: 1;
 }
 
-.chaos-pixel-burst.is-disabled::before,
-.chaos-pixel-burst.is-disabled::after {
-  display: none;
+/* Every pixel carries its own landing spot in --x and --y. */
+.chaos-pixel-burst__pixel {
+  position: absolute;
+  top: var(--from-y);
+  left: var(--from-x);
+  z-index: 2;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  background: var(--pixel);
+  opacity: 0;
+  animation: chaos-pixel-burst calc(var(--fx-speed) * var(--life)) steps(14, end) both;
 }
 
 @keyframes chaos-pixel-burst {
   0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.15) rotate(0deg);
-  }
-
-  16% {
     opacity: var(--fx-opacity);
+    transform: translate(-50%, -50%);
   }
 
-  72%,
+  45% {
+    opacity: var(--fx-opacity);
+    transform: translate(calc(-50% + var(--x) * 0.85), calc(-50% + var(--y)));
+  }
+
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1) rotate(8deg);
-  }
-}
-
-@keyframes chaos-pixel-burst-alt {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.12) rotate(0deg);
-  }
-
-  22% {
-    opacity: calc(var(--fx-opacity) * 0.82);
-  }
-
-  78%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.08) rotate(-10deg);
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 70px));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-pixel-burst:hover::before,
-  .chaos-pixel-burst:hover::after,
-  .chaos-pixel-burst:focus-within::before,
-  .chaos-pixel-burst:focus-within::after,
-  .chaos-pixel-burst:active::before,
-  .chaos-pixel-burst:active::after {
-    animation: none;
-    opacity: calc(var(--fx-opacity) * 0.55);
-    transform: translate(-50%, -50%) scale(1);
+  .chaos-pixel-burst__pixel {
+    display: none;
   }
 }

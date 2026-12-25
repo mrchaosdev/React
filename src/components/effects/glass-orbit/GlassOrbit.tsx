@@ -15,7 +15,7 @@ export function GlassOrbit({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 12,
   intensity = 1,
   disabled = false,
 }: GlassOrbitProps) {

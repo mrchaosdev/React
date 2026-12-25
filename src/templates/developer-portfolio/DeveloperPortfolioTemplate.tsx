@@ -3,138 +3,188 @@ import { Link } from "react-router-dom";
 import { useInView } from "@/hooks/useInView";
 import { cn } from "@/lib/cn";
 import { TemplatePage } from "../shared/TemplatePage";
-import { photo } from "../shared/photo";
+import { TideScreen, TodayScreen } from "./Screens";
 
 const TopographicLines = lazy(async () => ({ default: (await import("@/components/backgrounds/topographic-lines/TopographicLines")).TopographicLines }));
-const MorphSlider = lazy(async () => ({ default: (await import("@/components/media/morph-slider/MorphSlider")).MorphSlider }));
 const Globe = lazy(async () => ({ default: (await import("@/components/3d/globe/Globe")).Globe }));
 const KanbanBoard = lazy(() => import("@/components/data/kanban-board/KanbanBoard.demo"));
 
-const SLIDES = ["surf-rocks", "coloured-street", "hot-rod"].map((name) => ({ image: photo(name) }));
-
-const OLDER = [
-  { year: 2025, what: "Tide tables that load on a ferry", role: "Design, front end", stack: "Svelte, SQLite" },
-  { year: 2025, what: "Label printer for a seed library", role: "Everything", stack: "Go, one very old printer" },
-  { year: 2024, what: "Checkout for a chain of bakeries", role: "Front end", stack: "React, Stripe" },
-  { year: 2023, what: "Bus arrivals on a 2 inch screen", role: "Firmware, casing", stack: "C, plywood" },
-  { year: 2022, what: "A calendar that only shows today", role: "Design, code", stack: "HTML" },
-];
-
+const object = (name: string) => `${import.meta.env.BASE_URL}images/objects/${name}.webp`;
 const link = "underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
 
-function Work({ title, href, className, note, children }: { title: string; href: string; className?: string; note: string; children: ReactNode }) {
-  const { ref, inView } = useInView<HTMLDivElement>({ margin: "300px" });
+type ProjectProps = { title: string; meta: string; className?: string; scene: ReactNode; children: ReactNode };
+
+function Project({ title, meta, className, scene, children }: ProjectProps) {
   return (
-    <article>
-      <div ref={ref} className={cn("relative overflow-hidden bg-[var(--surface)]", className)}>
-        {inView ? <Suspense fallback={null}>{children}</Suspense> : null}
-      </div>
-      <div className="mt-3 grid gap-1 sm:grid-cols-[1fr_1.6fr] sm:gap-6">
-        <h3 className="font-semibold"><Link to={href} className={link}>{title}</Link></h3>
-        <p className="text-[var(--muted)]">{note}</p>
+    <article className={className}>
+      {scene}
+      <div className="mt-4 max-w-xl">
+        <h3 className="text-2xl leading-tight font-semibold tracking-tight">{title}</h3>
+        <p className="mt-2">{children}</p>
+        <p className="mt-2 text-[var(--muted)]">{meta}</p>
       </div>
     </article>
   );
 }
 
-/** A quiet personal site. The work is running code, not screenshots of it. */
+/** A 4:3 render with live HTML on top. The inner box keeps the picture and the overlay together when the outer one crops. */
+function Scene({ name, alt, className, children }: { name: string; alt: string; className?: string; children?: ReactNode }) {
+  return (
+    <div className={cn("relative overflow-hidden", className)}>
+      <div className="@container absolute top-1/2 left-1/2 aspect-[4/3] w-[150%] -translate-1/2 sm:w-full">
+        <img src={object(name)} alt={alt} width={1800} height={1350} className="size-full object-cover" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Experiment({ title, href, className, note, children }: { title: string; href: string; className?: string; note: string; children: ReactNode }) {
+  const { ref, inView } = useInView<HTMLDivElement>({ margin: "300px" });
+  return (
+    <article className="min-w-0">
+      <div ref={ref} className={cn("relative overflow-hidden", className)}>
+        {inView ? <Suspense fallback={null}>{children}</Suspense> : null}
+      </div>
+      <h3 className="mt-3 font-semibold"><Link to={href} className={link}>{title}</Link></h3>
+      <p className="text-[var(--muted)]">{note}</p>
+    </article>
+  );
+}
+
+/** Four projects shown as objects. Two of them have working screens. */
 export function DeveloperPortfolioTemplate() {
   return (
     <TemplatePage
       name="Developer Portfolio"
-      fonts={["Hanken+Grotesk:wght@400..700"]}
-      className="font-[Hanken_Grotesk,sans-serif] text-[17px] leading-[1.6]"
+      fonts={["Familjen+Grotesk:wght@400..700"]}
+      className="font-[Familjen_Grotesk,sans-serif] text-lg leading-normal"
       theme={{
-        "--background": "#fbfbfa",
-        "--surface": "#edeeec",
+        "--background": "#ffffff",
+        "--surface": "#eef0f2",
         "--surface-2": "#ffffff",
-        "--surface-3": "#e2e4e1",
-        "--foreground": "#1c1d1b",
-        "--muted": "#62655f",
-        "--border": "rgba(28,29,27,.14)",
-        "--border-strong": "rgba(28,29,27,.35)",
-        "--primary": "#16624a",
-        "--secondary": "#c2562d",
+        "--surface-3": "#dfe3e7",
+        "--foreground": "#15181b",
+        "--muted": "#5c646c",
+        "--border": "rgba(21,24,27,.14)",
+        "--border-strong": "rgba(21,24,27,.35)",
+        "--primary": "#1c6ea4",
+        "--secondary": "#d9480f",
       }}
     >
-      <div className="grid lg:grid-cols-[23rem_1fr]">
-        <header className="flex flex-col gap-8 px-5 py-7 sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:pb-20">
-          <h1 className="font-semibold">Robin Ames</h1>
-          <div className="space-y-4">
-            <p>
-              I build interfaces that have to survive real use: wet hands, old phones, one bar of signal. Mostly on my
-              own, sometimes inside a team for a few months.
-            </p>
-            <p>Before this I repaired bicycles, which is the same job with better smells.</p>
-            <p>
-              Free from March. Write to <a className={link} href="mailto:robin@example.com">robin@example.com</a>.
-            </p>
-          </div>
-          <nav aria-label="Page" className="flex gap-5 lg:flex-col lg:gap-1">
-            <a href="#now" className={cn(link, "w-fit")}>Running here</a>
-            <a href="#older" className={cn(link, "w-fit")}>Older work</a>
-            <a href="#desk" className={cn(link, "w-fit")}>The office</a>
-          </nav>
-          <p className="text-[15px] text-[var(--muted)] lg:mt-auto">Robin is made up. The components are real and open from their titles.</p>
-        </header>
+      <nav aria-label="Robin Ames" className="flex items-center gap-6 px-5 py-5 sm:px-8">
+        <span className="mr-auto font-semibold">Robin Ames</span>
+        <a href="#work" className={cn(link, "no-underline hover:underline")}>Work</a>
+        <a href="#contact" className={cn(link, "no-underline hover:underline")}>Contact</a>
+      </nav>
 
-        <main className="min-w-0 px-5 pb-28 sm:px-8 lg:py-7 lg:pl-0">
-          <section id="now" className="space-y-14" aria-label="Running here">
-            <Work
-              title="Topographic Lines"
-              href="/components/topographic-lines"
-              className="h-[62svh] min-h-80"
-              note="Contours drawn in a shader. Put your pointer on it and the ground gives way a little."
-            >
-              <TopographicLines className="size-full" color="#1f7a5c" secondaryColor="#8fc9b0" accentColor="#e0a458" backgroundColor="#0c2a20" speed={0.6} />
-            </Work>
-            <div className="grid gap-x-5 gap-y-14 xl:grid-cols-[1.35fr_1fr]">
-              <Work title="Kanban Board" href="/components/kanban-board" className="flex h-96 items-center p-4 sm:p-6" note="Drag a card to another column.">
-                <KanbanBoard />
-              </Work>
-              <Work title="Globe" href="/components/globe" className="h-96 bg-[#181818]" note="Dots on a sphere. Spin it.">
-                <Globe className="absolute inset-0" color="#8fe0be" />
-              </Work>
-            </div>
-            <Work title="Morph Slider" href="/components/morph-slider" className="h-[70svh] min-h-80" note="One photograph melts into the next. Drag, or use the buttons.">
-              <MorphSlider items={SLIDES} transition="melt" radius={0} showCaptions={false} className="size-full" />
-            </Work>
-          </section>
-
-          <section id="older" className="mt-20">
-            <h2 className="font-semibold">Older work</h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-left">
-                <thead className="sr-only"><tr><th>Year</th><th>Project</th><th>Role</th><th>Made with</th></tr></thead>
-                <tbody>
-                  {OLDER.map((item) => (
-                    <tr key={item.what} className="border-t border-[var(--border)] align-baseline">
-                      <td className="w-20 py-3 text-[var(--muted)] tabular-nums">{item.year}</td>
-                      <td className="py-3 pr-6">{item.what}</td>
-                      <td className="py-3 pr-6 text-[var(--muted)]">{item.role}</td>
-                      <td className="py-3 text-[var(--muted)]">{item.stack}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section id="desk" className="mt-20 grid items-end gap-5 sm:grid-cols-[1.5fr_1fr]">
-            <figure>
-              <img src={photo("black-dog")} alt="A black dog lying on wooden boards, looking up" loading="lazy" className="w-full" />
-              <figcaption className="mt-2 text-[15px] text-[var(--muted)]">Reviews everything before it ships.</figcaption>
-            </figure>
-            <figure>
-              <img src={photo("green-bicycle")} alt="A green bicycle against a weathered wooden wall" loading="lazy" className="aspect-[4/5] w-full object-cover" />
-              <figcaption className="mt-2 text-[15px] text-[var(--muted)]">The commute.</figcaption>
-            </figure>
-          </section>
-          <p className="mt-16 text-[15px] text-[var(--muted)]">
-            Photos: André Spieker, Alexander Shustov, Angelina Odemchuk, Charles L., Gabe Rodriguez.
+      <header className="grid gap-6 px-5 pt-10 pb-10 sm:px-8 lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-16 lg:pt-16">
+        <h1 className="text-[clamp(2.6rem,6vw,5.75rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-balance">
+          I design and build apps, and small devices to run them on
+        </h1>
+        <div className="max-w-md lg:pb-2">
+          <p>
+            I work alone or join a team for a few months. I can take a project from the first drawing to the finished
+            code, and I build the hardware myself.
           </p>
-        </main>
-      </div>
+          <p className="mt-3">
+            I can start in March. <a className={link} href="mailto:robin@example.com">robin@example.com</a>
+          </p>
+        </div>
+      </header>
+
+      <main>
+        <section id="work" aria-label="Work" className="space-y-16 px-5 sm:px-8 lg:space-y-24">
+          <Project
+            title="Tide tables for a ferry crew"
+            meta="2025. Design and front end. Svelte, SQLite."
+            scene={
+              <Scene name="tide" alt="A phone lying on the blue deck of a boat" className="aspect-square sm:aspect-[16/9]">
+                <TideScreen />
+              </Scene>
+            }
+          >
+            It keeps a year of tides on the phone, so it opens with no signal. Drag across the screen to change the time.
+          </Project>
+
+          <div className="grid gap-x-6 gap-y-16 lg:grid-cols-[1fr_1.6fr]">
+            <Project
+              title="Bus times for a hallway"
+              meta="2023. Firmware and case. C, plywood."
+              scene={<img src={object("bus")} alt="A small plywood box. Its screen lists the next three buses" loading="lazy" className="aspect-square w-full object-cover object-[38%_50%] lg:aspect-auto lg:h-[42vw]" />}
+            >
+              A small screen that shows the next three buses from the stop outside. The red button switches to the other side of the road.
+            </Project>
+            <Project
+              title="Label printer for a seed library"
+              meta="2025. Case, software and printing. Go."
+              scene={<img src={object("printer")} alt="A cream label printer with seed labels for sweet peas, borage and runner beans in front of it" loading="lazy" className="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-[42vw]" />}
+            >
+              Volunteers pick a seed and press the orange button. The label says when to sow it and how deep.
+            </Project>
+          </div>
+
+          <div className="grid gap-x-10 gap-y-16 lg:grid-cols-[1.6fr_1fr]">
+            <Project
+              title="A calendar that only shows today"
+              meta="2022. Design and code. HTML."
+              scene={
+                <Scene name="calendar" alt="A desk calendar on a wooden stand" className="aspect-square sm:aspect-[4/3]">
+                  <TodayScreen />
+                </Scene>
+              }
+            >
+              It has one page, and the page changes at midnight. The date above is today’s.
+            </Project>
+            <div className="lg:pt-2">
+              <h2 className="text-2xl font-semibold tracking-tight">Client work</h2>
+              <dl className="mt-4">
+                {[
+                  ["Checkout for four bakeries", "2024. Front end. React, Stripe."],
+                  ["Booking system for a climbing wall", "2024. Design and code. Rails."],
+                  ["Stock list for a bicycle shop", "2023. Design and code. React, Postgres."],
+                  ["Timetable for a night school", "2021. Front end. Vue."],
+                ].map(([what, how]) => (
+                  <div key={what} className="border-t border-[var(--border)] py-4">
+                    <dt>{what}</dt>
+                    <dd className="text-[var(--muted)]">{how}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-20 bg-[var(--surface)] px-5 py-14 sm:px-8 lg:mt-28 lg:py-20">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Interface experiments</h2>
+          <p className="mt-3 max-w-lg text-[var(--muted)]">These run in the page. Each title opens the component with its code.</p>
+          <div className="mt-8 grid gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr]">
+            <Experiment title="Kanban Board" href="/components/kanban-board" className="flex h-[26rem] items-center bg-white p-4 sm:p-6" note="Drag a card to another column.">
+              <KanbanBoard />
+            </Experiment>
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-1">
+              <Experiment title="Topographic Lines" href="/components/topographic-lines" className="h-40" note="Move the pointer to bend the lines.">
+                <TopographicLines className="size-full" color="#2f8fc4" secondaryColor="#a8e3ff" accentColor="#ffd84d" backgroundColor="#0d2b3d" speed={0.6} />
+              </Experiment>
+              <Experiment title="Globe" href="/components/globe" className="h-40 bg-[#15181b]" note="Drag to turn it.">
+                <Globe className="absolute inset-0" color="#ffb066" />
+              </Experiment>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="contact" className="bg-[#ff9f4a] px-5 pt-14 pb-28 text-[#1f1206] sm:px-8 lg:pt-20">
+        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Contact</h2>
+        <p className="mt-4 max-w-lg">Tell me what you need, when you need it and roughly what you can spend. I answer within two days.</p>
+        <a
+          href="mailto:robin@example.com"
+          className="mt-8 inline-block text-[clamp(1.7rem,6.5vw,6rem)] leading-none font-semibold tracking-[-0.035em] underline decoration-[0.05em] underline-offset-[0.14em] hover:decoration-[0.1em] focus-visible:outline-3 focus-visible:outline-offset-8 focus-visible:outline-current"
+        >
+          robin@example.com
+        </a>
+        <p className="mt-12 text-base">Robin and this work are made up. The pictures were made in Blender.</p>
+      </footer>
     </TemplatePage>
   );
 }

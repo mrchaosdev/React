@@ -34,11 +34,13 @@ function Word({
   blur: number;
   className?: string;
 }) {
-  const opacity = useTransform(progress, range, [baseOpacity, 1]);
+  // Reach from 0 to 1: Motion runs scroll-linked opacity and filter natively, and a shorter range drifts back at its ends.
+  const reach = [0, ...range, 1];
+  const opacity = useTransform(progress, reach, [baseOpacity, baseOpacity, 1, 1]);
   const filter = useTransform(
     progress,
-    range,
-    [`blur(${blur}px)`, "blur(0px)"],
+    reach,
+    [`blur(${blur}px)`, `blur(${blur}px)`, "blur(0px)", "blur(0px)"],
   );
 
   return (

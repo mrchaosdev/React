@@ -15,7 +15,7 @@ export function ChromaticGlitch({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 5,
   intensity = 1,
   disabled = false,
 }: ChromaticGlitchProps) {
@@ -27,6 +27,8 @@ export function ChromaticGlitch({
   return (
     <div style={style} className={cn("chaos-chromatic-glitch", disabled && "is-disabled", className)}>
       <div className={cn("chaos-chromatic-glitch__content", contentClassName)}>{children}</div>
+      <div aria-hidden inert className="chaos-chromatic-glitch__slice">{children}</div>
+      <div aria-hidden inert className="chaos-chromatic-glitch__slice">{children}</div>
     </div>
   );
 }

@@ -11,7 +11,7 @@
       it sits in a cascade layer, so your own :root values win either way
 
   Options, set on the root element:
-    --fx-speed     one full sweep (default 8s)
+    --fx-speed     seconds for one cycle (default 4s)
     --fx-opacity   effect strength, 0–1 (default 1)
     class="is-disabled"  stops the animation
 
@@ -26,7 +26,7 @@
       --foreground: #fffffe;
       --muted: #a3a3a3;
       --surface: #1f1f1f;
-      --primary: #994ff3;
+      --primary: #fbdd74;
       --secondary: #4fc4cf;
       --border: rgba(255, 255, 255, 0.1);
       --radius-lg: 24px;
@@ -42,37 +42,26 @@
     isolation: isolate;
   }
 
+  /* One hard bar of light with a soft tail, laid over the content so it lifts what is underneath. */
   .chaos-beam-sweep::before,
   .chaos-beam-sweep::after {
     content: "";
     position: absolute;
-    inset: -55% -50%;
+    inset: -20% 0;
+    z-index: 2;
     pointer-events: none;
-    z-index: 0;
-    opacity: 0;
-    background: linear-gradient(
-      112deg,
-      transparent 42%,
-      color-mix(in oklab, white 10%, transparent) 46%,
-      color-mix(in oklab, var(--primary) 30%, transparent) 49%,
-      color-mix(in oklab, white 28%, transparent) 50%,
-      color-mix(in oklab, var(--secondary) 18%, transparent) 53%,
-      transparent 58%
-    );
-    transform: translate3d(-25%, 0, 0);
-    animation: chaos-beam-sweep var(--fx-speed) ease-in-out infinite;
+    opacity: var(--fx-opacity);
+    transform: translateX(-130%) skewX(-18deg);
+    animation: chaos-beam-sweep var(--fx-speed) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+
+  .chaos-beam-sweep::before {
+    background: linear-gradient(90deg, transparent 20%, color-mix(in oklab, var(--primary) 75%, transparent) 78%, white 80%, transparent 80.5%);
+    mix-blend-mode: overlay;
   }
 
   .chaos-beam-sweep::after {
-    inset: -55% -50%;
-    background: linear-gradient(
-      112deg,
-      transparent 47%,
-      color-mix(in oklab, var(--secondary) 20%, transparent) 49.5%,
-      color-mix(in oklab, white 20%, transparent) 50%,
-      transparent 53%
-    );
-    animation-delay: calc(var(--fx-speed) * -0.52);
+    background: linear-gradient(90deg, transparent 55%, color-mix(in oklab, var(--primary) 34%, transparent) 79%, white 79.4%, white 80%, transparent 80.3%);
   }
 
   .chaos-beam-sweep__content {
@@ -86,21 +75,13 @@
   }
 
   @keyframes chaos-beam-sweep {
-    0%,
-    18% {
-      opacity: 0;
-      transform: translate3d(-25%, 0, 0);
+    0% {
+      transform: translateX(-130%) skewX(-18deg);
     }
 
-    28%,
-    54% {
-      opacity: var(--fx-opacity);
-    }
-
-    64%,
+    60%,
     100% {
-      opacity: 0;
-      transform: translate3d(25%, 0, 0);
+      transform: translateX(130%) skewX(-18deg);
     }
   }
 
@@ -108,77 +89,20 @@
     .chaos-beam-sweep::before,
     .chaos-beam-sweep::after {
       animation: none;
-      opacity: calc(var(--fx-opacity) * 0.45);
-      transform: translate3d(0, 0, 0);
+      transform: translateX(-25%) skewX(-18deg);
     }
   }
 </style>
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-surface,
-  .chaos-demo-panel,
-  .chaos-demo-inset {
-    box-sizing: border-box;
-  }
-
-  .chaos-demo-surface {
-    display: grid;
-    place-items: center;
-    min-height: 256px;
-    padding: 32px;
-    text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
-
-  .chaos-demo-panel {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-width {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .chaos-demo-inset {
-    padding: 32px;
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 16px 0 0;
-    font-size: clamp(24px, 5vw, 30px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 12px auto 0;
-    max-width: 24rem;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-box { width: min(100%, 36rem); margin: 0 auto; }
+  .chaos-demo-picture { aspect-ratio: 8 / 5; background: linear-gradient(135deg, #26323b, #0e1216); }
 </style>
 
-<div class="chaos-beam-sweep chaos-demo-surface" style="--fx-speed: 8s; --fx-opacity: 1;">
+<div class="chaos-beam-sweep chaos-demo-box" style="--fx-speed: 4s; --fx-opacity: 1;">
   <div class="chaos-beam-sweep__content">
-    <p class="chaos-demo-eyebrow">Chaos UI</p>
-    <h3 class="chaos-demo-title">Beam Sweep</h3>
-    <p class="chaos-demo-text">A cinematic diagonal beam sweep overlay for cards and buttons.</p>
+    <!-- put your picture here -->
+    <div class="chaos-demo-picture"></div>
   </div>
 </div>

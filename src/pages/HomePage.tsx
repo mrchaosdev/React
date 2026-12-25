@@ -5,6 +5,7 @@ import { sections } from "@/registry/sections";
 import { SECTION_GROUP_LABELS } from "@/registry/navigation";
 import { templates } from "@/registry/templates";
 import { HomeHero } from "@/components/site/home/HomeHero";
+import { cn } from "@/lib/cn";
 import { LiveTile } from "@/components/site/home/LiveTile";
 import { TemplatePreview } from "@/components/site/TemplatePreview";
 import { Section } from "@/components/ui/section/Section";
@@ -21,10 +22,39 @@ const SHOWCASE = [
   { id: "rotating-words", hint: "Runs on its own", span: "lg:col-span-5" },
 ];
 
+/** One big, two medium, two wide: the newest page leads. */
+const PAGES = [
+  { span: "lg:col-span-12", shape: "aspect-[16/10] lg:aspect-[21/9]" },
+  { span: "lg:col-span-7", shape: "aspect-[16/10]" },
+  { span: "lg:col-span-5", shape: "aspect-[16/10]" },
+  { span: "lg:col-span-5", shape: "aspect-[16/10]" },
+  { span: "lg:col-span-7", shape: "aspect-[16/10]" },
+];
+
 export default function HomePage() {
   return (
     <>
       <HomeHero />
+
+      <Section
+        title="Start from a whole page"
+        description="Each one has its own type, colour and layout, and something in it that works."
+      >
+        <ul className="grid gap-x-5 gap-y-10 lg:grid-cols-12">
+          {templates.slice(0, PAGES.length).map((template, index) => (
+            <li key={template.id} className={cn("min-w-0", PAGES[index].span)}>
+              <Link to={`/templates/${template.id}`} className="group block">
+                <TemplatePreview template={template} className={cn("rounded-[var(--radius-md)]", PAGES[index].shape)} />
+                <h3 className="mt-3 text-lg font-semibold underline-offset-4 group-hover:underline">{template.name}</h3>
+                <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">{template.description}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link to="/templates" className={buttonVariants({ variant: "outline", className: "mt-8" })}>
+          See all {templates.length} pages
+        </Link>
+      </Section>
 
       <Section
         title="Try them before you copy them"
@@ -104,29 +134,6 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section
-        title="Or start from a whole page"
-        description="Complete pages built with the components above, each with its own layout."
-      >
-        <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.slice(0, 6).map((template) => (
-            <li key={template.id} className="min-w-0">
-              <Link to={`/templates/${template.id}`} className="group block">
-                <TemplatePreview
-                  template={template}
-                  className="aspect-[16/10] rounded-[var(--radius-lg)] border border-[var(--border)] transition-colors group-hover:border-[var(--primary)]"
-                />
-                <h3 className="mt-3 font-semibold underline-offset-4 group-hover:underline">
-                  {template.name}
-                </h3>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-                  {template.description}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
     </>
   );
 }

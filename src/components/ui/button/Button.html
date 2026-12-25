@@ -24,12 +24,13 @@
       --muted: #a3a3a3;
       --surface-2: #262626;
       --surface-3: #303030;
-      --primary: #994ff3;
+      --primary: #fbdd74;
+      --on-primary: #000000;
       --secondary: #4fc4cf;
-      --accent: #fbdd74;
+      --accent: #b98af5;
       --border-strong: rgba(255, 255, 255, 0.18);
       --radius-sm: 8px;
-      --ring: rgba(153, 79, 243, 0.55);
+      --ring: rgba(251, 221, 116, 0.55);
     }
   }
 </style>
@@ -88,7 +89,7 @@
   .chaos-button,
   .chaos-button.is-primary {
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
     box-shadow: 0 8px 24px -12px var(--primary);
   }
 
@@ -128,7 +129,7 @@
   .chaos-button.is-gradient {
     background-image: linear-gradient(110deg, var(--primary), var(--secondary), var(--accent), var(--primary));
     background-size: 300% 100%;
-    color: #fff;
+    color: var(--on-primary);
     box-shadow: none;
     transition: background-position 500ms;
   }

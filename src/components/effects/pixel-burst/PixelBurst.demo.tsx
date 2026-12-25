@@ -1,13 +1,20 @@
+import { useState } from "react";
+import { Heart } from "lucide-react";
 import { PixelBurst } from "./PixelBurst";
 
 export default function PixelBurstDemo() {
+  const [likes, setLikes] = useState(128);
   return (
-    <PixelBurst className="grid min-h-64 w-full max-w-xl place-items-center rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <div>
-        <p className="font-mono text-xs tracking-[0.22em] text-[var(--primary)] uppercase">Special effect</p>
-        <h3 className="mt-4 text-3xl font-black tracking-[-0.05em]">Pixel Burst</h3>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--muted)]">Pixel particles bursting from the surface on hover.</p>
-      </div>
+    <PixelBurst>
+      <button
+        type="button"
+        onClick={() => setLikes((count) => count + 1)}
+        className="flex items-center gap-4 rounded-full bg-[var(--primary)] px-9 py-5 text-3xl font-bold text-[var(--on-primary)] tabular-nums transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ring)]"
+      >
+        <Heart aria-hidden className="size-8 fill-current" />
+        Like
+        <span>{likes}</span>
+      </button>
     </PixelBurst>
   );
 }

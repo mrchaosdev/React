@@ -33,10 +33,11 @@ function Word({
   blur: number;
   reduced: boolean;
 }) {
-  const opacity = useTransform(progress, [start, end], [0.22, 1]);
+  // Reach from 0 to 1: Motion runs scroll-linked opacity and filter natively, and a shorter range drifts back at its ends.
+  const opacity = useTransform(progress, [0, start, end, 1], [0.22, 0.22, 1, 1]);
   const y = useTransform(progress, [start, end], [10, 0]);
   const color = useTransform(progress, [start, end], [mutedColor, activeColor]);
-  const filter = useTransform(progress, [start, end], [`blur(${blur}px)`, "blur(0px)"]);
+  const filter = useTransform(progress, [0, start, end, 1], [`blur(${blur}px)`, `blur(${blur}px)`, "blur(0px)", "blur(0px)"]);
 
   return (
     <motion.span

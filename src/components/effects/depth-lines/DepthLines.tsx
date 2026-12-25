@@ -15,7 +15,7 @@ export function DepthLines({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 1.2,
   intensity = 1,
   disabled = false,
 }: DepthLinesProps) {

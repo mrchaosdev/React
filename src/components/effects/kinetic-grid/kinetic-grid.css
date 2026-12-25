@@ -1,36 +1,24 @@
 .chaos-kinetic-grid {
   position: relative;
-  min-height: 260px;
   overflow: hidden;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border);
   isolation: isolate;
-  perspective: 720px;
-  background: radial-gradient(circle at 50% 10%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 48%), var(--surface);
 }
 
-.chaos-kinetic-grid__plane {
+/* A sheet of tiles. Each one swells in turn, so a wave crosses from corner to corner. */
+.chaos-kinetic-grid__tiles {
   position: absolute;
-  inset: -55% -12% auto;
-  height: 150%;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--kg-columns), 1fr);
   opacity: var(--kg-opacity);
-  transform: rotateX(68deg) translateY(0);
-  transform-origin: 50% 0%;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--primary) 34%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--secondary) 28%, transparent) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(to bottom, transparent, black 18%, black 72%, transparent);
 }
 
-.chaos-kinetic-grid__plane--front {
-  animation: chaos-kinetic-grid-run var(--kg-speed) linear infinite;
-}
-
-.chaos-kinetic-grid__plane--back {
-  opacity: calc(var(--kg-opacity) * 0.34);
-  filter: blur(8px);
-  animation: chaos-kinetic-grid-run calc(var(--kg-speed) * 1.35) linear infinite reverse;
+.chaos-kinetic-grid__tile {
+  background: var(--primary);
+  transform: scale(0.1);
+  animation: chaos-kinetic-grid var(--kg-speed) ease-in-out infinite;
+  animation-delay: calc(var(--kg-speed) * (var(--at) - 1));
 }
 
 .chaos-kinetic-grid__content {
@@ -38,18 +26,17 @@
   z-index: 1;
 }
 
-.chaos-kinetic-grid.is-disabled .chaos-kinetic-grid__plane {
+.chaos-kinetic-grid.is-disabled .chaos-kinetic-grid__tile {
   animation: none;
 }
 
-@keyframes chaos-kinetic-grid-run {
-  to {
-    background-position: 0 52px, 52px 0;
-  }
+@keyframes chaos-kinetic-grid {
+  0%, 60%, 100% { transform: scale(0.1); }
+  30% { transform: scale(1.01) rotate(90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaos-kinetic-grid__plane {
-    animation: none;
+  .chaos-kinetic-grid__tile {
+    animation-play-state: paused;
   }
 }

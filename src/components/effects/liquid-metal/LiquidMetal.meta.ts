@@ -3,7 +3,7 @@ import type { ComponentMeta } from "@/types/component";
 export const liquidMetalMeta: ComponentMeta = {
   id: "liquid-metal",
   name: "Liquid Metal",
-  description: "A glossy animated metallic text effect with flowing highlights and chromatic reflections.",
+  description: "Chrome lettering with a moving horizon reflected in it.",
   category: "effects",
   tags: ["text", "metal", "chrome", "gradient", "css"],
   engine: "css",
@@ -16,7 +16,7 @@ export const liquidMetalMeta: ComponentMeta = {
   featured: true,
   props: [
     { name: "text", type: "string" },
-    { name: "speed", type: "number", default: "5" },
+    { name: "speed", type: "number", default: "6", description: "Seconds for one cycle." },
     { name: "intensity", type: "number", default: "1" },
     { name: "disabled", type: "boolean", default: "false" },
   ],

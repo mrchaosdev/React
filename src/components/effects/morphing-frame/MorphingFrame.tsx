@@ -15,7 +15,7 @@ export function MorphingFrame({
   children,
   className,
   contentClassName,
-  speed = 8,
+  speed = 9,
   intensity = 1,
   disabled = false,
 }: MorphingFrameProps) {
