@@ -27,7 +27,7 @@ export type Look = {
     board: string; papers: string; head: [string, string, string, string, string, string]; check: string; checkGoal: string; merge: string; mergeGoal: string; last: string; lastGoal: string; assumed: string; every: string;
     empty: string; status: Record<Status, string>; reading: string; notStarted: string; waitsFor: string; unchecked: string; review: string; result: string; open: string; close: string;
     sheetTitle: string; sheetIntro: string; kinds: Record<"plan" | "work" | "check" | "fix" | "wait", string>; together: [string, string, string]; liveNote: string; scriptNote: string;
-    staffTitle: string; staffIntro: string; model: string; price: (read: string, write: string) => string; off: string; back: string; neverOff: string; before: string; askMe: string; justRun: string;
+    staffTitle: string; staffIntro: string; rename: string; model: string; price: (read: string, write: string) => string; off: string; back: string; neverOff: string; before: string; askMe: string; justRun: string;
     apiTitle: string; apiIntro: string; key: string; keyHint: string; connectIt: string; connected: string; forget: string; noServer: string; dataTitle: string; dataIntro: string; name: string; url: string; about: string; aboutHint: string; header: string; secret: string; add: string; testing: string; answers: string; remove: string; notLocal: string;
     askedTitle: string; asked: [string, string][]; hireTitle: string; email: string; first: string; firstHint: string; sent: string; foot: string; made: string;
   };
@@ -42,32 +42,32 @@ const OFFICE: Look = {
   people: Object.fromEntries((["lead", "gather", "analyse", "make1", "make2", "review"] as Role[]).map((id) => [id, person(id)])) as unknown as Look["people"],
   ui: {
     links: [["floor", "The team"], ["timesheet", "Timesheet"], ["staff", "Roles and models"], ["api", "Your API"], ["questions", "Questions"]],
-    hire: "Hire the floor", title: "One chat, six agents", intro: "Tell Anh Hai what you need. The team splits it up, works side by side and checks it twice.",
+    hire: "Hire the floor", title: "One chat, six agents", intro: "Tell {lead} what you need. The team splits it up, works side by side and checks it twice.",
     chat: "chat with", scripted: "scripted demo", live: "live AI", script: "script", connect: "connect your API", room: "An office from above. Six small people walk between their desks, a meeting table and the coffee. A dotted line shows each message.",
     placeholder: "What do you need?", busyPlaceholder: "Try: make the poster blue", run: "Yes, run it", download: "Download the result", try: "Jobs to try", all: "all", idle: "$ waiting for a job", hurry: "Walk faster", treat: "",
     board: "Task board", papers: "Files", head: ["", "Task", "Who", "Model", "Waits for", "Done when"], check: "Check each part", checkGoal: "Every number, date and name matches", merge: "Put it together", mergeGoal: "One result, nothing left out", last: "Check the result", lastGoal: "Fresh eyes, against the approved parts", assumed: "Assumed", every: "each part",
     empty: "The task board shows up here. Nobody starts before you have seen it.", status: { todo: "", waiting: "waiting", doing: "working", checking: "in check", fixing: "sent back", done: "done" }, reading: "Reading first", notStarted: "Not started", waitsFor: "Waits for", unchecked: "Nobody checked this:", review: "Check these yourself", result: "result", open: "Open", close: "Close",
     sheetTitle: "Who did what, and when", sheetIntro: "This fills in while they work. Striped time is an agent waiting for another one.", kinds: { plan: "Planning", work: "Working", check: "Checking", fix: "Fixing", wait: "Waiting" }, together: ["At work at once, at most", "Spent waiting for each other", "Sent back to fix"],
     liveNote: "Live: Claude does the work. The walking takes office time.", scriptNote: "Scripted demo: no AI model is connected. One second here stands for a few minutes of work.",
-    staffTitle: "Five roles, and what each may not do", staffIntro: "Pick a model for each role. Nobody gets a bigger one than the lead. Send someone home and another one covers, except for the checker.", model: "Model", price: (read, write) => `$${read} in, $${write} out per million tokens`, off: "Give the day off", back: "Ask them back", neverOff: "Never off", before: "When the task board is ready", askMe: "Show me first", justRun: "Just run it",
+    staffTitle: "Five roles, and what each may not do", rename: "Rename", staffIntro: "Click a name to change it. Pick a model for each role. Nobody gets a bigger one than the lead. Send someone home and another one covers, except for the checker.", model: "Model", price: (read, write) => `$${read} in, $${write} out per million tokens`, off: "Give the day off", back: "Ask them back", neverOff: "Never off", before: "When the task board is ready", askMe: "Show me first", justRun: "Just run it",
     apiTitle: "Bring your own API", apiIntro: "With your key the team stops acting and does the work. Add your own data and they read that too.", key: "Claude API key", keyHint: "Kept in this tab only and sent to your own server. It is gone when you reload.", connectIt: "Connect", connected: "Connected. The next job is real and uses your credits.", forget: "Disconnect", noServer: "There is no server behind this page. Download the template, run npm run dev, and connect your key there.",
     dataTitle: "Your data", dataIntro: "An address that answers with JSON or text. The lead decides who reads it. Put {q} where a search word goes.", name: "Name", url: "Address", about: "What is in it", aboutHint: "Orders of the last 30 days", header: "Header, if it needs one", secret: "Its value", add: "Test and add", testing: "Asking it", answers: "It answers:", remove: "Remove", notLocal: "On a public site, add your data in server.ts. The form only works on your own computer.",
     askedTitle: "Asked at the front desk", asked: [
       ["Can I see what an agent is doing?", "Yes, all of it. Ask the lead how it is going, or pick a name in the terminal to read every command they ran."],
-      ["What happens when one gets it wrong?", "Bờm sends it back, twice at most. The second time the task gets a bigger model. After that it lands on your list instead of being passed off as good."],
+      ["What happens when one gets it wrong?", "{review} sends it back, twice at most. The second time the task gets a bigger model. After that it lands on your list instead of being passed off as good."],
       ["Can I change my mind halfway?", "Yes. Say what should be different. The one who made it changes it, and the others carry on."],
       ["Do they ever act on their own?", "They read, write and draft. They cannot send, delete, post or buy anything."],
       ["Why six and not sixty?", "Jobs get slower when more people need to talk to each other. Small jobs get one agent, not six."],
     ],
-    hireTitle: "They can start on Monday", email: "Work email", first: "Their first job", firstHint: "Sort out the holiday calendar", sent: "Noted. This is a sample page, so nobody was hired. Connect the form to your own sign-up.", foot: "Anh Hai is listening", made: "A made-up company. The people were drawn by",
+    hireTitle: "They can start on Monday", email: "Work email", first: "Their first job", firstHint: "Sort out the holiday calendar", sent: "Noted. This is a sample page, so nobody was hired. Connect the form to your own sign-up.", foot: "{lead} is listening", made: "A made-up company. The people were drawn by",
   },
   colors: { "--ink": "#33364a", "--wall": "#d3cfe0", "--hot": "#e8803a", "--on-hot": "#1c1e2c", "--hot2": "#ffa15c", "--cool": "#4fd3b0", "--soft": "#ffffff", "--t0": "#1c1e2c", "--t1": "#14151f", "--t2": "#454965", "--t3": "#5a5e80", "--t4": "#c3c6dd", "--t5": "#2b2e44" },
 };
 
 const FEAST: ScriptedJob = {
-  ask: "Mở tiệc khao cả làng", plan: "Dạ bốn mâm việc. Tèo chờ Tí đếm khách, hai đứa Tủn làm luôn ạ.",
+  ask: "Mở tiệc khao cả làng", plan: "Dạ bốn mâm việc. {analyse} chờ {gather} đếm khách, {make1} với {make2} làm luôn ạ.",
   assumed: ["Tiệc vào rằm này, giờ Ngọ", "Ông trả tiền, không bắt làng góp"],
-  final: { type: "final", title: "Rằm này khao cả làng", summary: "312 khách, 52 mâm, giờ Ngọ ngày rằm. Thịt hai con lợn là vừa, chưa phải động đến trâu.\n\nÁp phích và sổ đăng ký đã khớp ngày giờ.", review: ["Bờm đòi một nắm xôi công soát sổ. Chưa ai dám duyệt chi.", "Lý trưởng đi một mình hay kéo cả họ? Sổ đinh không ghi."] },
+  final: { type: "final", title: "Rằm này khao cả làng", summary: "312 khách, 52 mâm, giờ Ngọ ngày rằm. Thịt hai con lợn là vừa, chưa phải động đến trâu.\n\nÁp phích và sổ đăng ký đã khớp ngày giờ.", review: ["{review} đòi một nắm xôi công soát sổ. Chưa ai dám duyệt chi.", "Lý trưởng đi một mình hay kéo cả họ? Sổ đinh không ghi."] },
   tasks: [
     { id: "khach", who: "gather", title: "Đếm khách trong làng", goal: "Có số người từng xóm, ghi rõ nguồn", doing: "Đếm cả trẻ con", file: "so-khach.md", type: "table", needs: [], seconds: 6, steps: ["doc so-dinh.txt", 'hoi "nhà bác Cả mấy người"', "dem tre-con --gap-doi", "ghi so-khach.md"],
       output: { type: "table", title: "Khách từng xóm", columns: ["Xóm", "Người"], rows: [["Đình", "96"], ["Chùa", "84"], ["Bến", "71"], ["Đồng", "61"]], note: "Nguồn: sổ đinh, trang 3. Tổng 312, chưa tính chó." } },
@@ -81,9 +81,8 @@ const FEAST: ScriptedJob = {
 };
 export const SAMPLES: ScriptedJob[] = [...JOBS, FEAST];
 
-const yard = person("review").name;
 const FARM: Look = {
-  grumbles: ["Đang làm mà!", "Ông thử làm xem", "Tay chứ có phải máy đâu", "Ơ, tôi là máy à?", "Giục nữa là nghỉ", "Từ từ thì khoai mới nhừ"], patience: 3, strike: ["Ông ơi...", "Đình công!"], thanks: ["Bờm cười", "Xôi!"],
+  grumbles: ["Đang làm mà!", "Ông thử làm xem", "Tay chứ có phải máy đâu", "Ơ, tôi là máy à?", "Giục nữa là nghỉ", "Từ từ thì khoai mới nhừ"], patience: 3, strike: ["Ông ơi...", "Đình công!"], thanks: ["{review} cười", "Xôi!"],
   id: "farm", name: "Phú Ông", brand: "Nhà Phú Ông", lang: "vi", jobs: [FEAST],
   hello: "Dạ con chào Phú Ông! Hôm nay ông muốn sai việc gì? Con chia cho chúng nó, ông cứ ngồi quạt.",
   words: {
@@ -92,8 +91,8 @@ const FARM: Look = {
       ...WORDS.vi,
       start: "Dạ! Con gọi chúng nó ra sân họp ngay.",
       off: (who, to) => (to ? `${who} về quê ăn giỗ. ${to} gánh thêm phần đó, đang lườm con.` : "Không còn đứa nào ở nhà, con đành xắn quần làm lấy."),
-      unchecked: `${yard} đi vắng. Hôm nay sai đâu ông chịu đó ạ.`,
-      back: (file, note, who) => `${yard} chê ${file}: “${note}”. ${who ?? "Con"} đang làm lại, mặt như đưa đám.`,
+      unchecked: `{review} đi vắng. Hôm nay sai đâu ông chịu đó ạ.`,
+      back: (file, note, who) => `{review} chê ${file}: “${note}”. ${who ?? "Con"} đang làm lại, mặt như đưa đám.`,
       board: (n) => (n > 1 ? "Ông gật đầu thì chúng nó mới làm. Đứa nào ăn cháo, đứa nào ăn thịt, ông chỉnh trên bảng ạ." : "Việc cỏn con này một đứa làm là xong. Ông gật nhé?"),
       go: "Dạ! Làm đi bay, ông đang nhìn kìa!",
       merging: "Đủ cả rồi. Con đang dọn chung lên một mâm.",
@@ -111,44 +110,44 @@ const FARM: Look = {
       cannot: "Dạ cái này con chịu. Chưa nối API nên con chỉ biết đổi màu, thay chữ và rút ngắn thôi ạ.",
       failed: (reason) => `Dạ hỏng rồi ông ơi: ${reason}`,
       strike: "Dạ, ông giục ba lần rồi. Chúng nó ngồi bệt xuống sân hết. Ông thưởng nắm xôi thì may ra.",
-      treated: "Mỗi đứa một nắm xôi. Bờm cười, cả sân làm lại.",
+      treated: "Mỗi đứa một nắm xôi. {review} cười, cả sân làm lại.",
     },
   },
-  said: { ok: "Dạ ông gật ạ?", good: "Ừ, được", notYet: "Bờm chẳng lấy", fixed: "Rồi đấy!", here: "Mời ông xơi", waiting: (who) => `Chờ ${who}, uống nước đã`, doing: (doing) => doing, checking: "Soi từng chữ", merging: "Dọn lên một mâm", changing: "Vừa sửa vừa lẩm bẩm", waits: (files) => `ngồi chờ ${files.join(" và ")}`, takes: (file) => `tự làm ${file}, nhà hết người`, up: (tier) => `được lên suất ${tier}`, fresh: "rửa mắt, coi như chưa thấy gì", result: "mâm cuối" },
+  said: { ok: "Dạ ông gật ạ?", good: "Ừ, được", notYet: "{review} chẳng lấy", fixed: "Rồi đấy!", here: "Mời ông xơi", waiting: (who) => `Chờ ${who}, uống nước đã`, doing: (doing) => doing, checking: "Soi từng chữ", merging: "Dọn lên một mâm", changing: "Vừa sửa vừa lẩm bẩm", waits: (files) => `ngồi chờ ${files.join(" và ")}`, takes: (file) => `tự làm ${file}, nhà hết người`, up: (tier) => `được lên suất ${tier}`, fresh: "rửa mắt, coi như chưa thấy gì", result: "mâm cuối" },
   tier: { haiku: "haiku, suất cháo", sonnet: "sonnet, suất cơm", opus: "opus, cơm có thịt" },
   people: {
     lead: { job: "Quản gia", body: "Nghe ông phán, chia việc, rồi dọn kết quả lên một mâm.", never: "Không tự khen việc mình làm" },
     gather: { job: "Đi hỏi", body: "Hỏi khắp làng, ghi rõ nghe từ ai. Không nghe được thì ghi là thiếu.", never: "Không đoán mò" },
     analyse: { job: "Gảy bàn tính", body: "Cộng, so, rồi nói thẳng nó nghĩa là gì.", never: "Không sửa sổ gốc" },
     make1: { job: "Làm", body: "Viết, vẽ, dựng. Lúc làm phải huýt sáo mới ra việc.", never: "Không sờ vào mâm cuối" },
-    make2: { job: "Cũng làm", body: "Y như Tủn 1, nhưng không chịu nhận là giống.", never: "Không viết vào giấy của Tủn 1" },
+    make2: { job: "Cũng làm", body: "Y như {make1}, nhưng không chịu nhận là giống.", never: "Không viết vào giấy của {make1}" },
     review: { job: "Chê", body: "Ba bò chín trâu không lấy, ao sâu cá mè cũng không. Việc phải đúng thì mới gật.", never: "Không sửa hộ ai" },
   },
   ui: {
     links: [["floor", "Sân nhà"], ["timesheet", "Sổ công"], ["staff", "Gia nhân"], ["api", "Nối API"], ["questions", "Hỏi đáp"]],
-    hire: "Rước cả nhà về", title: "Một Phú Ông, sáu đứa cãi", intro: "Ông chỉ việc phán. Anh Hai chia việc, cả nhà cùng làm, thằng Bờm soi hai lần mới cho qua.",
+    hire: "Rước cả nhà về", title: "Một Phú Ông, sáu đứa cãi", intro: "Ông chỉ việc phán. {lead} chia việc, cả nhà cùng làm, {review} soi hai lần mới cho qua.",
     chat: "hầu chuyện", scripted: "diễn thử", live: "AI thật", script: "diễn thử", connect: "nối API", room: "Sân nhà Phú Ông nhìn từ trên xuống. Sáu người đội nón đi lại giữa các thửa ruộng, chõng tre và chum nước. Phú Ông ngồi quạt, con trâu đứng nhai.",
     placeholder: "Ông phán đi ạ", busyPlaceholder: "Thử: đổi áp phích sang màu xanh", run: "Gật đầu", download: "Tải kết quả về", try: "Việc sai thử", all: "cả nhà", idle: "$ ngồi chờ ông phán", hurry: "Giục", treat: "Thưởng xôi",
-    board: "Bảng chia việc", papers: "Thành phẩm", head: ["", "Việc", "Ai", "Khẩu phần", "Chờ", "Xong khi"], check: "Bờm soi từng phần", checkGoal: "Con số, ngày giờ, tên người đều khớp", merge: "Dọn lên một mâm", mergeGoal: "Gộp đủ, không sót", last: "Bờm soi lại cả mâm", lastGoal: "Coi như chưa thấy bao giờ", assumed: "Con tự đoán", every: "từng phần",
-    empty: "Bảng chia việc sẽ hiện ở đây. Ông chưa gật thì chưa đứa nào động tay.", status: { todo: "", waiting: "ngồi chờ", doing: "đang làm", checking: "Bờm soi", fixing: "làm lại", done: "xong" }, reading: "Đang đọc đã", notStarted: "Chưa động tay", waitsFor: "Chờ", unchecked: "Chưa ai soi:", review: "Ông tự ngó lại giúp", result: "mâm cuối", open: "Mở", close: "Đóng",
+    board: "Bảng chia việc", papers: "Thành phẩm", head: ["", "Việc", "Ai", "Khẩu phần", "Chờ", "Xong khi"], check: "{review} soi từng phần", checkGoal: "Con số, ngày giờ, tên người đều khớp", merge: "Dọn lên một mâm", mergeGoal: "Gộp đủ, không sót", last: "{review} soi lại cả mâm", lastGoal: "Coi như chưa thấy bao giờ", assumed: "Con tự đoán", every: "từng phần",
+    empty: "Bảng chia việc sẽ hiện ở đây. Ông chưa gật thì chưa đứa nào động tay.", status: { todo: "", waiting: "ngồi chờ", doing: "đang làm", checking: "{review} soi", fixing: "làm lại", done: "xong" }, reading: "Đang đọc đã", notStarted: "Chưa động tay", waitsFor: "Chờ", unchecked: "Chưa ai soi:", review: "Ông tự ngó lại giúp", result: "mâm cuối", open: "Mở", close: "Đóng",
     sheetTitle: "Đứa nào làm, đứa nào ngồi", sheetIntro: "Sổ tự ghi trong lúc làm. Chỗ kẻ sọc là ngồi chờ đứa khác, không phải lười.", kinds: { plan: "Chia việc", work: "Làm", check: "Soi", fix: "Làm lại", wait: "Ngồi chờ" }, together: ["Cùng làm, đông nhất", "Tổng thời gian ngồi chờ", "Số lần bị chê"],
     liveNote: "AI thật: Claude đang làm việc. Đi lại trong sân là diễn thêm.", scriptNote: "Bản diễn thử, chưa gọi AI nào.",
-    staffTitle: "Nhà này ai cũng có việc không chịu làm", staffIntro: "Mỗi đứa một khẩu phần, tức là model. Không đứa nào được ăn ngon hơn quản gia. Đứa này về quê thì đứa khác gánh, riêng Bờm thì không ai thay.", model: "Khẩu phần", price: (read, write) => `$${read} đọc, $${write} viết mỗi triệu token`, off: "Cho về quê", back: "Gọi lên lại", neverOff: "Không được nghỉ", before: "Chia việc xong thì", askMe: "Chờ ông gật", justRun: "Cứ thế mà làm",
+    staffTitle: "Nhà này ai cũng có việc không chịu làm", rename: "Đặt tên khác cho", staffIntro: "Bấm vào tên để đặt tên khác. Mỗi đứa một khẩu phần, tức là model. Không đứa nào được ăn ngon hơn quản gia. Đứa này về quê thì đứa khác gánh, riêng {review} thì không ai thay.", model: "Khẩu phần", price: (read, write) => `$${read} đọc, $${write} viết mỗi triệu token`, off: "Cho về quê", back: "Gọi lên lại", neverOff: "Không được nghỉ", before: "Chia việc xong thì", askMe: "Chờ ông gật", justRun: "Cứ thế mà làm",
     apiTitle: "Nối API của ông vào", apiIntro: "Có key thì chúng nó thôi diễn, làm thật. Thêm dữ liệu của ông thì chúng nó đọc luôn.", key: "Claude API key", keyHint: "Chỉ nằm trong tab này và gửi tới máy chủ của ông. Tải lại trang là mất.", connectIt: "Nối", connected: "Nối được rồi. Việc sau là làm thật và tốn tiền của ông.", forget: "Ngắt", noServer: "Trang này không có máy chủ phía sau. Tải template về, chạy npm run dev rồi nối key ở đó.",
     dataTitle: "Dữ liệu nhà ông", dataIntro: "Một địa chỉ trả về JSON hoặc chữ. Quản gia tự chọn ai đọc. Đặt {q} vào chỗ điền từ cần tìm.", name: "Tên", url: "Địa chỉ", about: "Trong đó có gì", aboutHint: "Đơn hàng 30 ngày qua", header: "Header, nếu cần", secret: "Giá trị", add: "Thử rồi thêm", testing: "Đang hỏi", answers: "Nó trả lời:", remove: "Bỏ", notLocal: "Trên trang công khai thì thêm dữ liệu trong server.ts. Ô này chỉ chạy trên máy của ông.",
     askedTitle: "Khách qua cổng hay hỏi", asked: [
-      ["Phú Ông có việc gì để làm không?", "Có ạ: phán, gật, và quạt. Phán rõ thì chúng nó làm nhanh, phán mập mờ thì Anh Hai hỏi lại."],
-      ["Sao Bờm hay chê thế?", "Vì đó là việc của nó. Chê tối đa hai lần, lần hai thì cho đứa kia ăn suất ngon hơn. Vẫn sai thì ghi vào sổ để ông xem."],
+      ["Phú Ông có việc gì để làm không?", "Có ạ: phán, gật, và quạt. Phán rõ thì chúng nó làm nhanh, phán mập mờ thì {lead} hỏi lại."],
+      ["Sao {review} hay chê thế?", "Vì đó là việc của nó. Chê tối đa hai lần, lần hai thì cho đứa kia ăn suất ngon hơn. Vẫn sai thì ghi vào sổ để ông xem."],
       ["Giục nhiều có nhanh hơn không?", "Hai lần đầu thì có. Lần thứ ba chúng nó đình công."],
       ["Chúng nó có tự ý bán trâu không?", "Không. Chúng nó chỉ đọc và viết nháp, không gửi, xóa, đăng hay mua bán gì được."],
     ],
-    hireTitle: "Trả công bằng xôi", email: "Email", first: "Việc đầu tiên", firstHint: "Đếm lại đàn vịt", sent: "Con ghi rồi. Đây là trang mẫu nên chưa rước ai cả. Nối form này vào chỗ đăng ký của bạn nhé.", foot: "Bờm cười", made: "Chuyện bịa, dựa theo bài đồng dao Thằng Bờm. Hình người do",
+    hireTitle: "Trả công bằng xôi", email: "Email", first: "Việc đầu tiên", firstHint: "Đếm lại đàn vịt", sent: "Con ghi rồi. Đây là trang mẫu nên chưa rước ai cả. Nối form này vào chỗ đăng ký của bạn nhé.", foot: "{review} cười", made: "Chuyện bịa, dựa theo bài đồng dao Thằng Bờm. Hình người do",
   },
   colors: { "--ink": "#3d2114", "--wall": "#e6b94f", "--hot": "#c93a27", "--on-hot": "#ffffff", "--hot2": "#f0604a", "--cool": "#93b84a", "--soft": "#fff6dc", "--t0": "#2a1a12", "--t1": "#1f120c", "--t2": "#5d4030", "--t3": "#7d5a45", "--t4": "#e2cdb4", "--t5": "#432b1f" },
 };
 
 const SHIP: ScriptedJob = {
-  ask: "Ship app trước 9 giờ sáng", plan: "Bốn task. Tèo chờ log của Tí, hai Tủn code luôn.",
+  ask: "Ship app trước 9 giờ sáng", plan: "Bốn task. {analyse} chờ log của {gather}, {make1} và {make2} code luôn.",
   assumed: ["9 giờ sáng nay, không phải sáng mai", "“Gần xong” nghĩa là chưa bắt đầu"],
   final: { type: "final", title: "Sẵn sàng demo lúc 9 giờ", summary: "Trang đăng ký chạy được. Lỗi đăng nhập là do token hết hạn sau 5 phút, đã khoanh đúng chỗ.\n\nPoster và trang demo cùng ghi 9 giờ sáng thứ Sáu.", review: ["Deploy vào thứ Sáu. Bạn chắc chưa?", "Test xanh hết. Vì mới có ba cái test."] },
   tasks: [
@@ -175,11 +174,11 @@ const NIGHT: Look = {
     start: "Rõ. Để em chia task, sếp uống cà phê đi.", board: (n) => (n > 1 ? "Sếp duyệt thì tụi nó mới chạy. Đổi model ngay trên bảng nếu tiếc tiền." : "Việc này một agent là đủ. Chạy luôn nhé?"),
     go: "Chạy! Sếp hứa ngủ sớm đi.", merging: "Đủ rồi. Em đang merge, cầu trời không conflict.",
     ready: (left) => `Xong, trên máy em chạy ngon.${left ? ` Có ${left} chỗ sếp phải tự xem lại.` : ""}`,
-    back: (file, note, who) => `Bờm không approve ${file}: “${note}”. ${who ?? "Em"} đang sửa.`,
+    back: (file, note, who) => `{review} không approve ${file}: “${note}”. ${who ?? "Em"} đang sửa.`,
     passed: (who, file) => (who ? `Em báo ${who} rồi. “Bạn hoàn toàn đúng”, nó bảo thế.` : `Để em tự sửa ${file}.`),
-    strike: "Sếp quất hăng quá. Cả ruộng dính rate limit. Nạp token đi sếp.", treated: "Token về rồi. Cả ruộng sống lại.",
+    strike: "Sếp quất hăng quá. Cả ruộng dính rate limit rồi.", treated: "Token về rồi. Cả ruộng sống lại.",
     stopped: "Ctrl+C. Mọi người về luống.", hello: "Em đây. Sếp giao một câu là được, đổi ý giữa chừng cũng được, tụi em quen rồi.", me: "Em mà nghỉ thì ai merge?", nothing: "Không có gì đang chờ duyệt.", splitting: "Chờ em chia task đã.",
-    unchecked: "Bờm nghỉ. Đêm nay push thẳng lên main.", cannot: "Chưa nối API nên em chỉ biết đổi màu, thay chữ và rút ngắn thôi.",
+    unchecked: "{review} nghỉ. Đêm nay push thẳng lên main.", cannot: "Chưa nối API nên em chỉ biết đổi màu, thay chữ và rút ngắn thôi.",
     goes: (who, again) => `${who} đi ngủ.${again ? " Em chia lại task." : ""}`, comes: (who, again) => `${who} dậy rồi.${again ? " Em chia lại task." : ""}`,
     off: (who, to) => (to ? `${who} đang ngủ, ${to} ôm luôn phần đó.` : "Không còn ai thức, em tự làm."),
   } },
@@ -190,23 +189,23 @@ const NIGHT: Look = {
     gather: { job: "Đọc log", body: "Đọc hết tài liệu và dữ liệu, ghi rõ lấy ở đâu.", never: "Không bịa thư viện không tồn tại" },
     analyse: { job: "Tìm nguyên nhân", body: "So số, tính toán, rồi nói thẳng lỗi ở đâu.", never: "Không sửa số cho đẹp" },
     make1: { job: "Code", body: "Nhận một task, làm đúng một task.", never: "Không push lên main" },
-    make2: { job: "Cũng code", body: "Chạy song song với Tủn 1, khác file.", never: "Không sửa file của Tủn 1" },
+    make2: { job: "Cũng code", body: "Chạy song song với {make1}, khác file.", never: "Không sửa file của {make1}" },
     review: { job: "Review", body: "So từng phần với nguồn, rồi so cả bản merge. Chê tối đa hai lần.", never: "Không sửa hộ" },
   },
   ui: { ...FARM.ui,
     links: [["floor", "Ngoài ruộng"], ["timesheet", "Ai đang làm"], ["staff", "Vai và model"], ["api", "Nối API"], ["questions", "Hỏi đáp"]],
-    hire: "Thuê cả ruộng", title: "Dev và AI lúc 3 giờ sáng", intro: "Bạn cầm roi, sáu agent cày ruộng ngô. Bấm Quất là chạy một vòng, bấm vào ai là quất người đó. Hăng quá thì dính rate limit.",
+    hire: "Thuê cả ruộng", title: "Dev và AI lúc 3 giờ sáng", intro: "Giao một câu rồi ngồi xem. Ai đứng chơi, ai làm sai là bị quất. Hết token thì dev tự quẹt thẻ.",
     chat: "chat với", room: "Ruộng ngô ban đêm nhìn từ trên xuống. Một developer áo trắng cầm roi đứng giữa, sáu agent đầu màn hình làm việc quanh các luống ngô.",
     placeholder: "Đêm nay ship gì?", busyPlaceholder: "Thử: đổi poster sang màu xanh", run: "Duyệt, chạy đi", all: "tất cả", idle: "$ chờ sếp giao việc", hurry: "Quất", treat: "Nạp token",
     board: "Bảng task", papers: "File", head: ["", "Task", "Ai", "Model", "Chờ", "Đạt khi"], check: "Review từng phần", checkGoal: "Số, ngày, tên đều khớp nguồn", merge: "Merge", mergeGoal: "Đủ các phần, không sót", last: "Review bản merge", lastGoal: "Mắt mới, so với bản đã duyệt", assumed: "Tự giả định",
     empty: "Bảng task hiện ở đây. Bạn chưa duyệt thì chưa ai chạy.", status: { todo: "", waiting: "chờ", doing: "đang làm", checking: "đang review", fixing: "trả lại", done: "xong" }, reading: "Đang đọc", notStarted: "Chưa bắt đầu", unchecked: "Chưa ai review:", review: "Bạn tự xem lại", result: "bản merge",
     sheetTitle: "Ai cày, ai chờ", sheetIntro: "Tự ghi trong lúc chạy. Chỗ kẻ sọc là agent đang chờ agent khác.", kinds: { plan: "Chia task", work: "Làm", check: "Review", fix: "Sửa", wait: "Chờ" }, together: ["Chạy song song, nhiều nhất", "Tổng thời gian chờ nhau", "Số lần sửa lại"],
     liveNote: "AI thật: Claude đang làm việc. Cái roi thì vẫn chỉ để diễn.",
-    staffTitle: "Sáu agent, không ai được push main", staffIntro: "Chọn model cho từng vai, không ai dùng model lớn hơn tech lead. Cho ai đi ngủ thì người khác ôm việc, riêng Bờm thì không ai thay.", model: "Model", off: "Cho đi ngủ", back: "Gọi dậy", neverOff: "Không ngủ", before: "Khi bảng task xong", askMe: "Chờ mình duyệt", justRun: "Chạy luôn",
+    staffTitle: "Sáu agent, không ai được push main", rename: "Đổi tên", staffIntro: "Bấm vào tên để đổi, gọi là Claude, Codex hay gì cũng được. Chọn model cho từng vai, không ai dùng model lớn hơn tech lead. Cho ai đi ngủ thì người khác ôm việc, riêng {review} thì không ai thay.", model: "Model", off: "Cho đi ngủ", back: "Gọi dậy", neverOff: "Không ngủ", before: "Khi bảng task xong", askMe: "Chờ mình duyệt", justRun: "Chạy luôn",
     apiTitle: "Nối API của bạn", apiIntro: "Có key thì cả ruộng làm thật. Thêm dữ liệu của bạn thì chúng đọc luôn.", keyHint: "Chỉ nằm trong tab này và gửi tới máy chủ của bạn. Tải lại trang là mất.", connected: "Nối được rồi. Task sau là làm thật và tốn tiền của bạn.",
     dataTitle: "Dữ liệu của bạn", dataIntro: "Một địa chỉ trả về JSON hoặc chữ. Tech lead chọn ai đọc. Đặt {q} vào chỗ điền từ cần tìm.", notLocal: "Trên trang công khai thì thêm dữ liệu trong server.ts. Ô này chỉ chạy trên máy của bạn.",
     askedTitle: "Hỏi lúc 3 giờ sáng", asked: [
-      ["Quất nhiều có nhanh hơn không?", "Lúc đầu thì có. Hăng quá thì cả ruộng dính 429, phải nạp token."],
+      ["Dev quất theo tiêu chí nào?", "Ai bị trả bài thì quất trước, rồi tới ai đứng chờ, rồi tới ai lâu chưa bị quất. Bấm vào một agent thì dev chạy tới người đó."],
       ["Có agent nào bị đau không?", "Không. Roi chỉ nổ bên cạnh. Người đau là người trả tiền API."],
       ["Đang chạy mà đổi ý thì sao?", "Cứ nhắn. Ai làm phần đó thì sửa, những agent khác vẫn chạy tiếp."],
       ["Chúng có tự deploy không?", "Không. Chúng chỉ đọc và viết nháp, không gửi, xóa, đăng hay mua gì được."],

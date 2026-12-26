@@ -3,10 +3,9 @@ import { cn } from "@/lib/cn";
 import { STAFF, person, type Role } from "./staff";
 import type { Director } from "./director";
 import { drawFarm, drawHat, paintFarm } from "./farm";
-import { drawBang, drawDev, drawHead, drawWhip, paintNight } from "./night";
+import { COLUMN, dressDev, drawBang, drawDev, drawHead, drawWhip, lightNight, paintNight } from "./night";
 import { EDGE, H, SHEETS, T, W, deskList, paintFloor, pen, type Sheets } from "./world";
 
-const COLUMN = { right: 23, down: 24, up: 25, left: 26 };
 const load = (src: string) => new Promise<HTMLImageElement>((done, fail) => {
   const image = new Image();
   image.onload = () => done(image);
@@ -18,6 +17,8 @@ const load = (src: string) => new Promise<HTMLImageElement>((done, fail) => {
 export function Office({ director, follow, label, className }: { director: Director; follow: RefObject<Role | null>; label: string; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const shout = useRef<HTMLParagraphElement>(null);
+  const you = useRef<HTMLElement>(null);
   const tags = useRef<Partial<Record<Role, HTMLDivElement | null>>>({});
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function Office({ director, follow, label, className }: { director: Direc
     let seen = false;
     let sheets: Sheets | null = null;
     let floor: HTMLCanvasElement | null = null;
+    let dev: HTMLCanvasElement | null = null;
     let scale = 3;
     let camera = NaN;
     let watching: Role = "lead";
@@ -41,7 +43,8 @@ export function Office({ director, follow, label, className }: { director: Direc
     const size = () => {
       const dpr = Math.min(3, window.devicePixelRatio || 1);
       // Whole pixels only, or the drawing goes soft.
-      scale = Math.max(2, Math.floor(Math.min(host.clientWidth / (W * T), host.clientHeight / (H * T)) + 0.01));
+      // The field is shown close up and the camera runs after the developer.
+      scale = Math.max(2, Math.floor((night ? host.clientHeight / (H * T) : Math.min(host.clientWidth / (W * T), host.clientHeight / (H * T))) + 0.01));
       canvas.current!.width = Math.round(host.clientWidth * dpr);
       canvas.current!.height = Math.round(host.clientHeight * dpr);
       ink.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -67,9 +70,9 @@ export function Office({ director, follow, label, className }: { director: Direc
       else if (!active(watching)) watching = STAFF.find(({ id }) => active(id))?.id ?? watching;
       const eye = follow.current ?? watching;
       const actor = director.actor(eye);
-      const goal = actor.x + 0.5 - view / 2;
+      const goal = (night && !follow.current ? director.boss.x : actor.x) + 0.5 - view / 2;
       const want = whole ? (W - view) / 2 : drag ? drag.camera : Math.max(0, Math.min(W - view, goal));
-      camera = Number.isNaN(camera) || whole || director.still ? want : camera + (want - camera) * (1 - Math.exp(-delta * 5));
+      camera = Number.isNaN(camera) || whole || director.still ? want : camera + (want - camera) * (1 - Math.exp(-delta * (night ? 2.6 : 5)));
       const offX = Math.round(-camera * T * scale) + (hit ? (Math.floor(time / 30) % 2 ? 4 : -4) : 0);
       const offY = Math.round((host.clientHeight - H * T * scale) / 2);
 
@@ -80,6 +83,7 @@ export function Office({ director, follow, label, className }: { director: Direc
       ink.drawImage(floor, -EDGE * T, -EDGE * T);
       const put = pen(ink, sheets);
       if (farm) drawFarm(ink, time, director.still);
+      if (night) lightNight(ink, director.actors.filter((who) => who.busy && !who.hidden), director.boss, time);
 
       const things: { y: number; draw: () => void }[] = [];
       for (const [role, [x, y]] of scene === "office" ? deskList : []) {
@@ -90,14 +94,14 @@ export function Office({ director, follow, label, className }: { director: Direc
           if (who.busy && on) { ink.fillStyle = Math.floor(time / 130) % 3 ? "#8ff0ff" : "#ffffff"; ink.fillRect((x + 0.5) * T + 5 + (Math.floor(time / 90) % 5), (y - 0.45) * T + 5, 2, 1); }
         } });
       }
-      if (night) things.push({ y: director.boss.y + 0.1, draw: () => drawDev(ink, director.boss, swing) });
+      if (dev) things.push({ y: director.boss.y + 0.1, draw: () => drawDev(ink, dev!, director.boss, swing) });
       for (const who of director.actors) {
         if (who.hidden) continue;
         things.push({ y: who.y + 0.02, draw: () => {
           const foot = who.step ? 1 + (Math.floor(who.step) % 2) : 0;
           const jump = night && director.crack.to === who.id && swing > 0.42 && swing < 0.95 ? Math.sin(((swing - 0.42) / 0.53) * Math.PI) * 0.55 : 0;
           const lift = jump + (who.busy ? Math.floor(time / 180) % 2 / T : 0);
-          put("city", COLUMN[who.face], person(who.id).row + foot, who.x, who.y - 0.35 - lift);
+          put("city", 23 + COLUMN[who.face], person(who.id).row + foot, who.x, who.y - 0.35 - lift);
           if (farm) drawHat(ink, who.id === "lead", who.x, who.y - 0.42 - lift);
           if (night) drawHead(ink, person(who.id).ink, who.face, who.x, who.y - 0.42 - lift, Math.floor(time / 170 + who.x * 3) % 19 === 0);
           if (who.paper) {
@@ -132,11 +136,16 @@ export function Office({ director, follow, label, className }: { director: Direc
 
       ink.restore();
       if (night) {
-        const [x, y] = [offX + (director.boss.x + 0.5) * T * scale, offY + (director.boss.y + 1.02) * T * scale];
-        ink.font = '700 13px "M PLUS 1 Code", monospace';
-        ink.textAlign = "center";
-        ink.fillStyle = "#ffffff"; ink.fillRect(Math.round(x) - 17, Math.round(y), 34, 17);
-        ink.fillStyle = "#14101a"; ink.fillText("Bạn", Math.round(x), Math.round(y) + 13);
+        const [x, y] = [offX + (director.boss.x + 0.5) * T * scale, offY + (director.boss.y - 0.45) * T * scale];
+        const bubble = shout.current;
+        if (bubble) {
+          if (bubble.textContent !== director.bossSays) bubble.textContent = director.bossSays;
+          // The crack gets the stage to itself.
+          bubble.hidden = !director.bossSays || swing < 1;
+          you.current!.style.transform = `translate(${Math.round(x)}px, ${Math.round(offY + (director.boss.y + 0.7) * T * scale)}px) translateX(-50%)`;
+          const half = bubble.offsetWidth / 2;
+          bubble.style.transform = `translate(${Math.round(Math.min(host.clientWidth - half - 6, Math.max(half + 6, x)))}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+        }
       }
       if (night && director.crack.to) {
         const who = director.actor(director.crack.to);
@@ -147,7 +156,10 @@ export function Office({ director, follow, label, className }: { director: Direc
         const tag = tags.current[who.id];
         if (!tag) continue;
         const [bubble, bar, name, badge] = tag.children as unknown as HTMLElement[];
-        const text = who.say;
+        // Nobody talks over the crack.
+        const struck = night && swing < 1 && director.crack.to ? director.actor(director.crack.to) : null;
+        const hush = struck && Math.hypot(who.x - struck.x, who.y - struck.y) < 3;
+        const text = hush ? "" : who.say;
         tag.style.visibility = who.hidden ? "hidden" : "visible";
         if (who.hidden) continue;
         if (bubble.textContent !== text) bubble.textContent = text;
@@ -160,7 +172,7 @@ export function Office({ director, follow, label, className }: { director: Direc
         const inside = Math.min(host.clientWidth - half - 6, Math.max(half + 6, x));
         if (x < -30 || x > host.clientWidth + 30) tag.style.visibility = "hidden";
         tag.style.transform = `translate(${Math.round(inside)}px, ${Math.round(offY + (who.y - 0.42) * T * scale)}px)`;
-        badge.hidden = !who.mood || !!text || !!who.busy;
+        badge.hidden = !!hush || !who.mood || !!text || !!who.busy;
         badge.textContent = who.mood === "fixing" ? "!" : director.still ? "..." : ".".repeat(1 + (Math.floor(time / 400) % 3));
         badge.style.background = who.mood === "fixing" ? "#ff8d85" : "#ffdc5e";
         name.style.transform = `translate(${Math.round(x - inside)}px, ${Math.round(T * scale * 1.12)}px) translateX(-50%)`;
@@ -197,7 +209,7 @@ export function Office({ director, follow, label, className }: { director: Direc
     resize.observe(host);
     const watch = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
     watch.observe(host);
-    void Promise.all([load(SHEETS.city), load(SHEETS.rooms)]).then(([city, rooms]) => { if (live) { sheets = { city, rooms }; floor = farm ? paintFarm() : night ? paintNight() : paintFloor(sheets); } });
+    void Promise.all([load(SHEETS.city), load(SHEETS.rooms)]).then(([city, rooms]) => { if (live) { sheets = { city, rooms }; dev = night ? dressDev(city) : null; floor = farm ? paintFarm() : night ? paintNight() : paintFloor(sheets); } });
     frame = requestAnimationFrame(draw);
     return () => {
       live = false;
@@ -211,12 +223,13 @@ export function Office({ director, follow, label, className }: { director: Direc
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  }, [director, follow, director.look]);
+  }, [director, follow, director.look.id]);
 
   return (
     <div ref={box} className={cn("relative touch-pan-y overflow-hidden select-none", director.look.id === "night" && "cursor-crosshair", className)}>
       <canvas ref={canvas} role="img" aria-label={label} className="absolute inset-0 size-full" />
       <div aria-hidden className="pointer-events-none absolute inset-0">
+        {director.look.id === "night" ? <><b ref={you} className="absolute top-0 left-0 bg-[#ffe26b] px-1 text-[13px] leading-[1.25] font-semibold text-[#1c1e2c]">Dev</b><p ref={shout} hidden className="f6-say f6-shout absolute top-0 left-0 z-[3] w-max max-w-[13rem]" /></> : null}
         {STAFF.map(({ id }) => (
           <div key={id} ref={(node) => { tags.current[id] = node; }} className="absolute top-0 left-0" style={{ visibility: "hidden" }}>
             <p className="f6-say absolute bottom-0 w-max max-w-[13rem] -translate-x-1/2" />

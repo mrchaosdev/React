@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
-import { ArrowUp, Download, FastForward, Gift, Maximize2, Repeat, Volume2, VolumeX, X, Zap } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject, type CSSProperties } from "react";
+import { ArrowUp, Download, FastForward, Gift, Maximize2, Volume2, VolumeX, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { FINAL, type Director, type Line, type Plan, type Status, type View } from "./director";
 import type { Server } from "./live";
@@ -77,7 +77,7 @@ function Chat({ director, view, server, spin }: { director: Director; view: View
         return (
           <li key={task.id} className="flex gap-2 whitespace-nowrap">
             <span aria-hidden className="shrink-0 whitespace-pre" style={now === "doing" || now === "fixing" ? { color: person(plan.owner[task.id]).ink } : undefined}>{MARK[now] || `[${spin}]`}</span>
-            <span className="w-[7.5ch] shrink-0"><Name id={plan.owner[task.id]} /></span>
+            <span className="w-[var(--who)] shrink-0"><Name id={plan.owner[task.id]} /></span>
             <span className="min-w-0 truncate text-white">{task.title}</span>
             <span className="ml-auto shrink-0 pl-1">{ui.status[now]}</span>
           </li>
@@ -122,7 +122,7 @@ function Entry({ line, sentBack }: { line: Line; sentBack: string }) {
   const { kind, who, to, text } = line;
   const [command, ...rest] = text.split(" ");
   return (
-    <p className="grid grid-cols-[7.5ch_minmax(0,1fr)] gap-x-2">
+    <p className="grid grid-cols-[var(--who)_minmax(0,1fr)] gap-x-2">
       <Name id={who} />
       {kind === "run" ? <span>$ <span className="text-white">{command}</span> {rest.join(" ")}</span>
         : kind === "pass" ? <span>-&gt; <Name id={to!} /> {text}</span>
@@ -153,7 +153,7 @@ function Shell({ director, view, followed, onWatch, spin }: { director: Director
         <ul className="shrink-0 border-t-2 border-[var(--t2)] px-3.5 py-2 text-[15px]">
           {working.map((actor) => (
             <li key={actor.id} className="flex items-center gap-2 whitespace-nowrap">
-              <span aria-hidden className="whitespace-pre" style={{ color: person(actor.id).ink }}>{spin}</span><span className="w-[7.5ch] shrink-0"><Name id={actor.id} /></span>
+              <span aria-hidden className="whitespace-pre" style={{ color: person(actor.id).ink }}>{spin}</span><span className="w-[var(--who)] shrink-0"><Name id={actor.id} /></span>
               <span className="min-w-0 truncate">{actor.busy}</span>
               <span className="ml-auto block h-2 w-16 shrink-0 bg-[var(--t2)]"><i className="block h-full origin-left" style={{ background: person(actor.id).ink, transform: `scaleX(${actor.done})` }} /></span>
             </li>
@@ -295,7 +295,6 @@ export function Terminal({ director, view, server, followed, follow, onWatch }: 
   const [beat, setBeat] = useState(0);
   const [fast, setFast] = useState(false);
   const [sound, setSound] = useState(true);
-  const [tireless, setTireless] = useState(false);
   const { ui, id } = view.look;
   // Drafts and progress live in the director; look at them eight times a second.
   useEffect(() => {
@@ -307,18 +306,18 @@ export function Terminal({ director, view, server, followed, follow, onWatch }: 
   const over = "absolute top-2 bg-[var(--t0)] hover:text-white";
 
   return (
-    <div className="f6-term grid border-y-[3px] border-[var(--ink)] xl:h-[47rem] xl:grid-cols-[25rem_minmax(0,1fr)] min-[112rem]:h-[55rem] min-[112rem]:grid-cols-[28rem_minmax(0,1fr)]">
+    <div className={cn("f6-term grid border-y-[3px] border-[var(--ink)] xl:grid-cols-[25rem_minmax(0,1fr)] min-[112rem]:h-[55rem] min-[112rem]:grid-cols-[28rem_minmax(0,1fr)]", id === "night" ? "xl:h-[54rem]" : "xl:h-[47rem]")} style={{ "--who": `${Math.max(7, ...STAFF.map(({ name }) => name.length)) + 0.5}ch` } as CSSProperties}>
       <Chat director={director} view={view} server={server} spin={spin} />
       <div className="flex min-h-0 min-w-0 flex-col border-t-2 border-[var(--t2)] xl:border-t-0">
-        <div className="flex shrink-0 flex-col md:h-[18rem] md:flex-row min-[112rem]:h-[27rem]">
-          <div className="relative shrink-0 md:w-[min(36rem,60%)] min-[112rem]:w-[54rem]">
-            <Office director={director} follow={follow} className="h-[18rem] md:h-full" label={ui.room} />
-            {id !== "office" ? (
-              <div className="absolute top-2 right-2 left-2 flex flex-wrap gap-2">
-                <button type="button" disabled={view.striking} onClick={() => director.hurry()} className="flex items-center gap-1.5 bg-[var(--t0)] px-3 py-1.5 font-semibold text-white enabled:hover:bg-[var(--hot)] enabled:hover:text-[var(--on-hot)] disabled:opacity-60">{id === "night" ? <Zap size={17} /> : <FastForward size={17} />}{ui.hurry}</button>
+        <div className={cn("flex shrink-0 flex-col md:flex-row min-[112rem]:h-[27rem]", id === "night" ? "md:h-[27rem]" : "md:h-[18rem]")}>
+          <div className={cn("relative shrink-0 min-[112rem]:w-[54rem]", id === "night" ? "md:w-[64%]" : "md:w-[min(36rem,60%)]")}>
+            <Office director={director} follow={follow} className={id === "night" ? "h-[27rem] md:h-full" : "h-[18rem] md:h-full"} label={ui.room} />
+            {id === "night" ? (
+              <button type="button" aria-pressed={!sound} aria-label="Tắt tiếng" title="Tắt tiếng" onClick={() => { director.sound = !sound; setSound(!sound); }} className={cn(over, "right-2 grid size-9 place-items-center text-white/80")}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
+            ) : id === "farm" ? (
+              <div className="absolute top-2 left-2 flex gap-2">
+                <button type="button" disabled={view.striking} onClick={() => director.hurry()} className="flex items-center gap-1.5 bg-[var(--t0)] px-3 py-1.5 font-semibold text-white enabled:hover:bg-[var(--hot)] disabled:opacity-60"><FastForward size={17} />{ui.hurry}</button>
                 <button type="button" onClick={() => director.treat()} className={cn("flex items-center gap-1.5 px-3 py-1.5 font-semibold", view.striking ? "bg-[#f2c94c] text-[#2a1a12]" : "bg-[var(--t0)] text-white hover:bg-[#f2c94c] hover:text-[#2a1a12]")}><Gift size={17} />{ui.treat}</button>
-                {id === "night" ? <button type="button" aria-pressed={tireless} onClick={() => { director.tireless = !tireless; setTireless(!tireless); }} className="flex items-center gap-1.5 bg-[var(--t0)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--t5)] aria-pressed:bg-[var(--hot)] aria-pressed:text-[var(--on-hot)]"><Repeat size={17} />Tự quất</button> : null}
-                {id === "night" ? <button type="button" aria-pressed={!sound} aria-label="Tắt tiếng" title="Tắt tiếng" onClick={() => { director.sound = !sound; setSound(!sound); }} className="grid w-9 place-items-center bg-[var(--t0)] text-white hover:bg-[var(--t5)]">{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button> : null}
               </div>
             ) : <button type="button" aria-pressed={fast} aria-label={ui.hurry} title={ui.hurry} onClick={() => { director.rate = fast ? 1 : 3; setFast(!fast); }} className={cn(over, "right-2 grid size-10 place-items-center aria-pressed:bg-[var(--cool)] aria-pressed:text-[#1c1e2c]")}><FastForward size={18} /></button>}
           </div>

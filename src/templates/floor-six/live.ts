@@ -1,5 +1,6 @@
 import type { Crew, Verdict } from "./crew";
 import type { Final, Job } from "./jobs";
+import { names } from "./staff";
 import { isColor, readPartial, type Draft, type Output } from "./outputs";
 
 const URL = "/api/floor-six";
@@ -39,7 +40,7 @@ type Event<T> = { text?: string; reset?: true; step?: string; done?: T; error?: 
 
 /** One question to the server. The answer arrives as lines of JSON: drafts first, then the result. */
 async function ask<T>(body: Record<string, unknown>, signal: AbortSignal, onDraft?: (text: string) => void, onStep?: (command: string) => void): Promise<T> {
-  const response = await fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, key: connection.key || undefined, sources: connection.sources }), signal });
+  const response = await fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, key: connection.key || undefined, sources: connection.sources, names: names() }), signal });
   if (!response.ok || !response.body) throw new Error(((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? `The server answered ${response.status}.`);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";

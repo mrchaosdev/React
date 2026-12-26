@@ -30,7 +30,7 @@ const block = (x: number, y: number) => blocked.add(`${x},${y}`);
 for (const [x, y] of Object.values(DESKS)) { block(x, y); block(x + 1, y); }
 for (let x = 8; x <= 10; x++) for (const y of [3, 4]) block(x, y);
 
-const open = (x: number, y: number) => y >= 2 && y <= 7 && x >= 0 && x < W && !blocked.has(`${x},${y}`);
+export const open = (x: number, y: number) => y >= 2 && y <= 7 && x >= 0 && x < W && !blocked.has(`${x},${y}`);
 
 /** Shortest way round the furniture. */
 export function route(from: Spot, to: Spot): Spot[] {

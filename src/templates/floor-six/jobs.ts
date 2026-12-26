@@ -36,7 +36,7 @@ export type ScriptedJob = Omit<Job, "lang" | "tasks"> & { tasks: Scripted[]; fin
 
 export const JOBS: ScriptedJob[] = [
   {
-    ask: "Open my bakery on Saturday", plan: "Four parts. Tèo waits for Tí, the two Tủns can start now.",
+    ask: "Open my bakery on Saturday", plan: "Four parts. {analyse} waits for {gather}, {make1} and {make2} can start now.",
     assumed: ["Doors open at 8 in the morning", "The shop is at 22 Sample Street"],
     final: { type: "final", title: "Ready for Saturday", summary: "Doors open at 8. The rush is from 9 to 11, so have most of the bread out by then.\n\nThe poster and the order page say the same day and the same time.", review: ["The count in street.md is for one Saturday. Is that a normal week?", "Prices in order.html come from menu.json. Are they still right?"] },
     tasks: [
@@ -51,7 +51,7 @@ export const JOBS: ScriptedJob[] = [
     ],
   },
   {
-    ask: "Find out why sign-ups fell", plan: "Numbers and complaints first. Then the two Tủns.",
+    ask: "Find out why sign-ups fell", plan: "Numbers and complaints first. Then {make1} and {make2}.",
     assumed: ["“Fell” means the last seven days", "A sign-up counts once the account exists"],
     final: { type: "final", title: "Why sign-ups fell", summary: "The release on the 4th hid the sign-up button behind the phone keyboard. Phone sign-ups went from 204 to 118. Desktop stayed level.\n\nMove the button back and watch the phone line for two days.", review: ["Was anything else released on the 4th? It is not in the data."] },
     tasks: [
@@ -66,7 +66,7 @@ export const JOBS: ScriptedJob[] = [
     ],
   },
   {
-    ask: "Move the team to a new office", plan: "Tí finds three places. Tèo works out what to unplug first.",
+    ask: "Move the team to a new office", plan: "{gather} finds three places. {analyse} works out what to unplug first.",
     assumed: ["32 people, one desk each", "The move is over one weekend"],
     final: { type: "final", title: "The move to Dock 5", summary: "Dock 5 has exactly 32 desks for $3,800 a month. Old Bank is cheaper, but wants 11 months’ notice.\n\nThe server goes off last on Friday at 18:00. Everyone starts there on Monday at 8:00.", review: ["The email names Dock 5. Send it only after the lease is signed."] },
     tasks: [
@@ -86,8 +86,8 @@ type Part = { when: RegExp } & Omit<Scripted, "title" | "goal" | "output"> & Rec
 const PARTS: Part[] = [
   { when: /./, id: "facts", file: "facts.md", type: "table", needs: [], steps: ["read request.txt", "list open questions", "write facts.md"], who: "gather", title: { en: "What to find out", vi: "Những gì cần tìm hiểu" }, goal: { en: "Every open question is listed", vi: "Không sót câu hỏi nào" }, doing: "Reading up", seconds: 5,
     output: (_, lang) => (lang === "vi"
-      ? { type: "table", title: "Cần tìm hiểu", columns: ["Câu hỏi", "Trả lời"], rows: [["Làm cho ai?", "Chưa rõ"], ["Khi nào cần?", "Chưa rõ"], ["Ngân sách?", "Chưa rõ"]], note: "Đây là bản demo chạy theo kịch bản. Nối API của bạn để Tí đi tìm câu trả lời." }
-      : { type: "table", title: "Still to find out", columns: ["Question", "Answer"], rows: [["Who is it for?", "Not known"], ["By when?", "Not known"], ["What may it cost?", "Not known"]], note: "This is the scripted demo. Connect your API and Tí looks for the answers." }) },
+      ? { type: "table", title: "Cần tìm hiểu", columns: ["Câu hỏi", "Trả lời"], rows: [["Làm cho ai?", "Chưa rõ"], ["Khi nào cần?", "Chưa rõ"], ["Ngân sách?", "Chưa rõ"]], note: "Đây là bản demo chạy theo kịch bản. Nối API của bạn để {gather} đi tìm câu trả lời." }
+      : { type: "table", title: "Still to find out", columns: ["Question", "Answer"], rows: [["Who is it for?", "Not known"], ["By when?", "Not known"], ["What may it cost?", "Not known"]], note: "This is the scripted demo. Connect your API and {gather} looks for the answers." }) },
   { when: /design|logo|poster|slide|deck|brand|draw|picture|photo|wedding|party|menu|site|page|app|shop|store|launch|thiết kế|áp phích|tờ rơi|tiệc|cưới|quán|cửa hàng|trang|khai trương|ra mắt/i, id: "poster", file: "poster.svg", type: "poster", needs: [], steps: ["read request.txt", "draw 3 versions", "delete 2 of them", "write poster.svg"], who: "make1", title: { en: "A first poster", vi: "Bản poster đầu tiên" }, goal: { en: "Readable from across the street", vi: "Đứng bên kia đường vẫn đọc được" }, doing: "Drawing three", seconds: 7,
     output: (ask, lang) => ({ type: "poster", headline: ask, lines: lang === "vi" ? ["Bản nháp số 3"] : ["Draft, version 3"], picture: "star", background: "#4fd3b0" }), slip: { note: "This is version 2", wrong: "2\"", right: "3\"" } },
   { when: /code|bug|fix|site|page|app|shop|store|data|number|report|sheet|script|test|build|automate|web|trang|ứng dụng|số liệu|báo cáo|cửa hàng|quán|lỗi|bán/i, id: "page", file: "page.html", type: "page", needs: [], steps: ["read request.txt", "write page.html", "run tests"], who: "make2", title: { en: "A page that works", vi: "Một trang chạy được" }, goal: { en: "The button does something", vi: "Bấm nút là chạy" }, doing: "Running tests", seconds: 6,
@@ -95,7 +95,7 @@ const PARTS: Part[] = [
       ? { type: "page", title: ask, intro: "Trang mẫu. Thay các mục dưới đây bằng của bạn.", items: [{ name: "Mục thứ nhất", price: 5 }, { name: "Mục thứ hai", price: 8 }], button: "Gửi", color: "#3f4fb8" }
       : { type: "page", title: ask, intro: "A sample page. Swap these for your own.", items: [{ name: "First thing", price: 5 }, { name: "Second thing", price: 8 }], button: "Send", color: "#3f4fb8" }) },
   { when: /./, id: "summary", file: "summary.md", type: "text", needs: ["facts"], steps: ["read facts.md", "write summary.md", "cut it in half"], who: "analyse", title: { en: "What we can say so far", vi: "Rút ra được gì" }, goal: { en: "Says nothing facts.md does not", vi: "Không nói quá những gì có trong facts.md" }, doing: "Cutting it in half", seconds: 5,
-    output: (ask, lang) => ({ type: "text", title: ask, body: lang === "vi" ? "Tí còn ba câu hỏi chưa có trả lời, nên chưa có gì để hứa.\n\nBản demo này không gọi AI. Khi nối API, Tèo sẽ phân tích ở đây." : "Tí has three open questions, so there is nothing to promise yet.\n\nThis demo does not call an AI. Connect your API and this is where Tèo works." }) },
+    output: (ask, lang) => ({ type: "text", title: ask, body: lang === "vi" ? "{gather} còn ba câu hỏi chưa có trả lời, nên chưa có gì để hứa.\n\nBản demo này không gọi AI. Khi nối API, {analyse} sẽ phân tích ở đây." : "{gather} has three open questions, so there is nothing to promise yet.\n\nThis demo does not call an AI. Connect your API and this is where {analyse} works." }) },
 ];
 
 /** Splits any request by the words in it. With nothing to go on, everybody gets a part. */
@@ -104,7 +104,7 @@ export function scriptedJob(ask: string, lang: Lang, samples: ScriptedJob[] = JO
   if (sample) return { ...sample, lang: /[à-ỹđ]/i.test(sample.ask) ? "vi" : lang };
   const picked = PARTS.filter((part) => part.when.test(ask));
   const parts = picked.length > 2 ? picked : PARTS;
-  const plan = lang === "vi" ? `${parts.length} phần. Tèo chờ Tí, còn lại làm luôn.` : `${["", "", "", "Three", "Four"][parts.length]} parts. Tèo waits for Tí, the rest can start.`;
+  const plan = lang === "vi" ? `${parts.length} phần. {analyse} chờ {gather}, còn lại làm luôn.` : `${["", "", "", "Three", "Four"][parts.length]} parts. {analyse} waits for {gather}, the rest can start.`;
   const vi = lang === "vi";
   return { ask, lang, plan,
     assumed: [vi ? "Chưa có ngân sách và ngày hẹn, nên chỉ làm bản nháp" : "No budget and no date yet, so everything is a draft"],

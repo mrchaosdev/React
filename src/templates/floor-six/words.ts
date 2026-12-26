@@ -1,7 +1,5 @@
 import type { Lang } from "./jobs";
-import { person, type Tier } from "./staff";
-
-const checker = person("review").name;
+import { mentioned, type Role, type Tier } from "./staff";
 
 /** No accents needed: “sao roi” counts too. */
 export const langOf = (text: string): Lang =>
@@ -15,8 +13,8 @@ export const WORDS: Record<Lang, Words> = {
   en: {
     start: "On it. Making the task board.",
     off: (who: string, to: string | null) => (to ? `${who} is off, so ${to} takes that part.` : `${who} is off and nobody is left, so I do that part myself.`),
-    unchecked: `${checker} is off, so nobody checks it today.`,
-    back: (file: string, note: string, who: string | null) => `${checker} sent back ${file}: ${low(note).replace(/\.$/, "")}. ${who ? `${who} is` : "I am"} fixing it.`,
+    unchecked: `{review} is off, so nobody checks it today.`,
+    back: (file: string, note: string, who: string | null) => `{review} sent back ${file}: ${low(note).replace(/\.$/, "")}. ${who ? `${who} is` : "I am"} fixing it.`,
     board: (n: number) => (n > 1 ? "Nobody starts until you say yes. You can change the models on the board." : "This is small enough for one of us. Shall we start?"),
     go: "Go. I will bring you the result.",
     merging: "Everything is in. I am putting it together.",
@@ -36,6 +34,8 @@ export const WORDS: Record<Lang, Words> = {
     already: (who: string, off: boolean) => `${who} is already ${off ? "off" : "in"}.`,
     goes: (who: string, again: boolean) => `${who} has the day off.${again ? " I make a new board without them." : ""}`,
     comes: (who: string, again: boolean) => `${who} is back.${again ? " I make a new board." : ""}`,
+    renamed: (old, name) => `${old} goes by ${name} from now on.`,
+    taken: (name) => `We already have a ${name}. Pick another name.`,
     splitting: "One second, I am still splitting it up.",
     cannot: "I run from a script here. I can change a colour, swap one word for another or make a text shorter. With your API connected, ask for anything.",
     report: (done: number, all: number, busy: string[], waits: [string, string][]) =>
@@ -45,8 +45,8 @@ export const WORDS: Record<Lang, Words> = {
   vi: {
     start: "Nhận việc. Để mình lên bảng task.",
     off: (who, to) => (to ? `${who} nghỉ nên ${to} làm phần đó.` : `${who} nghỉ mà không còn ai, nên phần đó mình tự làm.`),
-    unchecked: `${checker} nghỉ nên hôm nay không ai soát lại.`,
-    back: (file, note, who) => `${checker} trả lại ${file}: “${note}”. ${who ?? "Mình"} đang sửa.`,
+    unchecked: `{review} nghỉ nên hôm nay không ai soát lại.`,
+    back: (file, note, who) => `{review} trả lại ${file}: “${note}”. ${who ?? "Mình"} đang sửa.`,
     board: (n) => (n > 1 ? "Bạn duyệt thì mọi người mới bắt đầu. Đổi model ngay trên bảng cũng được." : "Việc này nhỏ, một người làm là đủ. Làm luôn nhé?"),
     go: "Chạy. Xong mình mang kết quả tới.",
     merging: "Đủ các phần rồi. Mình đang gộp lại.",
@@ -66,6 +66,8 @@ export const WORDS: Record<Lang, Words> = {
     already: (who, off) => `${who} ${off ? "đang nghỉ rồi" : "đang ở đây rồi"}.`,
     goes: (who, again) => `${who} nghỉ hôm nay.${again ? " Mình lên lại bảng, thiếu một người." : ""}`,
     comes: (who, again) => `${who} đi làm lại rồi.${again ? " Mình lên lại bảng nhé." : ""}`,
+    renamed: (old, name) => `Từ giờ ${old} tên là ${name}.`,
+    taken: (name) => `Có người tên ${name} rồi, chọn tên khác nhé.`,
     splitting: "Chờ chút, mình đang chia việc.",
     cannot: "Ở đây mình chạy theo kịch bản: đổi được màu, thay từ này bằng từ khác, hoặc rút ngắn bài viết. Nối API vào thì muốn sửa gì cũng được.",
     report: (done, all, busy, waits) =>
@@ -75,6 +77,7 @@ export const WORDS: Record<Lang, Words> = {
 };
 
 export type Words = {
+  renamed: (old: string, name: string) => string; taken: (name: string) => string;
   start: string; unchecked: string; go: string; merging: string; nothing: string; keep: string; fine: string; stopped: string; hello: string; me: string; splitting: string; cannot: string;
   off: (who: string, to: string | null) => string; back: (file: string, note: string, who: string | null) => string; board: (n: number) => string; ready: (left: number) => string;
   models: (tier: string) => string; raised: (who: string, tier: string) => string; stuck: (file: string) => string;
@@ -106,3 +109,9 @@ export function tierOf(text: string): Tier | null {
 }
 /** Said in the request itself: no need to show the board first. */
 export const skipsBoard = (text: string) => /\b(just run it|run it now|chay luon)\b|chạy luôn/i.test(text);
+/** “Rename Tí to Scout”, “đổi tên Tí thành Claude”. Only when it starts with exactly somebody’s name; anything else is about the work. */
+export function renameOf(text: string): { id: Role; name: string } | null {
+  const [, old, name] = /^\s*(?:rename|call|đổi tên|doi ten|đổi|gọi)\s+(.+?)\s+(?:to|as|thành|thanh|sang|là)\s+["“]?(.+?)["”]?[.!]?\s*$/iu.exec(text) ?? [];
+  const who = old && mentioned(old).find((item) => item.name.toLowerCase() === old.normalize("NFC").toLowerCase());
+  return who ? { id: who.id, name } : null;
+}

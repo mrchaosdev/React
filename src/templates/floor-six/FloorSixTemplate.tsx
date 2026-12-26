@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Menu, Plus, X } from "lucide-react";
+import { Menu, Pencil, Plus, X } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { TemplatePage } from "../shared/TemplatePage";
@@ -9,7 +9,7 @@ import { Connect } from "./Connect";
 import { LOOKS } from "./looks";
 import { liveCrew, liveReady, type Server } from "./live";
 import { Terminal } from "./Terminal";
-import { PRICE, STAFF, TIERS, type Role, type Tier } from "./staff";
+import { NAME_LENGTH, PRICE, STAFF, TIERS, type Role, type Tier } from "./staff";
 
 const PAINT = { plan: "var(--ink)", work: "var(--hot)", check: "#7f86d9", fix: "#8f2f4d", wait: "repeating-linear-gradient(135deg, #fff 0 4px, #a3a6bd 4px 7px)" } as const;
 
@@ -18,6 +18,7 @@ const CSS = `
 .f6-big{font-family:"Handjet",sans-serif;font-weight:650;line-height:.9;text-wrap:balance}
 .f6-say{font-family:"M PLUS 1 Code",monospace;font-weight:700;font-size:15px;line-height:1.25;text-align:center;color:var(--ink);background:#fff;border:3px solid var(--ink);padding:5px 9px 6px;margin-bottom:9px}
 .f6-say::after{content:"";position:absolute;left:calc(50% - 5px);top:100%;width:9px;height:9px;background:#fff;border:3px solid var(--ink);border-width:0 3px 3px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.f6-shout{background:#ffe26b}.f6-shout::after{background:#ffe26b}
 .f6-say[hidden]{display:none}.f6 span[hidden]{display:none}
 .f6-key{border:3px solid var(--ink);background:var(--hot);color:var(--on-hot);font-weight:600;box-shadow:0 5px 0 var(--ink);transition:translate .08s,box-shadow .08s,background-color .15s}
 .f6-key:hover{background:var(--hot2)}
@@ -68,7 +69,7 @@ export function FloorSixTemplate() {
 
   const looks = (
     <div role="group" aria-label="Look" className="flex w-fit border-[3px] border-[var(--ink)] bg-white font-semibold whitespace-nowrap">
-      {Object.values(LOOKS).map((item) => <button key={item.id} type="button" aria-pressed={look === item} onClick={() => director.setLook(item)} className="px-3 py-1 hover:bg-[var(--cool)] aria-pressed:bg-[var(--ink)] aria-pressed:text-white">{item.name}</button>)}
+      {Object.values(LOOKS).map((item) => <button key={item.id} type="button" aria-pressed={look.id === item.id} onClick={() => director.setLook(item)} className="px-3 py-1 hover:bg-[var(--cool)] aria-pressed:bg-[var(--ink)] aria-pressed:text-white">{item.name}</button>)}
     </div>
   );
 
@@ -117,9 +118,9 @@ export function FloorSixTemplate() {
               const off = away.includes(id);
               const { job, body, never } = people[id];
               return (
-                <li key={id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 border-b-2 border-[var(--ink)]/40 py-3.5 md:grid-cols-[4rem_9rem_minmax(0,1fr)_16rem_10rem]">
+                <li key={id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 border-b-2 border-[var(--ink)]/40 py-3.5 md:grid-cols-[4rem_13rem_minmax(0,1fr)_16rem_10rem]">
                   <Portrait id={id} size={4} off={off} />
-                  <div><h3 className="f6-big text-4xl">{name}</h3><p className="font-semibold">{job}</p></div>
+                  <div><Rename key={name} name={name} label={ui.rename} taken={look.words[look.lang].taken} onRename={(next) => director.rename(id, next)} /><p className="font-semibold">{job}</p></div>
                   <p className="order-last col-span-3 max-w-[56ch] leading-snug md:order-none md:col-span-1">{body} <b className="font-semibold">{never}.</b></p>
                   <label className="order-last col-span-3 text-base md:order-none md:col-span-1">
                     <span className="sr-only">{ui.model}, {name}</span>
@@ -181,6 +182,31 @@ export function FloorSixTemplate() {
   );
 }
 
+/** A name you can type over. Enter or leaving the field keeps it, Escape does not, and an empty one brings the first name back. */
+function Rename({ name, label, taken, onRename }: { name: string; label: string; taken: (name: string) => string; onRename: (name: string) => boolean }) {
+  const [typed, setTyped] = useState(name);
+  const [problem, setProblem] = useState("");
+  const drop = useRef(false);
+  const keep = () => {
+    if (drop.current || typed === name) { drop.current = false; setTyped(name); return setProblem(""); }
+    if (!onRename(typed)) { setProblem(taken(typed.trim())); return setTyped(name); }
+    setProblem("");
+    // Cleaned up to the name it already was: nothing re-renders, so show it again.
+    setTyped(name);
+  };
+  return (
+    <h3>
+      <span className="sr-only">{name}</span>
+      <label className="group flex w-full max-w-[13rem] cursor-text items-center gap-2 border-b-[3px] border-dashed border-[var(--ink)]/40 focus-within:border-solid focus-within:border-[var(--ink)] hover:border-[var(--ink)]">
+        <input aria-label={`${label} ${name}`} value={typed} maxLength={NAME_LENGTH} spellCheck={false} autoComplete="off" onChange={(event) => { setTyped(event.target.value); setProblem(""); }} onBlur={keep}
+          onKeyDown={(event) => { if (event.key === "Escape") drop.current = true; if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur(); }} className="f6-big w-full min-w-0 bg-transparent py-0.5 text-4xl" />
+        <Pencil size={18} aria-hidden className="shrink-0" />
+      </label>
+      <span role="status" className="block text-base font-normal">{problem}</span>
+    </h3>
+  );
+}
+
 /** How well they worked together, counted from the bars. */
 function Together({ view }: { view: View }) {
   const busy = view.bars.filter((bar) => bar.kind !== "wait" && bar.to !== null);
@@ -216,7 +242,7 @@ function Timesheet({ view }: { view: View }) {
       <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">{(Object.keys(PAINT) as (keyof typeof PAINT)[]).map((kind) => <li key={kind} className="flex items-center gap-2"><i className="size-4 border-2 border-[var(--ink)]" style={{ background: PAINT[kind] }} />{ui.kinds[kind]}</li>)}</ul>
       <div className="mt-5 border-[3px] border-[var(--ink)] bg-white">
         {STAFF.map(({ id, name }) => (
-          <div key={id} className="grid grid-cols-[5rem_1fr] items-center border-b-2 border-[var(--ink)]/20 last:border-0 sm:grid-cols-[6rem_1fr]">
+          <div key={id} className="grid items-center border-b-2 border-[var(--ink)]/20 last:border-0" style={{ gridTemplateColumns: `${Math.max(5.4, 1.6 + 0.66 * Math.max(...STAFF.map((item) => item.name.length)))}rem 1fr` }}>
             <span className="px-3 font-semibold whitespace-nowrap">{name}</span>
             <div className="relative h-12 border-l-2 border-[var(--ink)]/20">
               {view.bars.filter((bar) => bar.who === id).map((bar) => (

@@ -1,28 +1,21 @@
 import { EDGE, H, T, W, deskList } from "./world";
 
-const TONE: Record<string, string> = { k: "#1a1420", h: "#c98b3f", H: "#e0a955", s: "#f0b98a", S: "#cf8f5e", w: "#f4f4f8", W: "#c9cbd8", b: "#35507f", B: "#263b61", n: "#6b4226", r: "#c23a2b" };
-/** The developer. White T-shirt, no sleep. */
-const DEV = [
-  "....hhhhh.....",
-  "...hHHHHhh....",
-  "...hsssssh....",
-  "...skrskrs....",
-  "...sssssss....",
-  "....sskss.....",
-  "...wwwwwww....",
-  "..wwwwwwwwwss.",
-  ".swwwwwwwwsss.",
-  ".sswwwwwww....",
-  ".s.wwwwwWw....",
-  "...wWwwwWw....",
-  "...bbbbbbb....",
-  "...bbbbbbb....",
-  "...bbb.bbB....",
-  "...bbb.bbB....",
-  "...bbB.bbB....",
-  "...nnn.nnn....",
-];
-export type Boss = { x: number; y: number; left: boolean; step: number };
+/** The developer is the first person on the sheet in a white T-shirt and jeans, so he is the same size and drawn by the same hand as the rest. */
+const CLOTHES: Record<string, string> = { "66,163,121": "#f4f4f8", "54,144,105": "#c9cbd8", "214,212,170": "#5b7fc0", "197,185,147": "#3f5c96" };
+export function dressDev(city: CanvasImageSource) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4 * T;
+  canvas.height = 3 * T;
+  const ink = canvas.getContext("2d", { willReadFrequently: true })!;
+  ink.drawImage(city, 23 * T, 0, 4 * T, 3 * T, 0, 0, 4 * T, 3 * T);
+  const { data } = ink.getImageData(0, 0, 4 * T, 3 * T);
+  for (let i = 0; i < data.length; i += 4) {
+    const color = data[i + 3] ? CLOTHES[`${data[i]},${data[i + 1]},${data[i + 2]}`] : undefined;
+    if (color) { ink.fillStyle = color; ink.fillRect((i / 4) % (4 * T), Math.floor(i / 16 / T), 1, 1); }
+  }
+  return canvas;
+}
+export type Boss = { x: number; y: number; face: "up" | "down" | "left" | "right"; step: number };
 const chance = (x: number, y: number) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 
 /** One corn plant, about two tiles high, standing on x, y. */
@@ -51,7 +44,7 @@ export function paintNight() {
   // Sky, stars, moon
   fill("#131a3d", left, -EDGE * T, wide, (EDGE + 1.6) * T);
   for (let i = 0; i < 260; i++) fill(chance(i, 3) > 0.7 ? "#ffffff" : "#8b96d6", left + chance(i, 1) * wide, -EDGE * T + chance(i, 2) * (EDGE + 1) * T, 1, 1);
-  for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y < 40 && (x - 4) ** 2 + (y + 2) ** 2 > 28) fill("#fff3c4", 14.6 * T + x, 8 + y, 1, 1);
+  for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y < 40 && (x - 4) ** 2 + (y + 2) ** 2 > 28) fill("#fff3c4", 5.5 * T + x, 8 + y, 1, 1);
   // Far corn along the horizon, near corn round the edges
   for (let x = left / 5; x < (left + wide) / 5; x++) corn(ink, x * 5 + Math.floor(chance(x, 9) * 3), Math.round(1.7 * T), 9 + Math.floor(chance(x, 5) * 7), true);
   for (let row = 0; row < EDGE * 2; row++) for (let x = left / 7; x < (left + wide) / 7; x++) corn(ink, x * 7 + (row % 2) * 3, Math.round((H + 0.55 + row * 0.5) * T), 14 + Math.floor(chance(x, row) * 5), row > 0);
@@ -73,24 +66,28 @@ export function paintNight() {
   return canvas;
 }
 
-export function drawDev(ink: CanvasRenderingContext2D, boss: Boss, swing: number) {
-  ink.save();
-  // Drawn facing right; turned round for the other way.
-  ink.translate(Math.round((boss.x + 0.5) * T), Math.round((boss.y - 0.3) * T) - (boss.step ? Math.floor(boss.step) % 2 : 0));
-  if (boss.left) ink.scale(-1, 1);
-  const [px, py] = [-7, 0];
-  const stride = boss.step ? (Math.floor(boss.step) % 2 ? 1 : -1) : 0;
-  DEV.forEach((row, j) => [...row].forEach((c, i) => { if (TONE[c]) { ink.fillStyle = TONE[c]; ink.fillRect(px + i + (j > 13 ? (i < 6 ? stride : -stride) * (j > 15 ? 2 : 1) : 0), py + j - (j > 15 && stride && i < 6 === stride > 0 ? 1 : 0), 1, 1); } }));
-  if (swing < 0.45) { ink.fillStyle = TONE.s; ink.fillRect(px + 11, py + 1, 2, 7); ink.fillStyle = "#6b4226"; ink.fillRect(px + 11, py - 3, 2, 5); }
-  // At rest the whip hangs from his hand.
-  if (swing >= 1) { ink.fillStyle = "#8a5a33"; [[13, 7], [14, 8], [15, 10], [15, 12], [14, 14], [15, 16], [17, 17], [19, 16]].forEach(([x, y]) => ink.fillRect(px + x, py + y, 2, 2)); }
-  ink.restore();
+/** Which column of the sheet looks which way. */
+export const COLUMN = { left: 0, down: 1, up: 2, right: 3 };
+export function drawDev(ink: CanvasRenderingContext2D, dev: HTMLCanvasElement, boss: Boss, swing: number) {
+  const [px, py] = [Math.round(boss.x * T), Math.round((boss.y - 0.35) * T)];
+  const side = boss.face === "left" ? -1 : 1;
+  const hand = px + (side < 0 ? 2 : 12);
+  const rope = () => { ink.fillStyle = "#d9a066"; for (const [x, y] of [[1, 10], [2, 11], [3, 13], [3, 14], [4, 15], [6, 15], [7, 14]]) ink.fillRect(hand + side * x, py + y, 1, 1); ink.fillStyle = "#6b4226"; ink.fillRect(hand, py + 10, 2, 2); };
+  // Coiled at his side, and behind his back when he walks away.
+  if (swing >= 1 && boss.face === "up") rope();
+  ink.drawImage(dev, COLUMN[boss.face] * T, (boss.step ? 1 + (Math.floor(boss.step) % 2) : 0) * T, T, T, px, py, T, T);
+  if (swing >= 1 && boss.face !== "up") rope();
+  if (swing < 1) {
+    const up = swing < 0.45;
+    ink.fillStyle = "#8d5243"; ink.fillRect(hand - 1, py + (up ? 4 : 8), 4, up ? 7 : 4);
+    ink.fillStyle = "#ffc999"; ink.fillRect(hand, py + (up ? 5 : 9), 2, up ? 5 : 2);
+  }
 }
 
 /** The whip flies out and cracks in the air beside them. It never touches anybody. */
 export function drawWhip(ink: CanvasRenderingContext2D, boss: Boss, to: { x: number; y: number }, swing: number) {
   if (swing >= 1) return;
-  const from = { x: (boss.x + (boss.left ? 0.15 : 0.85)) * T, y: (boss.y - 0.35) * T };
+  const from = { x: (boss.x + (boss.face === "left" ? 0.15 : 0.85)) * T, y: (boss.y - (swing < 0.45 ? 0.05 : -0.2)) * T };
   const end = { x: (to.x + (to.x > boss.x ? -0.15 : 1.1)) * T, y: (to.y - 0.1) * T };
   const reach = swing < 0.45 ? swing / 0.45 : swing < 0.65 ? 1 : 1 - (swing - 0.65) / 0.35;
   const high = Math.min(from.y, end.y) - 26;
@@ -168,4 +165,26 @@ export function playCrack() {
   };
   burst("bandpass", 500, 3200, at, 0.24, 0.12);
   burst("highpass", 1800, 900, at + 0.25, 0.14, 0.4);
+}
+
+/** Dark at the edges, moonlight from above, and a warm pool wherever someone is awake. Painted on the field before anyone steps on it, so the people stay crisp. */
+export function lightNight(ink: CanvasRenderingContext2D, busy: { x: number; y: number }[], boss: Boss, time: number) {
+  const pool = (x: number, y: number, size: number, color: string) => {
+    const glow = ink.createRadialGradient(x * T, y * T, 0, x * T, y * T, size * T);
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, "transparent");
+    ink.fillStyle = glow;
+    ink.fillRect((x - size) * T, (y - size) * T, size * 2 * T, size * 2 * T);
+  };
+  ink.save();
+  ink.globalCompositeOperation = "multiply";
+  ink.fillStyle = "#8f97d6";
+  ink.fillRect(-EDGE * T, 1.7 * T, (W + EDGE * 2) * T, (H + EDGE) * T);
+  ink.globalCompositeOperation = "lighter";
+  pool(5.5, 0.6, 3.4, "rgba(255,240,190,.28)");
+  pool(9.6, 3.7, 2.8, "rgba(110,220,255,.26)");
+  pool(boss.x + 0.5, boss.y + 0.4, 2.6, "rgba(255,190,90,.34)");
+  const flicker = 0.24 + Math.sin(time / 240) * 0.04;
+  for (const { x, y } of busy) pool(x + 0.5, y, 1.9, `rgba(120,225,255,${flicker})`);
+  ink.restore();
 }
