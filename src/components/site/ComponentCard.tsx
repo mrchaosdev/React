@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CardPreview } from "./gallery/CardPreview";
+import { SaveButton } from "./SaveButton";
 import type { RegistryEntry } from "@/types/registry";
 
 /**
@@ -23,7 +24,7 @@ export function ComponentCard({ entry }: { entry: RegistryEntry }) {
     >
       <CardPreview entry={entry} />
 
-      <div className="flex items-baseline justify-between gap-3 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 py-0.5 pr-0.5 pl-3">
         <h3 className="min-w-0 truncate text-[13px] font-medium">
           <Link
             to={`/components/${id}`}
@@ -32,7 +33,10 @@ export function ComponentCard({ entry }: { entry: RegistryEntry }) {
             {name}
           </Link>
         </h3>
-        <span className="shrink-0 text-xs text-[var(--muted)]">{fact}</span>
+        <span className="flex shrink-0 items-center gap-1 text-xs text-[var(--muted)]">
+          {fact}
+          <SaveButton quiet id={`components/${id}`} name={name} className="relative z-20" />
+        </span>
       </div>
     </article>
   );

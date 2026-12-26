@@ -97,15 +97,29 @@
     animation: chaos-gradient-pan var(--gradient-speed, 12s) ease-in-out infinite;
   }
 
+  /* The frame stays still and clips; a square longer than its diagonal turns
+     inside it, so the corners are always covered. */
   .chaos-animated-gradient--conic {
+    overflow: hidden;
+    container-type: size;
+    filter: none;
+  }
+
+  .chaos-animated-gradient--conic::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100cqw + 100cqh);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    filter: blur(var(--gradient-blur, 0px));
     background-image: conic-gradient(
-      from 0deg,
       var(--gradient-1, var(--primary)),
       var(--gradient-2, var(--secondary)),
       var(--gradient-3, var(--accent)),
       var(--gradient-1, var(--primary))
     );
-    background-size: 100% 100%;
     animation: chaos-spin var(--gradient-speed, 12s) linear infinite;
   }
 
@@ -125,6 +139,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .chaos-animated-gradient,
+    .chaos-animated-gradient::before,
     .chaos-animated-gradient * {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;

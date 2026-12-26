@@ -191,6 +191,7 @@ export const playgrounds: PlaygroundConfig[] = [
       { kind: "number", name: "radius", min: 0, max: 40, step: 2, value: 14 },
       { kind: "number", name: "blur", min: 0, max: 60, step: 2, value: 18 },
       { kind: "number", name: "intensity", min: 0, max: 1, step: 0.05, value: 0.7 },
+      { kind: "number", name: "speed", min: 0, max: 20, step: 1, value: 0 },
       { kind: "boolean", name: "hoverOnly", value: false },
       { kind: "color", name: "color", value: "#fbdd74" },
       { kind: "color", name: "secondaryColor", value: "#4fc4cf" },

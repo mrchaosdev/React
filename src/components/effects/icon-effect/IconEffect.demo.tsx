@@ -1,91 +1,47 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  Atom,
   Bell,
+  Globe,
   Heart,
+  Lightbulb,
   RefreshCw,
-  Sparkles,
+  Rocket,
   Star,
-  TriangleAlert,
 } from "lucide-react";
-import { cn } from "@/lib/cn";
 import { IconEffect, type IconEffectKind } from "./IconEffect";
 
-const EFFECTS: Array<{ effect: IconEffectKind; Icon: typeof Bell }> = [
-  { effect: "bounce", Icon: Bell },
-  { effect: "spin", Icon: RefreshCw },
-  { effect: "pulse", Icon: Heart },
-  { effect: "wiggle", Icon: TriangleAlert },
-  { effect: "flip", Icon: Star },
-  { effect: "glow", Icon: Sparkles },
-  { effect: "nudge", Icon: ArrowRight },
-  { effect: "orbit", Icon: Atom },
+const EFFECTS: Array<{ effect: IconEffectKind; Icon: typeof Bell; colour: string }> = [
+  { effect: "wiggle", Icon: Bell, colour: "#fbdd74" },
+  { effect: "spin", Icon: RefreshCw, colour: "#4fc4cf" },
+  { effect: "pulse", Icon: Heart, colour: "#ff8a7a" },
+  { effect: "bounce", Icon: Rocket, colour: "#fffffe" },
+  { effect: "flip", Icon: Star, colour: "#b98af5" },
+  { effect: "glow", Icon: Lightbulb, colour: "#2b2b2b" },
+  { effect: "nudge", Icon: ArrowRight, colour: "#8fd694" },
+  { effect: "orbit", Icon: Globe, colour: "#fbdd74" },
 ];
 
-/**
- * The trigger is a control rather than a fixed prop: on `hover` the grid is
- * still until you point at it, which is the real behaviour but shows nothing
- * in a gallery thumbnail. `always` is the default here so the effects are
- * visible without interaction.
- */
+/** Everything moves here so the effects can be compared. Switch it off and each icon waits for its button. */
 export default function IconEffectDemo() {
-  const [trigger, setTrigger] = useState<"hover" | "always">("always");
+  const [always, setAlways] = useState(true);
 
   return (
-    <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)]">
-      <div className="grid grid-cols-4 gap-px bg-[var(--border)]">
-        {EFFECTS.map(({ effect, Icon }) => (
-          <div
-            key={effect}
-            className="flex flex-col items-center justify-center gap-2 bg-[var(--surface)] px-2 py-4"
-          >
-            <IconEffect
-              effect={effect}
-              trigger={trigger}
-              speed={effect === "spin" || effect === "orbit" ? 2 : 0.7}
-              color="var(--primary)"
-              className="text-[var(--primary)]"
-            >
-              <Icon className="size-5" aria-hidden />
+    <div className="w-full max-w-xl">
+      <div className="grid grid-cols-4 overflow-hidden rounded-[20px]">
+        {EFFECTS.map(({ effect, Icon, colour }) => (
+          <button key={effect} type="button" className="grid justify-items-center gap-3 pt-7 pb-4 text-sm font-semibold sm:text-base" style={{ background: colour, color: effect === "glow" ? "#fbdd74" : "#1a1a1a" }}>
+            <IconEffect effect={effect} trigger={always ? "always" : "hover"} speed={effect === "spin" || effect === "orbit" ? 2.4 : 1.1}>
+              <Icon className="size-9 sm:size-12" strokeWidth={2.2} aria-hidden />
             </IconEffect>
-            <span className="font-mono text-[10px] text-[var(--muted)]">{effect}</span>
-          </div>
+            {effect}
+          </button>
         ))}
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-3 py-2.5">
-        <div className="flex gap-1.5">
-          {(["always", "hover"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={trigger === option}
-              onClick={() => setTrigger(option)}
-              className={cn(
-                "rounded-full border px-3 py-1 font-mono text-[10px] tracking-wide transition-colors",
-                trigger === option
-                  ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]"
-                  : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]",
-              )}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-
-        {/* The point of trigger="hover": the icon reacts to the button, not
-            to the icon's own two square centimetres. */}
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--on-primary)]"
-        >
-          Continue
-          <IconEffect effect="nudge" trigger="hover">
-            <ArrowRight className="size-4" aria-hidden />
-          </IconEffect>
-        </button>
-      </div>
+      <label className="mt-4 flex w-fit cursor-pointer items-center gap-2.5">
+        <input type="checkbox" checked={!always} onChange={(event) => setAlways(!event.target.checked)} className="size-4 accent-[var(--primary)]" />
+        Only move on hover
+      </label>
     </div>
   );
 }

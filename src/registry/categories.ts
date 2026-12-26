@@ -57,6 +57,18 @@ export const categories: CategoryDef[] = [
     description: "Actions, from plain variants to magnetic and beam-lit.",
   },
   {
+    id: "form",
+    label: "Forms",
+    slug: "forms",
+    description: "Codes, passwords, tags, files and sliders. Real inputs underneath.",
+  },
+  {
+    id: "overlay",
+    label: "Overlays",
+    slug: "overlays",
+    description: "Things that come up over the page: messages and sheets.",
+  },
+  {
     id: "navigation",
     label: "Navigation",
     slug: "navigation",

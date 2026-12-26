@@ -4,8 +4,7 @@ export const processStepsMeta: SectionMeta = {
   id: "process-steps",
   name: "Process Steps",
   description:
-    "Numbered how-it-works rows, each ending in a copyable line.",
+    "Four steps on one real timer. Start it and the coffee pours, drips and fills the pot.",
   group: "features",
-  tags: ["process", "how-it-works", "steps", "copy"],
-  uses: ["container"],
+  tags: ["process", "steps", "timer", "how-it-works"],
 };

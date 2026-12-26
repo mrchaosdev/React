@@ -9,6 +9,8 @@ export type SpotlightProps = {
   intensity?: number;
   /** Draw a matching highlight on the border too. */
   border?: boolean;
+  /** Keep the content in the dark and let the light show it. 0 to 1, how dark. */
+  reveal?: number;
   disabled?: boolean;
 };
 
@@ -24,6 +26,7 @@ export function Spotlight({
   size = 380,
   intensity = 0.16,
   border = true,
+  reveal = 0,
   disabled = false,
 }: SpotlightProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -82,6 +85,15 @@ export function Spotlight({
         />
       ) : null}
       <div className="relative">{children}</div>
+      {reveal && !disabled ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(calc(var(--spot-size) / 2) circle at var(--spot-x, 50%) var(--spot-y, 50%), transparent 55%, rgb(0 0 0 / ${reveal * 0.55}) 80%, rgb(0 0 0 / ${reveal}))`,
+          }}
+        />
+      ) : null}
     </div>
   );
 }

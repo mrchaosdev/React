@@ -9,6 +9,33 @@ import type { TemplateEntry } from "@/types/registry";
  */
 export const templates: TemplateEntry[] = [
   {
+    id: "floor-six",
+    name: "Floor Six",
+    description:
+      "Tell the lead agent what you need, say yes to the task board and watch five others make it, check it and put it together. Connect your own Claude key and data, or switch to the 3 am cornfield.",
+    stack: [],
+    sections: ["Chat with the lead", "Task board", "Terminal", "Files", "Timesheet", "Roles and models", "Your API", "Questions", "Sign-up"],
+    load: () => import("@/templates/floor-six/FloorSixTemplate"),
+  },
+  {
+    id: "noodle-run",
+    name: "Noodle Run",
+    description:
+      "A photo comic you scroll sideways. An old moped carries your soup across every panel, and the bowl, chilli and name you pick change the story.",
+    stack: [],
+    sections: ["Cover", "Story", "Menu", "Delivery range", "Ride", "Questions", "Order", "Find us"],
+    load: () => import("@/templates/noodle-run/NoodleRunTemplate"),
+  },
+  {
+    id: "crease",
+    name: "Crease",
+    description:
+      "A paper shop. The first screen is a sheet of paper: scroll and it folds itself into an aeroplane, then flies down the page.",
+    stack: [],
+    sections: ["Folding hero", "Papers", "Three folds", "Throwing test", "Sizes and prices", "Questions"],
+    load: () => import("@/templates/crease/CreaseTemplate"),
+  },
+  {
     id: "halfspeed",
     name: "Halfspeed",
     description:
@@ -84,9 +111,9 @@ export const templates: TemplateEntry[] = [
     id: "camera-repair",
     name: "Camera Repair",
     description:
-      "A repair shop. Tick what is broken and it prices the job; point at the bench photo to see what each part needs.",
+      "A repair shop. Finish a sentence about your camera to get a price, then watch a lens come apart.",
     stack: [],
-    sections: ["Photo hero", "Price estimate", "Bench photo", "Opening hours"],
+    sections: ["Photo hero", "Price sentence", "Lens teardown", "Bench photo", "Opening hours"],
     load: () => import("@/templates/camera-repair/CameraRepairTemplate"),
   },
   {
@@ -102,36 +129,36 @@ export const templates: TemplateEntry[] = [
     id: "ai-saas",
     name: "AI SaaS",
     description:
-      "A contract tracker you can use in the page. Search, read the clause, then edit and copy the letter that ends it.",
+      "A contract tracker you can use in the page. The price list and the sign-up form are the company’s own contract, marked up.",
     stack: [],
-    sections: ["Rendered hero", "Working app", "Notice dates", "Questions", "Pricing table", "Trial form"],
+    sections: ["Rendered hero", "Working app", "Notice dates", "Own contract"],
     load: () => import("@/templates/ai-saas/AiSaasTemplate"),
   },
   {
     id: "web3-launch",
     name: "Web3 Launch",
     description:
-      "A token swap that does the maths. Type an amount and watch the order split across three pools.",
+      "A token swap that does the maths. Drag the chart to see what a big order loses in one pool and in three.",
     stack: [],
-    sections: ["Swap", "Route diagram", "Pools", "Source"],
+    sections: ["Swap", "Route diagram", "Cost chart", "Pools", "Source"],
     load: () => import("@/templates/web3-launch/Web3LaunchTemplate"),
   },
   {
     id: "developer-portfolio",
     name: "Developer Portfolio",
     description:
-      "Four projects shown as Blender objects. The tide app and the calendar have working screens.",
-    stack: ["Kanban Board", "Topographic Lines", "Globe"],
-    sections: ["Intro", "Projects", "Client work", "Experiments", "Contact"],
+      "A small live website you are asked to break. Switch its machines off and watch the traffic find another way.",
+    stack: [],
+    sections: ["Live cluster", "Request graph", "Four bad nights", "Contact"],
     load: () => import("@/templates/developer-portfolio/DeveloperPortfolioTemplate"),
   },
   {
     id: "chaos-showcase",
     name: "Chaos Showcase",
     description:
-      "An endless photo wall to drag around, then stacked cars, a depth carousel and a cursor that paints.",
-    stack: ["Sticky Stack", "Depth Carousel", "Trail Cursor", "Card 3D"],
-    sections: ["Photo wall", "Sticky stack", "Carousel", "Contact"],
+      "A print shop where a number picks the poster and one slider takes it from tidy to chaos. Download what you make.",
+    stack: [],
+    sections: ["Press", "Four rules", "Poster wall", "Size on a wall"],
     load: () => import("@/templates/chaos-showcase/ChaosShowcaseTemplate"),
   },
 ];

@@ -1,3 +1,4 @@
+import { createSearch } from "@/lib/search";
 import { registry } from "@/registry/components";
 import {
   categories,
@@ -38,8 +39,15 @@ export function readFilters(params: URLSearchParams) {
   };
 }
 
+const search = createSearch(registry, ({ meta }) => ({
+  name: meta.name,
+  labels: [categoryById.get(meta.category)?.label ?? "", meta.category],
+  tags: [...meta.tags, meta.engine],
+  text: meta.description,
+}));
+
+/** Best match first when there is a query. */
 export function filterEntries(
-  entries: RegistryEntry[],
   filters: {
     q: string;
     category: { id: string } | undefined;
@@ -47,17 +55,15 @@ export function filterEntries(
     cost: PerformanceLevel | undefined;
   },
 ) {
-  const words = filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return entries.filter(({ meta }) => {
+  return search(filters.q).hits.filter(({ meta }) => {
     if (filters.category && meta.category !== filters.category.id) return false;
     if (filters.engine && meta.engine !== filters.engine) return false;
-    if (filters.cost && meta.performance !== filters.cost) return false;
-    const text = `${meta.name} ${meta.description} ${meta.tags.join(" ")}`.toLowerCase();
-    return words.every((word) => text.includes(word));
+    return !filters.cost || meta.performance === filters.cost;
   });
 }
 
-export function groupEntries(entries: RegistryEntry[], sort: Sort) {
+export function groupEntries(entries: RegistryEntry[], sort: Sort, searching = false) {
+  if (searching && sort === "category") return [{ id: "best", label: "Best matches", entries }];
   if (sort === "category") {
     // Primitives are plain building blocks: last, so the first screen shows
     // what the library actually does.
@@ -77,6 +83,6 @@ export function groupEntries(entries: RegistryEntry[], sort: Sort) {
             performanceLevels.indexOf(a.meta.performance) -
             performanceLevels.indexOf(b.meta.performance),
         )
-      : entries;
+      : [...entries].sort((a, b) => a.meta.name.localeCompare(b.meta.name));
   return [{ id: sort, label: "Results", entries: sorted }];
 }

@@ -1,82 +1,32 @@
-import { Github, Twitter } from "lucide-react";
-import { Container } from "@/components/ui/container/Container";
+import { Fragment } from "react";
 
-export type FooterMinimalProps = {
-  brand?: string;
-  columns?: { title: string; links: string[] }[];
-  note?: string;
-};
+type Bit = string | { label: string; href: string };
+export type FooterMinimalProps = { bits?: Bit[] };
 
-const DEFAULT_COLUMNS = [
-  { title: "Library", links: ["Components", "Sections", "Templates", "Playground"] },
-  { title: "Learn", links: ["Getting started", "Conventions", "Performance", "Changelog"] },
-  { title: "More", links: ["Lab", "Roadmap", "License", "Credits"] },
+const BITS: Bit[] = [
+  "Hedgerow is a seed library in a converted bus. You can ",
+  { label: "borrow seeds", href: "#borrow" }, ", ",
+  { label: "bring some back", href: "#return" }, " or read ",
+  { label: "how it works", href: "#how" }, ". We are ",
+  { label: "parked by the canal", href: "#map" }, " until October. Write to ",
+  { label: "bus@example.com", href: "mailto:bus@example.com" }, ", or see ",
+  { label: "what we do with your data", href: "#privacy" }, ", which is almost nothing.",
 ];
 
-export function FooterMinimal({
-  brand = "Chaos UI",
-  columns = DEFAULT_COLUMNS,
-  note = "Built for one person, shared anyway.",
-}: FooterMinimalProps) {
+/** A footer you can read aloud: every link sits inside one paragraph, where it makes sense. */
+export function FooterMinimal({ bits = BITS }: FooterMinimalProps) {
   return (
-    <footer className="relative isolate w-full overflow-hidden border-t border-[var(--border)] pt-10 pb-8 md:pt-14">
-      <Container className="relative">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-7 place-items-center bg-[var(--primary)] text-[13px] font-black text-[var(--on-primary)]">
-                C
-              </span>
-              <span className="text-sm font-semibold">{brand}</span>
-            </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--muted)]">
-              {note}
-            </p>
-            <div className="mt-5 flex gap-2">
-              {(
-                [
-                  ["GitHub", Github],
-                  ["Twitter", Twitter],
-                ] as const
-              ).map(([name, Icon]) => (
-                <a
-                  key={name}
-                  href="#"
-                  aria-label={name}
-                  className="grid size-9 place-items-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
-                >
-                  <Icon aria-hidden className="size-4" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {columns.map((column) => (
-            <div key={column.title}>
-              <h2 className="text-sm font-semibold">{column.title}</h2>
-              <ul className="mt-4 space-y-2.5">
-                {column.links.map((link) => (
-                  <li key={link}>
-                    <a
-                      href={`#${link.toLowerCase().replace(/\s+/g, "-")}`}
-                      className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
-                    >
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)] sm:flex-row">
-          <span>
-            © {new Date().getFullYear()} {brand}
-          </span>
-          <span>No backend, no database.</span>
-        </div>
-      </Container>
+    <footer className="bg-white px-5 py-14 font-[Spectral,serif] text-[#176034] sm:px-10 sm:py-20">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" precedence="default" />
+      <p className="max-w-[34em] text-[clamp(1.5rem,3.3vw,3.1rem)] leading-[1.32] tracking-[-0.02em]">
+        {bits.map((bit, index) =>
+          typeof bit === "string" ? (
+            <Fragment key={index}>{bit}</Fragment>
+          ) : (
+            <a key={index} href={bit.href} className="bg-[linear-gradient(#bfeeb0,#bfeeb0)] bg-[length:100%_0.14em] bg-[position:0_92%] bg-no-repeat transition-[background-size] duration-200 hover:bg-[length:100%_100%] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none">{bit.label}</a>
+          ),
+        )}
+      </p>
     </footer>
   );
 }

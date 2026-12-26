@@ -8,6 +8,8 @@ export type ComponentCategory =
   | "card"
   | "navigation"
   | "button"
+  | "form"
+  | "overlay"
   | "media"
   | "loader"
   | "data"

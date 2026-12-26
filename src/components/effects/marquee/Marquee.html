@@ -136,45 +136,49 @@
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-row {
-    padding: 32px 0;
-  }
-
-  .chaos-demo-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--foreground);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    white-space: nowrap;
-  }
+  .chaos-demo-rows { display: grid; gap: 12px; }
+  .chaos-demo-tile { width: 176px; aspect-ratio: 1; border-radius: 12px; }
 </style>
 
-<div class="chaos-demo-row">
-  <div class="chaos-marquee" style="--marquee-speed: 28s; --marquee-gap: 24px;">
+<!-- put your own pictures in the tiles -->
+<div class="chaos-demo-rows">
+  <div class="chaos-marquee is-sharp" style="--marquee-speed: 30s; --marquee-gap: 12px;">
     <div class="chaos-marquee__track">
       <div class="chaos-marquee__copy">
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">motion</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">canvas</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">shaders</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">scroll</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">cursor</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">webgl</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">css</span></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #f4a9c4;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #4fc4cf;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #fbdd74;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #e5432d;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #8fd694;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #b98af5;"></div></div>
       </div>
       <div class="chaos-marquee__copy" aria-hidden="true">
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">motion</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">canvas</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">shaders</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">scroll</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">cursor</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">webgl</span></div>
-        <div class="chaos-marquee__item"><span class="chaos-demo-pill">css</span></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #f4a9c4;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #4fc4cf;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #fbdd74;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #e5432d;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #8fd694;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #b98af5;"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="chaos-marquee is-right is-sharp" style="--marquee-speed: 38s; --marquee-gap: 12px;">
+    <div class="chaos-marquee__track">
+      <div class="chaos-marquee__copy">
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #e5432d;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #8fd694;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #b98af5;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #f4a9c4;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #4fc4cf;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #fbdd74;"></div></div>
+      </div>
+      <div class="chaos-marquee__copy" aria-hidden="true">
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #e5432d;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #8fd694;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #b98af5;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #f4a9c4;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #4fc4cf;"></div></div>
+        <div class="chaos-marquee__item"><div class="chaos-demo-tile" style="background: #fbdd74;"></div></div>
       </div>
     </div>
   </div>

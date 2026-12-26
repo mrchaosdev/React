@@ -19,6 +19,19 @@
       ]
     },
     {
+      "name": "activity-heatmap",
+      "type": "registry:component",
+      "title": "Activity Heatmap",
+      "description": "A square for every day of the past months, darker on busy days. Point at one, or walk through them with the arrow keys.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/data/activity-heatmap/ActivityHeatmap.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "animated-gradient",
       "type": "registry:component",
       "title": "Animated Gradient",
@@ -124,6 +137,21 @@
       "files": [
         {
           "path": "src/components/effects/border-beam/BorderBeam.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "bottom-sheet",
+      "type": "registry:component",
+      "title": "Bottom Sheet",
+      "description": "A panel that comes up from the bottom edge. Drag it down, press outside or press Escape to put it away.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/overlays/bottom-sheet/BottomSheet.tsx",
           "type": "registry:component"
         }
       ]
@@ -360,6 +388,21 @@
       ]
     },
     {
+      "name": "elastic-slider",
+      "type": "registry:component",
+      "title": "Elastic Slider",
+      "description": "A slider whose line bends under the handle and settles when you let go. The value rides on top.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/forms/elastic-slider/ElasticSlider.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "energy-field",
       "type": "registry:component",
       "title": "Energy Field",
@@ -385,6 +428,22 @@
       "files": [
         {
           "path": "src/components/3d/exploded-model/ExplodedModel.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "file-drop",
+      "type": "registry:component",
+      "title": "File Drop",
+      "description": "Drop files or press to choose. Pictures show themselves, and a file that is too big says why it was left out.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/forms/file-drop/FileDrop.tsx",
           "type": "registry:component"
         }
       ]
@@ -677,6 +736,21 @@
       ]
     },
     {
+      "name": "like-button",
+      "type": "registry:component",
+      "title": "Like Button",
+      "description": "A heart that fills and throws a few sparks, next to a count that rolls to the new number.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/buttons/like-button/LikeButton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "line-reveal-text",
       "type": "registry:component",
       "title": "Line Reveal Text",
@@ -721,7 +795,7 @@
       "name": "magnetic",
       "type": "registry:component",
       "title": "Magnetic",
-      "description": "Spring-pulls its child toward the pointer, with an invisible padding that widens the hit area.",
+      "description": "Pulls its child toward the pointer on a spring, from a padded edge or from a set distance away.",
       "dependencies": [
         "motion"
       ],
@@ -842,6 +916,21 @@
       ]
     },
     {
+      "name": "otp-input",
+      "type": "registry:component",
+      "title": "OTP Input",
+      "description": "A box for each digit of a code, with one real input underneath, so pasting and phone autofill both work.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/forms/otp-input/OtpInput.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "parallax",
       "type": "registry:component",
       "title": "Parallax",
@@ -865,6 +954,21 @@
       "files": [
         {
           "path": "src/components/backgrounds/particles/Particles.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "password-field",
+      "type": "registry:component",
+      "title": "Password Field",
+      "description": "A new-password field that says what is still missing in plain words, and shows the letters when you ask.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/forms/password-field/PasswordField.tsx",
           "type": "registry:component"
         }
       ]
@@ -1024,7 +1128,7 @@
       "name": "ripple",
       "type": "registry:component",
       "title": "Ripple",
-      "description": "Click ripple that expands from the pointer and cleans itself up on animation end.",
+      "description": "A ripple that spreads from where you press: one soft disc, or rings like a stone in water.",
       "dependencies": [],
       "files": [
         {
@@ -1256,6 +1360,22 @@
       ]
     },
     {
+      "name": "slide-button",
+      "type": "registry:component",
+      "title": "Slide Button",
+      "description": "Slide the handle all the way across to say yes. Let go early and it runs back.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/buttons/slide-button/SlideButton.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "sparkline",
       "type": "registry:component",
       "title": "Sparkline",
@@ -1313,7 +1433,7 @@
       "name": "spotlight",
       "type": "registry:component",
       "title": "Spotlight",
-      "description": "Pointer-tracking radial light with a matching border highlight. Wraps any content.",
+      "description": "A light that follows the pointer. It can tint a card, or be the only light on dark content.",
       "dependencies": [],
       "files": [
         {
@@ -1409,6 +1529,51 @@
       ]
     },
     {
+      "name": "swipe-deck",
+      "type": "registry:component",
+      "title": "Swipe Deck",
+      "description": "A pile of cards you throw left or right. Buttons and arrow keys do the same, and undo brings the last one back.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/cards/swipe-deck/SwipeDeck.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:component",
+      "title": "Tag Input",
+      "description": "Type and press Enter or comma to make a tag. Paste a list to get them all, and a repeat makes the first one jump.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/forms/tag-input/TagInput.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "theme-switch",
+      "type": "registry:component",
+      "title": "Theme Switch",
+      "description": "A sun that turns into a moon, and the new colours spread over the page from the button.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/buttons/theme-switch/ThemeSwitch.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "tilt",
       "type": "registry:component",
       "title": "Tilt",
@@ -1419,6 +1584,22 @@
       "files": [
         {
           "path": "src/components/effects/tilt/Tilt.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:component",
+      "title": "Toast Stack",
+      "description": "Short messages that pile up in the corner. Point at the pile to fan it out, swipe one away, or press undo.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/overlays/toast-stack/ToastStack.tsx",
           "type": "registry:component"
         }
       ]

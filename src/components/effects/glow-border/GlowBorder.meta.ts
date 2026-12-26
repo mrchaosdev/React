@@ -23,10 +23,11 @@ export const glowBorderMeta: ComponentMeta = {
     { name: "radius", type: "number", default: "14" },
     { name: "blur", type: "number", default: "18" },
     { name: "intensity", type: "number", default: "0.7", description: "Glow opacity, 0 to 1." },
+    { name: "speed", type: "number", default: "0", description: "Seconds for one turn of the colours. 0 keeps them still." },
     { name: "hoverOnly", type: "boolean", default: "false" },
   ],
   notes: [
-    "Only opacity animates, so the halo costs nothing while idle.",
+    "With speed at 0 only opacity animates, so the halo costs nothing while idle. Turning repaints the blur, so keep it to one or two on a page.",
     "Compose with Spotlight or Tilt for a full card treatment.",
   ],
 };

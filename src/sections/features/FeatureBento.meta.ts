@@ -4,8 +4,7 @@ export const featureBentoMeta: SectionMeta = {
   id: "feature-bento",
   name: "Feature Bento",
   description:
-    "Ruled, uneven feature grid where each cell shows its own thing: ticker, weights, particles, swatches, code.",
+    "An actual lunch box. Each compartment is a feature, and pressing it swaps the food and the price.",
   group: "features",
-  tags: ["features", "bento", "grid", "spotlight"],
-  uses: ["marquee", "particles", "container"],
+  tags: ["features", "bento", "grid", "interactive"],
 };

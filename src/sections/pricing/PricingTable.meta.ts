@@ -4,8 +4,7 @@ export const pricingTableMeta: SectionMeta = {
   id: "pricing-table",
   name: "Pricing Table",
   description:
-    "Semantic comparison table that shows one plan column at a time on narrow screens.",
+    "A comparison table on green-bar computer paper. Shows one plan at a time on a phone.",
   group: "pricing",
   tags: ["pricing", "table", "comparison", "responsive"],
-  uses: ["button", "container"],
 };

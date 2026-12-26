@@ -4,8 +4,7 @@ export const logoCloudMeta: SectionMeta = {
   id: "logo-cloud",
   name: "Logo Cloud",
   description:
-    "A single quiet line of logos on a marquee, shipped with invented placeholder marks.",
+    "A wall of shop signs. Each company keeps its own colour and lettering instead of turning grey.",
   group: "logos",
-  tags: ["logos", "social-proof", "marquee", "brands"],
-  uses: ["marquee", "container"],
+  tags: ["logos", "social-proof", "grid"],
 };

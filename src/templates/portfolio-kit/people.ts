@@ -18,11 +18,11 @@ export const JOBS: { id: Job; label: string }[] = [
  */
 export const PEOPLE: Record<Job, Page> = {
   designer: {
-    paper: "#ffcb1f",
+    paper: "#cddc4e",
     accent: "#d9230f",
     text: {
       name: "Odile Marchetti",
-      intro: "I design record sleeves, posters and packaging. I work from Marseille, mostly for people who make things in small numbers.",
+      intro: "I design posters, paper and packaging. I work from Marseille, mostly for people who make things in small numbers.",
       about: "I was a printer for six years before I was a designer, so I start with the paper and the ink. You get two ideas, both finished enough to hold, and we choose one together.",
       email: "odile@example.com",
       now: "Free from March",

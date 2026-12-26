@@ -1,67 +1,28 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { CornerDownLeft, Search } from "lucide-react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { CornerDownLeft, Dices, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { registry } from "@/registry/components";
-import { sections } from "@/registry/sections";
-import { templates } from "@/registry/templates";
-import { playgrounds } from "@/registry/playground";
-import { categoryById } from "@/registry/categories";
+import { recent } from "@/lib/stored-list";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { catalogue, catalogueByKey, search, type CatalogueItem } from "@/registry/catalogue";
+import { ItemPreview } from "./ItemPreview";
+import { SaveButton } from "./SaveButton";
 
-const GROUPS = ["Components", "Sections", "Templates", "Playground"] as const;
+type Row = CatalogueItem & { group: string };
 
-type Item = {
-  id: string;
-  group: (typeof GROUPS)[number];
-  label: string;
-  hint: string;
-  keywords: string;
-  path: string;
-};
+const LABELS = { components: "Components", sections: "Sections", templates: "Templates", playground: "Playground" };
+const IDEAS = ["text effect", "loading", "pricing", "3d", "form", "drag", "starry background", "portfolio"];
+const START = ["components/glow-border", "sections/hero-workbench", "templates/halfspeed", "components/kanban-board", "components/point-morph"];
 
-function buildItems(): Item[] {
-  return [
-    ...registry.map(({ meta }) => ({
-      id: `c-${meta.id}`,
-      group: "Components" as const,
-      label: meta.name,
-      hint: categoryById.get(meta.category)?.label ?? meta.category,
-      keywords: meta.tags.join(" "),
-      path: `/components/${meta.id}`,
-    })),
-    ...sections.map((section) => ({
-      id: `s-${section.id}`,
-      group: "Sections" as const,
-      label: section.name,
-      hint: section.group,
-      keywords: section.tags.join(" "),
-      path: `/sections/${section.id}`,
-    })),
-    ...templates.map((template) => ({
-      id: `t-${template.id}`,
-      group: "Templates" as const,
-      label: template.name,
-      hint: `${template.sections.length} sections`,
-      keywords: template.stack.join(" "),
-      path: `/templates/${template.id}`,
-    })),
-    ...playgrounds.map((config) => ({
-      id: `p-${config.id}`,
-      group: "Playground" as const,
-      label: config.name,
-      hint: config.category,
-      keywords: "",
-      path: `/playground/${config.id}`,
-    })),
-  ];
-}
-
-/** Lower is better; -1 means no match. */
-function score(item: Item, query: string) {
-  const label = item.label.toLowerCase();
-  if (label.startsWith(query)) return 0;
-  if (label.includes(query)) return 1;
-  const rest = `${item.group} ${item.hint} ${item.keywords}`.toLowerCase();
-  return rest.includes(query) ? 2 : -1;
+/** Grouped by kind, and the kind with the best match goes first. */
+function rowsFor(query: string, opened: string[]): { rows: Row[]; close: boolean } {
+  if (!query.trim()) {
+    const last = opened.flatMap((key) => catalogueByKey.get(key) ?? []);
+    const rest = START.filter((key) => !opened.includes(key)).flatMap((key) => catalogueByKey.get(key) ?? []);
+    return { close: false, rows: [...last.map((item) => ({ ...item, group: "Opened lately" })), ...rest.map((item) => ({ ...item, group: "Good places to start" }))] };
+  }
+  const { hits, close } = search(query);
+  const kinds = [...new Set(hits.map((item) => item.kind))].sort((x, y) => Number(x === "playground") - Number(y === "playground"));
+  return { close, rows: kinds.flatMap((kind) => hits.filter((item) => item.kind === kind).slice(0, 8).map((item) => ({ ...item, group: LABELS[kind] }))) };
 }
 
 type Props = {
@@ -81,21 +42,16 @@ function Palette({ onClose, onSelect }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const items = useMemo(buildItems, []);
-
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return GROUPS.flatMap((group) => {
-      const inGroup = items.filter((item) => item.group === group);
-      if (!q) return inGroup.slice(0, 4);
-      return inGroup
-        .map((item) => ({ item, rank: score(item, q) }))
-        .filter(({ rank }) => rank >= 0)
-        .sort((a, b) => a.rank - b.rank)
-        .slice(0, 8)
-        .map(({ item }) => item);
-    });
-  }, [items, query]);
+  const opened = recent.use();
+  const wide = useMediaQuery("(min-width: 900px)");
+  const { rows: results, close } = useMemo(() => rowsFor(query, opened), [query, opened]);
+  const groups = [...new Set(results.map((item) => item.group))];
+  // the preview follows a moment later, so holding an arrow key stays quick
+  const shown = useDeferredValue(results[active]);
+  const surprise = () => {
+    const pool = catalogue.filter((item) => item.kind !== "playground");
+    onSelect(`/${pool[Math.floor(Math.random() * pool.length)].key}`);
+  };
 
   // focus the input, lock page scroll, and give focus back on close
   useEffect(() => {
@@ -121,26 +77,28 @@ function Palette({ onClose, onSelect }: Props) {
       event.preventDefault();
       onClose();
     } else if (event.key === "Tab") {
-      // the input is the only tab stop, so focus stays in the dialog
+      // keep focus inside: the box, then whatever buttons are showing
+      const stops = [...(event.currentTarget.querySelectorAll<HTMLElement>("input, button:not([tabindex='-1'])") ?? [])].filter((node) => !node.closest("[inert]"));
+      const next = stops[(stops.indexOf(document.activeElement as HTMLElement) + (event.shiftKey ? -1 : 1) + stops.length) % stops.length];
       event.preventDefault();
-      inputRef.current?.focus();
+      next?.focus();
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((i) => (i >= last ? 0 : i + 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((i) => (i <= 0 ? Math.max(last, 0) : i - 1));
-    } else if (event.key === "Enter" && results[active]) {
+    } else if (event.key === "Enter" && event.target === inputRef.current && results[active]) {
       event.preventDefault();
-      onSelect(results[active].path);
+      onSelect(`/${results[active].key}`);
     }
   };
 
-  const activeId = results[active] ? `${listId}-${results[active].id}` : undefined;
+  const activeId = results[active] ? `${listId}-${results[active].key}` : undefined;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[10vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[8vh]"
       onKeyDown={onKeyDown}
     >
       <div aria-hidden className="absolute inset-0 bg-black/60" onClick={onClose} />
@@ -148,7 +106,7 @@ function Palette({ onClose, onSelect }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="Search the library"
-        className="relative w-full max-w-xl overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-md)]"
+        className="relative flex max-h-[84vh] w-full max-w-xl flex-col overflow-hidden min-[900px]:max-w-4xl rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-md)]"
         // clicks inside must not move focus off the input
         onMouseDown={(event) => {
           if (event.target !== inputRef.current) event.preventDefault();
@@ -170,7 +128,7 @@ function Palette({ onClose, onSelect }: Props) {
               setQuery(event.target.value);
               setActive(0);
             }}
-            placeholder="Search components, sections, templates…"
+            placeholder="Try “sticky cards”, “bang gia” or a typo"
             className="h-14 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-[var(--muted)] focus-visible:outline-none sm:text-sm"
           />
           <button
@@ -184,16 +142,38 @@ function Palette({ onClose, onSelect }: Props) {
           </button>
         </div>
 
+        <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] px-3 py-2 text-xs">
+          <button type="button" onClick={surprise} className="flex shrink-0 items-center gap-1.5 rounded-[6px] bg-[var(--surface-3)] px-2.5 py-1.5 font-medium">
+            <Dices aria-hidden className="size-3.5" />
+            Surprise me
+          </button>
+          {IDEAS.map((idea) => (
+            <button
+              key={idea}
+              type="button"
+              onClick={() => {
+                setQuery(idea);
+                setActive(0);
+                inputRef.current?.focus();
+              }}
+              className="shrink-0 rounded-[6px] px-2 py-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+            >
+              {idea}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid min-h-0 flex-1 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div
           ref={listRef}
           id={listId}
           role="listbox"
           aria-label="Results"
-          className="max-h-[56vh] overflow-y-auto overscroll-contain p-2"
+          className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 min-[900px]:h-[60vh]"
         >
-          {GROUPS.map((group) => {
+          {close ? <p className="px-3 pt-3 text-xs text-[var(--muted)]">Nothing has all of those words. These come closest.</p> : null}
+          {groups.map((group) => {
             const inGroup = results.filter((item) => item.group === group);
-            if (!inGroup.length) return null;
             return (
               <div key={group} role="group" aria-label={group}>
                 <p aria-hidden className="px-3 pt-3 pb-1 text-xs font-medium text-[var(--muted)]">
@@ -204,19 +184,19 @@ function Palette({ onClose, onSelect }: Props) {
                   const selected = index === active;
                   return (
                     <div
-                      key={item.id}
-                      id={`${listId}-${item.id}`}
+                      key={item.key}
+                      id={`${listId}-${item.key}`}
                       role="option"
                       aria-selected={selected}
                       onMouseMove={() => setActive(index)}
-                      onClick={() => onSelect(item.path)}
+                      onClick={() => onSelect(`/${item.key}`)}
                       className={cn(
                         "flex cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-sm",
                         selected && "bg-[var(--surface-3)]",
                       )}
                     >
-                      <span className="truncate">{item.label}</span>
-                      <span className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)] capitalize">
+                      <span className="truncate">{item.name}</span>
+                      <span className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">
                         {item.hint}
                         <CornerDownLeft
                           aria-hidden
@@ -229,8 +209,28 @@ function Palette({ onClose, onSelect }: Props) {
               </div>
             );
           })}
+          {results.length ? null : (
+            <p className="px-3 py-8 text-sm text-[var(--muted)]">Nothing like “{query}” here yet. Try one of the words above.</p>
+          )}
         </div>
-        <p role="status" className={cn("px-5 py-8 text-center text-sm text-[var(--muted)]", results.length && "sr-only")}>
+        {wide ? (
+          <aside className="border-l border-[var(--border)] bg-[var(--surface-2)] p-4">
+            {shown ? (
+              <>
+                <div key={shown.key} className="overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)]">
+                  <ItemPreview item={shown} />
+                </div>
+                <div className="mt-4 flex items-start justify-between gap-3">
+                  <h2 className="font-display text-xl font-semibold tracking-tight">{shown.name}</h2>
+                  {shown.kind === "playground" ? null : <SaveButton id={shown.key} name={shown.name} />}
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{shown.description}</p>
+              </>
+            ) : null}
+          </aside>
+        ) : null}
+        </div>
+        <p role="status" className="sr-only">
           {results.length ? `${results.length} results` : `Nothing matches “${query}”.`}
         </p>
       </div>

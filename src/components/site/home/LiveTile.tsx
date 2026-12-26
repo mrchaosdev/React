@@ -35,7 +35,7 @@ export function LiveTile({
         className="relative flex min-h-64 flex-1 items-center overflow-x-auto overflow-y-hidden p-4 sm:p-6"
       >
         {/* m-auto centres the demo and still lets wide ones scroll from the left */}
-        <div className="m-auto w-full min-w-0">
+        <div className="m-auto w-full min-w-0 [&>*]:mx-auto">
           {inView ? (
             <Suspense fallback={null}>
               <Demo />

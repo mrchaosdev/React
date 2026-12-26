@@ -1,24 +1,10 @@
 import { GlowBorder } from "./GlowBorder";
 
+/** The colours are taken from the picture, like the light behind a television. */
 export default function GlowBorderDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
-      <GlowBorder>
-        <div className="p-6">
-          <p className="text-sm font-semibold">Always on</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">
-            Conic border plus a blurred copy behind it.
-          </p>
-        </div>
-      </GlowBorder>
-      <GlowBorder hoverOnly color="var(--accent)" secondaryColor="var(--primary)">
-        <div className="p-6">
-          <p className="text-sm font-semibold">Hover only</p>
-          <p className="mt-2 text-xs text-[var(--muted)]">
-            Same effect, revealed on hover.
-          </p>
-        </div>
-      </GlowBorder>
-    </div>
+    <GlowBorder color="#ff8f6b" secondaryColor="#5f6fd0" width={3} radius={20} blur={44} intensity={1} speed={9} className="w-[82%] max-w-lg">
+      <img src={`${import.meta.env.BASE_URL}images/photos/dawn-sea.webp`} alt="Pink sky over a misty sea" className="aspect-[16/10] w-full object-cover" />
+    </GlowBorder>
   );
 }

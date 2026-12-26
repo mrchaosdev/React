@@ -1,0 +1,687 @@
+import { COFFEE, DOOR, MEETING, line, route, seat, type Spot } from "./world";
+import { STAFF, above, cheaper, person, type Role, type Tier } from "./staff";
+import { kindOf, type Final, type Job, type Lang, type Task } from "./jobs";
+import type { Draft, Output } from "./outputs";
+import { scriptCrew, type Brief, type Crew, type Parts } from "./crew";
+import { playCrack, type Boss } from "./night";
+import { LOOKS, SAMPLES, type Look } from "./looks";
+import { intentOf, langOf, skipsBoard, tierOf } from "./words";
+
+type Face = "up" | "down" | "left" | "right";
+export type Actor = {
+  id: Role; x: number; y: number; face: Face; step: number; hidden: boolean; paper: boolean;
+  say: string; busy: string; done: number;
+  /** Held up: by someone else's work, or by a mistake. Shown over their head. */
+  mood: "" | "waiting" | "fixing"; waitsFor: string;
+};
+export type Bar = { who: Role; from: number; to: number | null; kind: "work" | "fix" | "check" | "plan" | "wait"; label: string };
+export type Line = { id: number; kind: "run" | "pass" | "ok" | "bad" | "note"; who: Role; to?: Role; text: string };
+export type Status = "todo" | "waiting" | "doing" | "checking" | "fixing" | "done";
+/** The task board. `final` in `status` is the lead’s own part: putting it all together. */
+export type Plan = { job: Job; status: Record<string, Status>; owner: Record<string, Role>; tier: Record<string, Tier> };
+export const FINAL = "final";
+/** The talk between you and the lead. It outlives the job; a plan keeps the state it ended in. */
+export type Message = { id: number; from: "you" | "lead"; text: string; plan?: Plan };
+export type Phase = "idle" | "planning" | "asking" | "working" | "merging" | "done";
+export type View = { phase: Phase; plan: Plan | null; bars: Bar[]; time: number; lines: Line[]; chat: Message[]; away: Role[]; live: boolean; look: Look; striking: boolean; models: Record<Role, Tier> };
+/** One piece of paper on the table. */
+export type Paper = { draft: Draft | null; output: Output | null; missed: string };
+
+const SPEED = 4.2;
+/** The way round the field, and where the developer hangs about in between. */
+const LAP: Role[] = ["make1", "gather", "analyse", "lead", "review", "make2"];
+const BEAT: Spot[] = [{ x: 7, y: 6 }, { x: 11, y: 7 }, { x: 6, y: 4 }, { x: 11, y: 5 }];
+
+/** Moves the people about while a crew does the thinking. Every wait is in office time, so it can be sped up or thrown away. */
+export class Director {
+  actors: Actor[] = STAFF.map(({ id }) => ({ id, x: seat(id).x, y: seat(id).y, face: "up", step: 0, hidden: false, paper: false, say: "", busy: "", done: 0, mood: "", waitsFor: "" }));
+  /** Messages in flight, drawn across the floor. */
+  links: { from: Role; to: Role; at: number }[] = [];
+  /** Changes many times a second, so it is read by whoever shows it and not sent round as news. */
+  papers: Record<string, Paper> = {};
+  hired = new Set<Role>(STAFF.map(({ id }) => id));
+  /** Show the board and wait for a yes before anyone starts. */
+  askFirst = true;
+  /** Nobody has touched the page: the demo says yes to itself after a while. */
+  auto = false;
+  rate = 1;
+  still = false;
+  now = 0;
+  private sleep = (seconds: number) => new Promise<void>((go) => { this.waits.push({ at: this.now + seconds, go }); });
+  readonly script: Crew = scriptCrew(this.sleep, () => this.now, () => SAMPLES);
+  crew: Crew = this.script;
+  view: View = { phase: "idle", plan: null, bars: [], time: 0, lines: [], away: [], live: false, look: LOOKS.office, striking: false, models: Object.fromEntries(STAFF.map(({ id, tier }) => [id, tier])) as Record<Role, Tier>, chat: [{ id: -1, from: "lead", text: LOOKS.office.hello }] };
+  onView: (view: View) => void = () => {};
+  private count = 0;
+  private begun = 0;
+  private lang: Lang = "en";
+  private waits: { at: number; go: () => void }[] = [];
+  private movers = new Map<Actor, { path: Spot[]; go: () => void }>();
+  private answer: (() => void) | null = null;
+  private calls = new AbortController();
+  /** What you asked to change, by task: still to do, and everything so far. */
+  private notes: Record<string, string[]> = {};
+  private wishes: Record<string, string[]> = {};
+  private redoing = new Set<string>();
+  /** Counts your changes, so the result is put together again when one comes in late. */
+  private edits = 0;
+  private finishing = false;
+  /** Parts that never got past the checker. */
+  private known: Record<string, string> = {};
+  /** Models you picked for a person. The lead’s own choice comes second. */
+  private picked: Partial<Record<Role, Tier>> = {};
+  /** A request the lead has a question about. */
+  private open: string | null = null;
+  private desks = new Map<Role, Promise<void>>();
+
+  actor = (id: Role) => this.actors.find((item) => item.id === id)!;
+  private tell(change: Partial<View> = {}) {
+    this.view = { ...this.view, ...change, time: this.clock };
+    this.onView(this.view);
+  }
+  private print(kind: Line["kind"], who: Role, text: string, to?: Role) {
+    if (to) this.links = [...this.links.filter((link) => this.now - link.at < 2), { from: who, to, at: this.now }];
+    this.tell({ lines: [...this.view.lines.slice(-200), { id: this.count++, kind, who, to, text }] });
+  }
+  private say(from: Message["from"], text: string, plan?: Plan) {
+    this.tell({ chat: [...this.view.chat.slice(-60), { id: this.count++, from, text, plan }] });
+  }
+  private get words() { return this.look.words[this.lang]; }
+  get look() { return this.view.look; }
+  /** Office seconds since the job came in. */
+  get clock() { return this.now - this.begun; }
+
+  tick(delta: number) {
+    if (this.look.id === "night") this.walkBoss(Math.min(0.1, delta));
+    const dt = Math.min(0.1, delta) * this.rate;
+    this.now += dt;
+    for (const [actor, move] of [...this.movers]) {
+      let left = this.still ? 1e6 : SPEED * dt;
+      while (left > 0 && move.path.length) {
+        const to = move.path[0];
+        const [dx, dy] = [to.x - actor.x, to.y - actor.y];
+        const far = Math.hypot(dx, dy);
+        if (far > 0.01) actor.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+        if (far <= left) { actor.x = to.x; actor.y = to.y; left -= far; move.path.shift(); if (!move.path.length && to.face) actor.face = to.face; }
+        else { actor.x += (dx / far) * left; actor.y += (dy / far) * left; left = 0; }
+      }
+      actor.step += dt * 7;
+      if (!move.path.length) { actor.step = 0; this.movers.delete(actor); move.go(); }
+    }
+    const due = this.waits.filter((wait) => wait.at <= this.now);
+    if (due.length) { this.waits = this.waits.filter((wait) => wait.at > this.now); due.forEach((wait) => wait.go()); }
+  }
+
+  /** Drops whatever was going on. Old promises are never answered, so old plans just stop. */
+  private clear() {
+    this.calls.abort();
+    this.calls = new AbortController();
+    this.waits = [];
+    this.movers.clear();
+    this.answer = null;
+    this.notes = {};
+    this.wishes = {};
+    this.redoing.clear();
+    this.edits = 0;
+    this.finishing = false;
+    this.known = {};
+    this.open = null;
+    this.queue = Promise.resolve();
+    this.waiting = 0;
+    this.targets = [];
+    this.aim = null;
+    this.bossPath = [];
+    if (this.view.striking) { this.rate = 1; this.pushes = 0; this.view = { ...this.view, striking: false }; }
+    this.desks.clear();
+    this.links = [];
+    for (const actor of this.actors) Object.assign(actor, { say: "", busy: "", done: 0, paper: false, step: 0, mood: "", waitsFor: "" });
+  }
+  /** Waits for the crew, unless the job was dropped in the meantime. */
+  private from<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    const { signal } = this.calls;
+    return new Promise((done, fail) => { work(signal).then((value) => { if (!signal.aborted) done(value); }, (error) => { if (!signal.aborted) fail(error); }); });
+  }
+  private fail(error: unknown) {
+    const { plan } = this.view;
+    this.clear();
+    this.goBack();
+    this.tell({ phase: "idle", bars: this.view.bars.map((bar) => (bar.to === null ? { ...bar, to: this.clock } : bar)) });
+    for (const id of Object.keys(plan?.status ?? {})) if (plan!.status[id] !== "done") this.mark(id, "todo");
+    this.say("lead", this.words.failed(error instanceof Error ? error.message : String(error)));
+  }
+
+  private walk = (actor: Actor, to: Spot) => new Promise<void>((go) => { this.movers.set(actor, { path: route(actor, to), go }); });
+  private async speak(actor: Actor, text: string, seconds = 1.8) {
+    actor.say = text;
+    await this.sleep(seconds);
+    if (actor.say === text) actor.say = "";
+  }
+  private team = () => this.actors.filter((actor) => this.hired.has(actor.id));
+  private goBack() {
+    for (const actor of this.actors) { actor.hidden = !this.hired.has(actor.id); if (!actor.hidden) void this.walk(actor, seat(actor.id)); }
+  }
+  private mark(id: string, status: Status) {
+    const old = this.view.plan!;
+    this.board({ ...old, status: { ...old.status, [id]: status } });
+  }
+  /** The chat shows the same board, so both change together. */
+  private board(plan: Plan) {
+    const old = this.view.plan;
+    this.tell({ plan, chat: this.view.chat.map((item) => (item.plan === old ? { ...item, plan } : item)) });
+  }
+  private log(who: Role, kind: Bar["kind"], label: string) {
+    const bar: Bar = { who, kind, label, from: this.clock, to: null };
+    this.tell({ bars: [...this.view.bars, bar] });
+    return () => { bar.to = this.clock; this.tell({ bars: [...this.view.bars] }); };
+  }
+  /** Someone sits down and works until the crew has an answer. */
+  private async busy<T>(actor: Actor, kind: Bar["kind"], label: string, text: string, work: (progress: (done: number) => void) => Promise<T>): Promise<T> {
+    const end = this.log(actor.id, kind, label);
+    const begin = this.now;
+    let told = false;
+    let over = false;
+    actor.busy = text;
+    actor.done = 0;
+    // Nobody knows how long a real answer takes: the bar slows down and never quite fills.
+    const creep = async () => { while (!over && !told) { actor.done = 1 - Math.exp((begin - this.now) / 9); await this.sleep(0.1); } };
+    void creep();
+    try {
+      return await work((done) => { told = true; actor.done = done; });
+    } finally {
+      over = true;
+      Object.assign(actor, { busy: "", done: 0 });
+      end();
+    }
+  }
+  /** One thing at a time at each desk. */
+  private async sit(id: Role) {
+    const before = this.desks.get(id);
+    let free = () => {};
+    this.desks.set(id, new Promise((go) => { free = go; }));
+    await before;
+    return free;
+  }
+  private make(actor: Actor, task: Task, kind: "work" | "fix", change?: { note: string }) {
+    const { job } = this.view.plan!;
+    const paper = this.papers[task.id];
+    const brief: Brief = { job, task, inputs: this.inputs(task), wishes: this.wishes[task.id] ?? [], tier: this.view.plan!.tier[task.id], previous: change && paper.output ? paper.output : undefined, note: change?.note };
+    paper.draft = null;
+    return this.busy(actor, kind, change ? `Changing: ${task.title}` : task.title, change ? this.look.said.changing : task.doing, (progress) =>
+      this.from((signal) => this.crew.make(brief, { progress, step: (command) => { if (!signal.aborted) this.print("run", actor.id, command); }, draft: (draft) => { if (!signal.aborted) paper.draft = draft; } }, signal)),
+    ).then((output) => { paper.output = output; paper.draft = null; });
+  }
+  private inputs = (task: Task) => task.needs.flatMap((id) => { const { output } = this.papers[id]; return output ? [{ file: this.task(id).file, output }] : []; });
+  private task = (id: string) => this.view.plan!.job.tasks.find((task) => task.id === id)!;
+  private owner = (task: Task): Role => this.view.plan!.owner[task.id];
+  /** Null when it is the lead, who says “I”. */
+  private name = (id: Role) => (id === "lead" ? null : person(id).name);
+
+  /** Drops the job and sends everyone back to their desk. */
+  private stop() {
+    this.clear();
+    this.goBack();
+    this.papers = {};
+    this.tell({ phase: "idle", plan: null, bars: [], lines: [] });
+  }
+
+  /** Staff changes take effect at once, and the job starts over with whoever is in. */
+  setHired(id: Role, on: boolean) {
+    const ask = this.view.plan?.job.ask;
+    if (on) this.hired.add(id); else this.hired.delete(id);
+    this.tell({ away: STAFF.filter((item) => !this.hired.has(item.id)).map((item) => item.id) });
+    this.say("lead", on ? this.words.comes(person(id).name, !!ask) : this.words.goes(person(id).name, !!ask));
+    if (ask) void this.run(ask); else this.stop();
+  }
+
+  setLook(look: Look) {
+    if (look === this.look) return;
+    this.stop();
+    this.lang = look.lang;
+    this.tell({ look, chat: [{ id: this.count++, from: "lead", text: look.hello }] });
+  }
+  sound = true;
+  /** Lap after lap while there is work, and a top-up when they hit the limit. */
+  tireless = false;
+  private grumbled = 0;
+  private pushes = 0;
+  /** Where the whip last went, in real milliseconds. */
+  crack: { to: Role | null; at: number } = { to: null, at: -1e4 };
+  /** It helps twice. Push on and they all stop, and only a treat gets them going again. */
+  hurry(chosen?: Role) {
+    if (this.view.striking) return;
+    const { grumbles, patience, id } = this.look;
+    if (id === "night") {
+      // One lap at a time; a click on somebody goes first.
+      if (chosen) this.targets = [chosen, ...this.targets.filter((item) => item !== chosen)];
+      else if (this.targets.length || this.aim) return;
+      else this.targets = LAP.filter((item) => this.hired.has(item));
+      // Enough strolling.
+      if (!this.aim) this.bossPath = [];
+    }
+    this.pushes += chosen || id !== "night" ? 1 : 2;
+    this.rate = Math.min(3, 1 + this.pushes);
+    if (id === "night") return;
+    if (this.pushes >= patience) return this.strike();
+    const crowd = this.team().filter((actor) => actor.id !== "lead");
+    const target = crowd.find((actor) => actor.busy) ?? crowd[this.pushes % crowd.length] ?? this.actor("lead");
+    void this.speak(target, grumbles[this.grumbled++ % grumbles.length], 2.4 * this.rate);
+  }
+  private strike() {
+    this.rate = 0;
+    for (const actor of this.team()) actor.say = actor.id === "lead" ? this.look.strike[0] : this.look.strike[1];
+    this.tell({ striking: true });
+    this.say("lead", this.words.strike);
+  }
+
+  /** The developer with the whip. Runs on real time, whatever the office clock does. */
+  boss: Boss = { x: 7, y: 6, left: false, step: 0 };
+  private bossPath: Spot[] = [];
+  private targets: Role[] = [];
+  private aim: Role | null = null;
+  private stroll = 0;
+  private walkBoss(dt: number) {
+    const { boss } = this;
+    if (performance.now() - this.crack.at < (this.still ? 250 : 640)) return;
+    if (this.bossPath.length) {
+      let left = this.still ? 1e6 : (this.aim ? 11 : 1.6) * dt;
+      while (left > 0 && this.bossPath.length) {
+        const [to] = this.bossPath;
+        const [dx, dy] = [to.x - boss.x, to.y - boss.y];
+        const far = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 0.05) boss.left = dx < 0;
+        if (far <= left) { boss.x = to.x; boss.y = to.y; left -= far; this.bossPath.shift(); } else { boss.x += (dx / far) * left; boss.y += (dy / far) * left; left = 0; }
+      }
+      boss.step += dt * (this.aim ? 16 : 5);
+      return;
+    }
+    boss.step = 0;
+    if (this.aim) {
+      const target = this.actor(this.aim);
+      this.aim = null;
+      if (target.hidden) return;
+      boss.left = target.x < boss.x;
+      this.crack = { to: target.id, at: performance.now() };
+      if (this.sound && navigator.userActivation?.hasBeenActive) playCrack();
+      // By hand the last lap is never finished. On its own, every full lap ends at the limit.
+      if (this.tireless ? !this.targets.length : this.pushes >= this.look.patience && this.targets.length < 4) { this.targets = []; return this.strike(); }
+      if (this.view.striking) return;
+      const { grumbles } = this.look;
+      const line = grumbles[this.grumbled++ % grumbles.length];
+      // Let the crack be seen before the bubble covers it.
+      void this.sleep(0.65 * this.rate).then(() => this.speak(target, line, 2 * this.rate));
+      return;
+    }
+    const next = this.targets.shift();
+    if (next) {
+      this.aim = next;
+      const { x, y } = this.actor(next);
+      // Two steps to the side, where the whip has room.
+      this.bossPath = route(boss, { x: Math.max(0, Math.min(17, x + (x < 9 ? 2 : -2))), y: Math.max(3, Math.min(7, y)) });
+      return;
+    }
+    if (this.tireless && (this.view.striking || this.view.phase === "working" || this.view.phase === "merging")) {
+      this.stroll += dt;
+      if (this.stroll < (this.view.striking ? 2.2 : 0.9)) return;
+      this.stroll = 0;
+      return this.view.striking ? this.treat() : this.hurry();
+    }
+    // Nothing to do: wander about and look over shoulders.
+    this.stroll += dt;
+    if (this.stroll > 1.6 && !this.still) { this.stroll = 0; this.bossPath = route(boss, BEAT[this.grumbled++ % BEAT.length]); }
+  }
+
+  treat() {
+    const { striking } = this.view;
+    this.rate = 1;
+    this.pushes = 0;
+    this.tell({ striking: false });
+    for (const actor of this.team()) { actor.say = ""; void this.speak(actor, actor.id === "review" ? this.look.thanks[0] : this.look.thanks[1], 1.8); }
+    if (striking) this.say("lead", this.words.treated);
+  }
+
+  setCrew(crew: Crew) {
+    this.stop();
+    this.crew = crew;
+    this.tell({ live: crew.live });
+  }
+
+  /** Yes to the board. */
+  approve() {
+    if (this.answer) this.answer();
+    else this.say("lead", this.words.nothing);
+  }
+
+  /** Another model for one part, while it has not started. */
+  setTier(id: string, tier: Tier) {
+    const { plan } = this.view;
+    if (plan) this.board({ ...plan, tier: { ...plan.tier, [id]: cheaper(tier, this.view.models.lead) } });
+  }
+  /** Another model for a person, from now on. Nobody gets a bigger one than the lead. */
+  setModel(id: Role, tier: Tier) {
+    this.picked[id] = tier;
+    const lead = this.picked.lead ?? person("lead").tier;
+    this.tell({ models: Object.fromEntries(STAFF.map((item) => [item.id, cheaper(this.picked[item.id] ?? item.tier, lead)])) as Record<Role, Tier> });
+    const { plan } = this.view;
+    if (plan) this.board({ ...plan, tier: Object.fromEntries(plan.job.tasks.map((task) => [task.id, plan.status[task.id] === "todo" || plan.status[task.id] === "waiting" ? this.tierFor(task, plan.owner[task.id]) : plan.tier[task.id]])) });
+  }
+  private tierFor = (task: Task, owner: Role) => cheaper(this.picked[owner] ?? task.tier ?? this.view.models[owner], this.view.models.lead);
+
+  /** Everything you type to the lead ends up here. */
+  async listen(text: string) {
+    this.lang = langOf(text) === "vi" || (this.lang === "vi" && !/[a-z]{3,} [a-z]{3,}/i.test(text)) ? "vi" : "en";
+    this.say("you", text);
+    const { words } = this;
+    const reply = (answer: string) => this.say("lead", answer);
+    const { phase, plan } = this.view;
+    const intent = intentOf(text);
+    const target = STAFF.find((item) => new RegExp(`(^|[^\\p{L}])${item.name}([^\\p{L}\\p{N}]|$)`, "iu").test(text));
+    const tier = tierOf(text);
+    if (tier) {
+      for (const { id } of STAFF) if (id !== "lead") this.setModel(id, tier);
+      return reply(words.models(tier));
+    }
+    if (this.open && intent !== "stop") return this.run(`${this.open}\n${text}`, false);
+    if (intent === "yes") return this.approve();
+    if (intent === "no") return reply(phase === "asking" ? words.keep : words.fine);
+    if (intent === "stop") { this.stop(); return reply(words.stopped); }
+    if (intent === "hello") return reply(words.hello);
+    if (target && (intent === "off" || intent === "back")) {
+      const off = intent === "off";
+      if (target.id === "lead") return reply(words.me);
+      if (this.hired.has(target.id) !== off) return reply(words.already(target.name, off));
+      return this.setHired(target.id, !off);
+    }
+    if (intent === "status" && plan && phase === "working") {
+      const waits = this.actors.filter((actor) => actor.waitsFor).map((actor): [string, string] => [person(actor.id).name, actor.waitsFor]);
+      const done = Object.values(plan.status).filter((status) => status === "done").length;
+      return reply(words.report(done, plan.job.tasks.length, this.actors.filter((actor) => actor.busy).map((actor) => person(actor.id).name), waits));
+    }
+    if (phase === "planning") return reply(words.splitting);
+    if (plan && phase !== "idle") {
+      try {
+        const outputs = Object.fromEntries(Object.entries(this.papers).flatMap(([id, { output }]) => (output ? [[id, output]] : [])));
+        const heard = await this.from((signal) => this.crew.hear(text, plan.job, outputs, { tier: this.view.models.lead, started: phase !== "asking" }, signal));
+        if (heard.kind === "answer") return reply(heard.text);
+        if (heard.kind === "split") return this.run(`${plan.job.ask}\n${text}`, false);
+        if (heard.kind === "change") return this.change(this.task(heard.task), heard.note);
+      } catch (error) {
+        return reply(words.failed(error instanceof Error ? error.message : String(error)));
+      }
+    }
+    return this.run(text);
+  }
+
+  /** Passes a wish on to one person. Everybody else keeps going. */
+  private change(task: Task, note: string) {
+    const owner = this.owner(task);
+    this.say("lead", this.words.passed(this.name(owner), task.file));
+    if (owner !== "lead") this.print("pass", "lead", `“${note}”`, owner);
+    (this.wishes[task.id] ??= []).push(note);
+    (this.notes[task.id] ??= []).push(note);
+    this.edits++;
+    // Unfinished work picks the note up by itself.
+    if (this.view.plan!.status[task.id] === "done" && !this.redoing.has(task.id)) void this.redo(task).catch((error) => this.fail(error));
+  }
+
+  private async redo(task: Task) {
+    const again = this.view.phase === "done";
+    const actor = this.actor(this.owner(task));
+    this.redoing.add(task.id);
+    if (again) this.tell({ phase: "working" });
+    this.mark(task.id, "fixing");
+    const free = await this.sit(actor.id);
+    actor.say = "";
+    await this.walk(actor, seat(actor.id));
+    await this.changes(actor, task);
+    await this.review(actor, task);
+    this.mark(task.id, "done");
+    if (actor.id !== "lead") this.print("pass", actor.id, task.file, "lead");
+    void this.walk(actor, seat(actor.id));
+    free();
+    this.redoing.delete(task.id);
+    if (again && !this.finishing) await this.finish();
+  }
+  private async changes(actor: Actor, task: Task) {
+    for (let note = this.notes[task.id]?.shift(); note; note = this.notes[task.id]?.shift()) await this.make(actor, task, "fix", { note });
+  }
+
+  private async run(ask: string, mayAsk = true) {
+    this.clear();
+    this.begun = this.now;
+    this.papers = {};
+    for (const actor of this.actors) {
+      const here = this.hired.has(actor.id);
+      if (here && actor.hidden) Object.assign(actor, seat(actor.id), { face: "up" });
+      actor.hidden = !here;
+    }
+    this.tell({ phase: "planning", plan: null, bars: [], lines: [] });
+    this.say("lead", this.words.start);
+    try {
+      await this.day(ask, mayAsk);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  private async day(ask: string, mayAsk: boolean) {
+    const lead = this.actor("lead");
+    const meeting = this.log("lead", "plan", "Making the task board");
+    this.print("run", "lead", "split request.txt");
+    const [job] = await Promise.all([this.from((signal) => this.crew.plan(ask, this.lang, { tier: this.view.models.lead, mayAsk }, signal)), ...this.team().map((actor) => this.walk(actor, MEETING[actor.id]))]);
+    if ("question" in job) {
+      meeting();
+      this.goBack();
+      this.open = ask;
+      this.tell({ phase: "idle" });
+      return this.say("lead", job.question);
+    }
+
+    // Whoever is off is replaced by someone of the same kind, then by anyone else but the checker.
+    const stand = (task: Task): Role => {
+      const workers = STAFF.filter(({ id, kind }) => kind !== "lead" && kind !== "review" && this.hired.has(id));
+      if (this.hired.has(task.who)) return task.who;
+      return (workers.find(({ kind }) => kind === kindOf(task.who)) ?? workers[0])?.id ?? "lead";
+    };
+    const owner = Object.fromEntries(job.tasks.map((task) => [task.id, stand(task)]));
+    const plan: Plan = {
+      job, owner,
+      status: Object.fromEntries([...job.tasks.map((task) => task.id), FINAL].map((id) => [id, "todo" as const])),
+      tier: Object.fromEntries(job.tasks.map((task) => [task.id, this.tierFor(task, owner[task.id])])),
+    };
+    this.papers = Object.fromEntries([...job.tasks.map((task) => task.id), FINAL].map((id) => [id, { draft: null, output: null, missed: "" }]));
+    lead.paper = true;
+    this.tell({ plan });
+    this.say("lead", job.plan, plan);
+    for (const who of new Set(job.tasks.map((task) => task.who))) if (!this.hired.has(who)) this.say("lead", this.words.off(person(who).name, this.name(stand(job.tasks.find((task) => task.who === who)!))));
+    if (!this.hired.has("review")) this.say("lead", this.words.unchecked);
+    meeting();
+
+    if (this.askFirst && !skipsBoard(ask)) {
+      this.say("lead", this.words.board(job.tasks.length));
+      const yes = new Promise<void>((go) => { this.answer = go; });
+      this.tell({ phase: "asking" });
+      lead.say = this.look.said.ok;
+      if (this.auto) void this.sleep(7).then(() => { if (this.auto) this.answer?.(); });
+      await yes;
+      this.answer = null;
+      lead.say = "";
+      this.say("lead", this.words.go);
+    }
+    for (const task of job.tasks) {
+      if (owner[task.id] === "lead") this.print("note", "lead", this.look.said.takes(task.file));
+      else this.print("pass", "lead", `${task.title} (${this.view.plan!.tier[task.id]})`, owner[task.id]);
+      await this.sleep(0.45);
+    }
+    lead.paper = false;
+    this.tell({ phase: "working" });
+
+    // The demo shows off its best trick by itself, once.
+    if (this.auto && this.look.id === "night") void this.sleep(1.5).then(() => { if (this.auto) this.hurry(); });
+
+    // Everybody at once, except where one piece needs another
+    const finish = new Map<string, () => void>();
+    const finished = new Map(job.tasks.map((task) => [task.id, new Promise<void>((go) => finish.set(task.id, go))]));
+    const owners = Object.values(owner);
+    for (const actor of this.team()) if (!owners.includes(actor.id)) void this.walk(actor, seat(actor.id));
+    let cups = 0;
+
+    const doTask = async (task: Task) => {
+      const actor = this.actor(owner[task.id]);
+      const alone = owners.filter((id) => id === actor.id).length === 1;
+      if (task.needs.length) {
+        this.mark(task.id, "waiting");
+        this.print("note", actor.id, this.look.said.waits(task.needs.map((id) => this.task(id).file)));
+        const needed = Promise.all(task.needs.map((id) => finished.get(id)));
+        if (alone) {
+          const over = this.log(actor.id, "wait", "Waiting");
+          Object.assign(actor, { mood: "waiting", waitsFor: [...new Set(task.needs.map((id) => person(owner[id]).name))].join(" and ") });
+          void this.walk(actor, COFFEE[cups++ % COFFEE.length]).then(() => { if (actor.waitsFor) void this.speak(actor, this.look.said.waiting(actor.waitsFor), 2.4); });
+          await needed;
+          Object.assign(actor, { mood: "", waitsFor: "", say: "" });
+          over();
+        } else await needed;
+      }
+      const free = await this.sit(actor.id);
+      await this.walk(actor, seat(actor.id));
+      this.mark(task.id, "doing");
+      await this.make(actor, task, "work");
+      await this.changes(actor, task);
+      await this.review(actor, task);
+      this.mark(task.id, "done");
+      // Hand it straight to whoever was waiting for it.
+      for (const next of job.tasks) if (next.needs.includes(task.id) && owner[next.id] !== actor.id) this.print("pass", actor.id, task.file, owner[next.id]);
+      if (actor !== lead) this.print("pass", actor.id, task.file, "lead");
+      finish.get(task.id)!();
+      void this.walk(actor, seat(actor.id));
+      free();
+    };
+    await Promise.all(job.tasks.map(doTask));
+    await this.finish();
+  }
+
+  private queue = Promise.resolve();
+  private waiting = 0;
+  /** Stand in line, hand it over, hear what the checker says. */
+  private async atChecker(actor: Actor, file: string, label: string, look: (signal: AbortSignal) => ReturnType<Crew["check"]>) {
+    const reviewer = this.actor("review");
+    actor.paper = true;
+    const place = this.waiting++;
+    const turn = this.queue;
+    let next = () => {};
+    this.queue = new Promise((go) => { next = go; });
+    await this.walk(actor, line(place));
+    const over = place ? this.log(actor.id, "wait", "Queueing for a check") : null;
+    if (place) actor.mood = "waiting";
+    await turn;
+    over?.();
+    actor.mood = "";
+    await this.walk(actor, line(0));
+    actor.paper = false;
+    this.print("run", "review", `read ${file}`);
+    const { problem, seen } = await this.busy(reviewer, "check", `Checking: ${label}`, this.look.said.checking, () => this.from(look));
+    this.waiting--;
+    if (problem) {
+      this.print("bad", "review", `${file}: ${problem}`, actor.id);
+      actor.mood = "fixing";
+      await this.speak(reviewer, problem.length > 44 ? this.look.said.notYet : problem, 1.9);
+    } else {
+      this.print("ok", "review", `${file}: ${seen}`, actor.id);
+      void this.speak(reviewer, this.look.said.good, 1);
+    }
+    next();
+    return problem;
+  }
+
+  /** Sent back twice at most. After that it goes on your list as it is. */
+  private async review(actor: Actor, task: Task) {
+    const paper = this.papers[task.id];
+    delete this.known[task.id];
+    const brief = (): Brief => ({ job: this.view.plan!.job, task, inputs: this.inputs(task), wishes: this.wishes[task.id] ?? [], tier: this.checkTier() });
+    if (!this.hired.has("review")) {
+      // With nobody checking, the script knows what slipped through.
+      if (!this.crew.live) paper.missed = (await this.from((signal) => this.crew.check(brief(), paper.output!, signal))).problem ?? "";
+      return;
+    }
+    for (let back = 0; ; back++) {
+      this.mark(task.id, "checking");
+      this.print("pass", actor.id, task.file, "review");
+      const problem = await this.atChecker(actor, task.file, task.title, (signal) => this.crew.check(brief(), paper.output!, signal));
+      if (!problem) {
+        if (!this.notes[task.id]?.length) return;
+        // Something you asked for while it was being checked.
+        this.mark(task.id, "fixing");
+        await this.walk(actor, seat(actor.id));
+        await this.changes(actor, task);
+        continue;
+      }
+      if (back === 2) {
+        this.known[task.id] = `${task.file}: ${problem}`;
+        actor.mood = "";
+        this.say("lead", this.words.stuck(task.file));
+        return;
+      }
+      this.mark(task.id, "fixing");
+      this.say("lead", this.words.back(task.file, problem, this.name(actor.id)));
+      const { tier } = this.view.plan!;
+      if (back === 1 && cheaper(above(tier[task.id]), this.view.models.lead) !== tier[task.id]) {
+        this.setTier(task.id, above(tier[task.id]));
+        this.print("note", actor.id, this.look.said.up(above(tier[task.id])));
+        this.say("lead", this.words.raised(person(actor.id).name, above(tier[task.id])));
+      }
+      actor.paper = true;
+      await this.walk(actor, seat(actor.id));
+      actor.paper = false;
+      await this.make(actor, task, "fix", { note: problem });
+      actor.mood = "";
+      void this.speak(actor, this.look.said.fixed, 1.2);
+      await this.changes(actor, task);
+    }
+  }
+  private checkTier = () => (this.view.plan!.job.careful && !this.picked.review ? this.view.models.lead : this.view.models.review);
+
+  /** The lead puts the parts together, and the checker reads the result as if for the first time. */
+  private async finish() {
+    this.finishing = true;
+    const lead = this.actor("lead");
+    const { job } = this.view.plan!;
+    const paper = this.papers[FINAL];
+    const checked = this.hired.has("review");
+    let known: string[] = [];
+    let note: string | undefined;
+    let back = 0;
+    this.say("lead", this.words.merging);
+    for (;;) {
+      while (this.redoing.size) await this.sleep(0.2);
+      const { edits } = this;
+      this.tell({ phase: "merging" });
+      this.mark(FINAL, note ? "fixing" : "doing");
+      const parts: Parts = job.tasks.map((task) => ({ file: task.file, output: this.papers[task.id].output! }));
+      known = Object.values(this.known);
+      await this.walk(lead, seat("lead"));
+      this.print("run", "lead", `merge ${parts.length} files`);
+      paper.output = await this.busy(lead, note ? "fix" : "work", "Putting it together", this.look.said.merging, () =>
+        this.from((signal) => this.crew.merge(job, parts, { tier: this.view.models.lead, known, note }, (draft) => { if (!signal.aborted) paper.draft = draft; }, signal)));
+      paper.draft = null;
+      if (checked) {
+        this.mark(FINAL, "checking");
+        this.print("pass", "lead", this.look.said.result, "review");
+        this.print("note", "review", this.look.said.fresh);
+        const problem = await this.atChecker(lead, this.look.said.result, "The result", (signal) => this.crew.checkFinal(job, parts, paper.output as Final, { tier: this.checkTier(), known }, signal));
+        lead.mood = "";
+        if (problem && back < 2) { back++; note = problem; this.say("lead", this.words.back(this.look.said.result, problem, null)); continue; }
+        if (problem) paper.output = { ...(paper.output as Final), review: [problem, ...(paper.output as Final).review] };
+      }
+      if (edits === this.edits && !this.redoing.size) break;
+      note = undefined;
+    }
+    this.finishing = false;
+    this.mark(FINAL, "done");
+    lead.paper = true;
+    this.say("lead", this.words.ready((paper.output as Final).review.length));
+    this.tell({ phase: "done" });
+    await this.walk(lead, DOOR);
+    await this.speak(lead, this.look.said.here, 2.2);
+    lead.paper = false;
+    if (this.view.phase === "done") await this.walk(lead, seat("lead"));
+  }
+}

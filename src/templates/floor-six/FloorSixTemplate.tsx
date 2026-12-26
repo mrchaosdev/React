@@ -1,0 +1,235 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Menu, Plus, X } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { cn } from "@/lib/cn";
+import { TemplatePage } from "../shared/TemplatePage";
+import { Director, type View } from "./director";
+import { Portrait } from "./Office";
+import { Connect } from "./Connect";
+import { LOOKS } from "./looks";
+import { liveCrew, liveReady, type Server } from "./live";
+import { Terminal } from "./Terminal";
+import { PRICE, STAFF, TIERS, type Role, type Tier } from "./staff";
+
+const PAINT = { plan: "var(--ink)", work: "var(--hot)", check: "#7f86d9", fix: "#8f2f4d", wait: "repeating-linear-gradient(135deg, #fff 0 4px, #a3a6bd 4px 7px)" } as const;
+
+const CSS = `
+.f6{font-family:"Bai Jamjuree",sans-serif}
+.f6-big{font-family:"Handjet",sans-serif;font-weight:650;line-height:.9;text-wrap:balance}
+.f6-say{font-family:"M PLUS 1 Code",monospace;font-weight:700;font-size:15px;line-height:1.25;text-align:center;color:var(--ink);background:#fff;border:3px solid var(--ink);padding:5px 9px 6px;margin-bottom:9px}
+.f6-say::after{content:"";position:absolute;left:calc(50% - 5px);top:100%;width:9px;height:9px;background:#fff;border:3px solid var(--ink);border-width:0 3px 3px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.f6-say[hidden]{display:none}.f6 span[hidden]{display:none}
+.f6-key{border:3px solid var(--ink);background:var(--hot);color:var(--on-hot);font-weight:600;box-shadow:0 5px 0 var(--ink);transition:translate .08s,box-shadow .08s,background-color .15s}
+.f6-key:hover{background:var(--hot2)}
+.f6-key:active{translate:0 4px;box-shadow:0 1px 0 var(--ink)}
+.f6-key.plain{background:#fff;color:#26283a}.f6-key.plain:hover,.f6-key.plain:focus-visible{background:var(--cool)}
+.f6-term{font-family:"M PLUS 1 Code",monospace;font-size:16px;line-height:1.45;background:var(--t0);color:var(--t4);scrollbar-color:var(--t3) transparent;scrollbar-width:thin}
+.f6-term :is(button,select,a,.f6-log):focus-visible{outline:2px solid #ffdc5e;outline-offset:-2px}
+.f6 .f6-term input:focus-visible{outline:none}
+.f6-paper{font-family:"Bai Jamjuree",sans-serif;font-size:17px;line-height:1.4;background:#fff;color:#26283a;container-type:inline-size;scrollbar-color:#a3a6bd transparent}
+.f6-paper :is(button):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.f6-log p{overflow-wrap:anywhere}
+.f6 :is(a,button,input,select,summary):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+`;
+
+function useDirector() {
+  const still = useReducedMotion() ?? false;
+  const [director] = useState(() => new Director());
+  const [view, setView] = useState<View>(director.view);
+  useEffect(() => {
+    director.still = still;
+    director.onView = setView;
+  }, [director, still]);
+  return [director, view] as const;
+}
+
+/** You talk to the lead, the lead makes a task board, and you watch the others do it. */
+export function FloorSixTemplate() {
+  const follow = useRef<Role | null>(null);
+  const [followed, setFollowed] = useState<Role | null>(null);
+  const [open, setOpen] = useState(false);
+  const [askFirst, setAskFirst] = useState(true);
+  const [sent, setSent] = useState(false);
+  const [server, setServer] = useState<Server | null | undefined>(undefined);
+  const [director, view] = useDirector();
+  const { away, look, models } = view;
+  const { ui, people } = look;
+  const watch = (id: Role | null) => { follow.current = id; setFollowed(id); };
+
+  const ask = useCallback(async () => {
+    const answer = await liveReady();
+    setServer(answer);
+    if (Boolean(answer?.live) !== director.view.live) director.setCrew(answer?.live ? liveCrew : director.script);
+    return answer;
+  }, [director]);
+  useEffect(() => { void ask(); }, [ask]);
+  // ?look=night or ?look=farm opens that one straight away.
+  useEffect(() => { const wanted = Object.values(LOOKS).find(({ id }) => id === new URLSearchParams(location.search).get("look")); if (wanted) director.setLook(wanted); }, [director]);
+
+  const looks = (
+    <div role="group" aria-label="Look" className="flex w-fit border-[3px] border-[var(--ink)] bg-white font-semibold whitespace-nowrap">
+      {Object.values(LOOKS).map((item) => <button key={item.id} type="button" aria-pressed={look === item} onClick={() => director.setLook(item)} className="px-3 py-1 hover:bg-[var(--cool)] aria-pressed:bg-[var(--ink)] aria-pressed:text-white">{item.name}</button>)}
+    </div>
+  );
+
+  return (
+    <TemplatePage
+      name="Floor Six"
+      fonts={["Handjet:wght@500..700", "Bai+Jamjuree:wght@400;500;600", "M+PLUS+1+Code:wght@400..700"]}
+      className="f6 text-[18px] leading-normal"
+      theme={{
+        ...look.colors, "--background": look.colors["--wall"], "--surface": "#ffffff", "--foreground": "#26283a", "--muted": "#4c4f66",
+        "--border": look.colors["--ink"], "--border-strong": look.colors["--ink"], "--primary": look.colors["--hot"],
+      }}
+    >
+      <style>{CSS}</style>
+      <div lang={look.lang}>
+      <header className="sticky top-0 z-40 border-b-[3px] border-[var(--ink)] bg-[var(--wall)]">
+        <div className="flex h-16 items-center gap-6 px-5 sm:px-8">
+          <a href="#floor" className="f6-big mr-auto text-[2rem]" style={{ textWrap: "nowrap" }}>{look.brand}</a>
+          <nav aria-label="Floor Six" className="hidden items-center gap-6 font-medium whitespace-nowrap xl:flex">
+            {ui.links.map(([id, label]) => <a key={id} href={`#${id}`} className="decoration-[3px] underline-offset-[6px] hover:underline">{label}</a>)}
+          </nav>
+          <div className="hidden sm:block">{looks}</div>
+          <a href="#hire" className="hidden border-[3px] border-[var(--ink)] bg-[var(--ink)] px-4 py-1 font-semibold whitespace-nowrap text-white hover:bg-white hover:text-[#26283a] md:block">{ui.hire}</a>
+          <button type="button" aria-expanded={open} aria-controls="f6-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)} className="-mr-2 -ml-3 grid size-11 place-items-center xl:hidden">{open ? <X /> : <Menu />}</button>
+        </div>
+        {open ? <nav id="f6-menu" aria-label="Pages" className="grid px-5 pb-5 xl:hidden">{[...ui.links, ["hire", ui.hire]].map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)} className="f6-big py-2.5 text-4xl">{label}</a>)}</nav> : null}
+      </header>
+
+      <main>
+        <section id="floor" className="scroll-mt-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3 px-5 pt-6 pb-5 sm:px-8">
+            <h1 className="f6-big text-[clamp(3.2rem,5.6vw,6rem)]">{ui.title}</h1>
+            <p className="max-w-[42ch] text-xl leading-snug">{ui.intro}</p>
+            <div className="sm:hidden">{looks}</div>
+          </div>
+          <Terminal director={director} view={view} server={server} followed={followed} follow={follow} onWatch={watch} />
+        </section>
+
+        <Timesheet view={view} />
+
+        <section id="staff" className="scroll-mt-16 border-t-[3px] border-[var(--ink)] bg-[var(--cool)] px-5 py-16 sm:px-8 lg:py-24">
+          <h2 className="f6-big max-w-[17ch] text-[clamp(2.8rem,6vw,6rem)]">{ui.staffTitle}</h2>
+          <p className="mt-5 max-w-[54ch] text-xl">{ui.staffIntro}</p>
+          <ul className="mt-10 border-t-[3px] border-[var(--ink)]">
+            {STAFF.map(({ id, name }) => {
+              const off = away.includes(id);
+              const { job, body, never } = people[id];
+              return (
+                <li key={id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 border-b-2 border-[var(--ink)]/40 py-3.5 md:grid-cols-[4rem_9rem_minmax(0,1fr)_16rem_10rem]">
+                  <Portrait id={id} size={4} off={off} />
+                  <div><h3 className="f6-big text-4xl">{name}</h3><p className="font-semibold">{job}</p></div>
+                  <p className="order-last col-span-3 max-w-[56ch] leading-snug md:order-none md:col-span-1">{body} <b className="font-semibold">{never}.</b></p>
+                  <label className="order-last col-span-3 text-base md:order-none md:col-span-1">
+                    <span className="sr-only">{ui.model}, {name}</span>
+                    <select value={models[id]} onChange={(event) => director.setModel(id, event.target.value as Tier)} className="block w-full cursor-pointer border-[3px] border-[var(--ink)] bg-white px-2.5 py-1.5 text-lg font-semibold">
+                      {TIERS.map((tier, i) => <option key={tier} value={tier} disabled={id !== "lead" && i > TIERS.indexOf(models.lead)}>{look.tier[tier]}</option>)}
+                    </select>
+                    {ui.price(...(PRICE[models[id]].map((n) => (n < 1 ? n.toFixed(2) : String(n))) as [string, string]))}
+                  </label>
+                  <p className="text-right font-semibold">{id === "lead" ? ui.neverOff : <button type="button" aria-pressed={off} onClick={() => director.setHired(id, off)} className="underline decoration-[3px] underline-offset-4 hover:no-underline">{off ? ui.back : ui.off}</button>}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <p className="mr-auto text-xl font-semibold">{ui.before}</p>
+            <div role="radiogroup" aria-label={ui.before} className="flex gap-3">
+              {[[true, ui.askMe], [false, ui.justRun]].map(([value, label]) => <button key={String(label)} type="button" role="radio" aria-checked={askFirst === value} onClick={() => { director.askFirst = value as boolean; setAskFirst(value as boolean); if (!value && view.phase === "asking") director.approve(); }} className={cn("f6-key px-4 py-1.5", askFirst !== value && "plain")}>{label}</button>)}
+            </div>
+          </div>
+        </section>
+
+        <Connect look={look} server={server} onChange={ask} />
+
+        <section id="questions" className="scroll-mt-16 border-t-[3px] border-[var(--ink)] bg-white px-5 py-16 sm:px-8 lg:py-24">
+          <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.6fr]">
+            <h2 className="f6-big text-[clamp(2.8rem,5.4vw,5.4rem)]">{ui.askedTitle}</h2>
+            <div>{ui.asked.map(([q, a]) => (
+              <details key={q} className="group border-b-[3px] border-[var(--ink)]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold [&::-webkit-details-marker]:hidden">{q}<Plus className="shrink-0 transition-transform group-open:rotate-45" /></summary>
+                <p className="max-w-[58ch] pb-5">{a}</p>
+              </details>
+            ))}</div>
+          </div>
+        </section>
+
+        <section id="hire" className="scroll-mt-16 border-t-[3px] border-[var(--ink)] bg-[var(--hot)] px-5 py-16 text-[var(--on-hot)] sm:px-8 lg:py-24">
+          <div className="grid items-end gap-x-16 gap-y-10 lg:grid-cols-2">
+            <h2 className="f6-big max-w-[12ch] text-[clamp(3.2rem,7.6vw,8rem)]">{ui.hireTitle}</h2>
+            {sent ? <p role="status" className="max-w-[40ch] text-xl">{ui.sent}</p> : (
+              <form onSubmit={(event: FormEvent) => { event.preventDefault(); setSent(true); }} className="grid gap-5">
+                <label className="text-lg font-semibold">{ui.email}<input required type="email" autoComplete="email" className="mt-1 block w-full border-[3px] border-[var(--ink)] bg-white px-4 py-2.5 font-normal text-[#26283a]" /></label>
+                <label className="text-lg font-semibold">{ui.first}<input required placeholder={ui.firstHint} className="mt-1 block w-full border-[3px] border-[var(--ink)] bg-white px-4 py-2.5 font-normal text-[#26283a] placeholder:text-[#5d6078]" /></label>
+                <button type="submit" className="f6-key plain justify-self-start px-6 py-2 text-lg">{ui.hire}</button>
+              </form>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t-[3px] border-[var(--ink)] bg-[var(--t0)] text-white">
+        <div className="grid gap-10 px-5 pt-14 pb-28 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+          <p className="f6-big max-w-[14ch] text-5xl sm:text-6xl">{ui.foot}</p>
+          <nav aria-label="Footer"><ul className="grid gap-1">{ui.links.map(([id, label]) => <li key={id}><a href={`#${id}`} className="underline-offset-4 hover:underline">{label}</a></li>)}</ul></nav>
+          <address className="not-italic">Floor Six, 6 Sample Street<br /><a href="mailto:hello@example.com" className="underline underline-offset-4">hello@example.com</a><br /><span className="mt-3 block text-[var(--t4)]">{ui.made} <a href="https://kenney.nl" className="underline underline-offset-4">Kenney</a>.</span></address>
+        </div>
+      </footer>
+      </div>
+    </TemplatePage>
+  );
+}
+
+/** How well they worked together, counted from the bars. */
+function Together({ view }: { view: View }) {
+  const busy = view.bars.filter((bar) => bar.kind !== "wait" && bar.to !== null);
+  const most = Math.max(0, ...busy.map((bar) => busy.filter((other) => other.from <= bar.from && other.to! > bar.from).length));
+  const waited = view.bars.reduce((sum, bar) => sum + (bar.kind === "wait" && bar.to !== null ? bar.to - bar.from : 0), 0);
+  const back = view.bars.filter((bar) => bar.kind === "fix").length;
+  const values = [most, `${Math.round(waited)}s`, back];
+  return (
+    <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-5">
+      {view.look.ui.together.map((label, i) => <div key={label}><dt>{label}</dt><dd className="f6-big text-6xl">{values[i]}</dd></div>)}
+    </dl>
+  );
+}
+
+/** The run above, drawn as it happens. */
+function Timesheet({ view }: { view: View }) {
+  const { ui } = view.look;
+  const [now, setNow] = useState(0);
+  const span = Math.max(30, ...view.bars.map((bar) => bar.to ?? view.time), view.time);
+  const live = useMemo(() => ({ at: performance.now(), time: view.time }), [view.time]);
+  const running = view.bars.some((bar) => bar.to === null) && !view.striking;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setNow(performance.now()), 200);
+    return () => clearInterval(timer);
+  }, [running]);
+  const time = Math.min(span, live.time + (running ? Math.max(0, now - live.at) / 1000 : 0));
+
+  return (
+    <section id="timesheet" className="scroll-mt-16 px-5 py-16 sm:px-8 lg:py-24">
+      <h2 className="f6-big max-w-[16ch] text-[clamp(2.8rem,6vw,6rem)]">{ui.sheetTitle}</h2>
+      <p className="mt-5 max-w-[50ch] text-xl">{ui.sheetIntro}</p>
+      <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">{(Object.keys(PAINT) as (keyof typeof PAINT)[]).map((kind) => <li key={kind} className="flex items-center gap-2"><i className="size-4 border-2 border-[var(--ink)]" style={{ background: PAINT[kind] }} />{ui.kinds[kind]}</li>)}</ul>
+      <div className="mt-5 border-[3px] border-[var(--ink)] bg-white">
+        {STAFF.map(({ id, name }) => (
+          <div key={id} className="grid grid-cols-[5rem_1fr] items-center border-b-2 border-[var(--ink)]/20 last:border-0 sm:grid-cols-[6rem_1fr]">
+            <span className="px-3 font-semibold whitespace-nowrap">{name}</span>
+            <div className="relative h-12 border-l-2 border-[var(--ink)]/20">
+              {view.bars.filter((bar) => bar.who === id).map((bar) => (
+                <span key={`${bar.from}-${bar.label}`} title={bar.label} className="absolute top-2.5 h-7 border-2 border-[var(--ink)]" style={{ left: `${(bar.from / span) * 100}%`, width: `max(5px, ${(((bar.to ?? Math.max(time, bar.from)) - bar.from) / span) * 100}%)`, background: PAINT[bar.kind] }}><span className="sr-only">{ui.kinds[bar.kind]}: {bar.label}</span></span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <Together view={view} />
+      <p className="mt-6 text-[var(--muted)]">{view.live ? ui.liveNote : ui.scriptNote}</p>
+    </section>
+  );
+}
+
+export default FloorSixTemplate;

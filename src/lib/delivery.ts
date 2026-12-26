@@ -1,3 +1,7 @@
+import tokens from "@/styles/tokens.css?raw";
+import animations from "@/styles/animations.css?raw";
+import utilities from "@/styles/utilities.css?raw";
+import { makePortable, printCss } from "@/lib/portable";
 import type { ComponentMeta, DeliveryStatus } from "@/types/component";
 import type { PackageFile, PackageGraph, UnresolvedImport } from "@/registry/source-graph";
 import { buildUsageSource, componentNameOf } from "@/lib/usage";
@@ -168,9 +172,10 @@ export type PackageTextInput = {
  */
 export function buildReactPackage({ meta, dir, file, react }: PackageTextInput): string {
   const install = installCommand(react.packages);
+  const { codes, css: theme } = makePortable(react.files.map((f) => f.code), { tokens, animations, utilities });
   const tree = react.files.map((f) => `  ${f.path}`).join("\n");
   const bodies = react.files
-    .map((f) => `### ${f.path}\n\n\`\`\`${f.lang}\n${f.code.trimEnd()}\n\`\`\``)
+    .map((f, i) => `### ${f.path}\n\n\`\`\`${f.lang}\n${codes[i].trimEnd()}\n\`\`\``)
     .join("\n\n");
 
   const notes: string[] = [];
@@ -220,7 +225,11 @@ ${tree}
 ## 3. Source
 
 ${bodies}
-
+${
+    Object.keys(theme).length
+      ? `\n### Add to your main stylesheet, after \`@import "tailwindcss"\`\n\n\`\`\`css\n${printCss(theme)}\n\`\`\`\n`
+      : ""
+  }
 ## 4. Usage
 
 \`\`\`tsx

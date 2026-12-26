@@ -4,8 +4,7 @@ export const heroWorkbenchMeta: SectionMeta = {
   id: "hero-workbench",
   name: "Hero Workbench",
   description:
-    "Product-demo hero: sliders drive a real component and print the JSX to copy.",
+    "Choose the parts of a lamp, then pull the cord. The room lights up or goes dark with it.",
   group: "hero",
-  tags: ["hero", "demo", "interactive", "code"],
-  uses: ["dot-grid", "button", "container"],
+  tags: ["hero", "configurator", "product", "interactive"],
 };

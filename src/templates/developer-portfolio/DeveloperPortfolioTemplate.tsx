@@ -1,190 +1,66 @@
-import { Suspense, lazy, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { useInView } from "@/hooks/useInView";
-import { cn } from "@/lib/cn";
+import { useState } from "react";
 import { TemplatePage } from "../shared/TemplatePage";
-import { TideScreen, TodayScreen } from "./Screens";
+import { Nights } from "./Nights";
+import { Plug } from "./Plug";
 
-const TopographicLines = lazy(async () => ({ default: (await import("@/components/backgrounds/topographic-lines/TopographicLines")).TopographicLines }));
-const Globe = lazy(async () => ({ default: (await import("@/components/3d/globe/Globe")).Globe }));
-const KanbanBoard = lazy(() => import("@/components/data/kanban-board/KanbanBoard.demo"));
+const CALLS = [
+  { id: "down", label: "It is down now", reply: "Ring me. I pick up day and night, and I start before we have talked about money.", action: "+44 1632 960 417", href: "tel:+441632960417" },
+  { id: "slow", label: "It is getting slow", reply: "Send me the address and the time of day it is worst. You get a first answer the same day.", action: "Write to Ilse", href: "mailto:ilse@example.com?subject=It%20is%20getting%20slow" },
+  { id: "soon", label: "It will break one day", reply: "Good time to ask. I spend two weeks switching your machines off on purpose, then write down what to fix first.", action: "Book the two weeks", href: "mailto:ilse@example.com?subject=Please%20break%20our%20site" },
+];
 
-const object = (name: string) => `${import.meta.env.BASE_URL}images/objects/${name}.webp`;
-const link = "underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
-
-type ProjectProps = { title: string; meta: string; className?: string; scene: ReactNode; children: ReactNode };
-
-function Project({ title, meta, className, scene, children }: ProjectProps) {
+function Call() {
+  const [at, setAt] = useState(0);
+  const call = CALLS[at];
   return (
-    <article className={className}>
-      {scene}
-      <div className="mt-4 max-w-xl">
-        <h3 className="text-2xl leading-tight font-semibold tracking-tight">{title}</h3>
-        <p className="mt-2">{children}</p>
-        <p className="mt-2 text-[var(--muted)]">{meta}</p>
+    <section id="call" className="bg-[#ff8f78] px-5 pt-20 pb-32 sm:px-8 lg:pt-28">
+      <fieldset>
+        <legend className="text-xl">What is wrong with it?</legend>
+        <div className="mt-4 flex flex-col items-start">
+          {CALLS.map((item, i) => (
+            <label key={item.id} className="cursor-pointer py-1 text-[clamp(2rem,6.4vw,6.2rem)] leading-[1.02] font-semibold tracking-[-0.06em] text-[#0b1f17]/65 transition-colors hover:text-[#0b1f17]/85 has-checked:text-[#0b1f17] has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
+              <input type="radio" name="call" checked={i === at} onChange={() => setAt(i)} className="sr-only" />
+              {item.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-12 flex min-h-32 flex-wrap items-center justify-between gap-x-12 gap-y-6">
+        <p aria-live="polite" className="max-w-[46ch] text-xl leading-snug">{call.reply}</p>
+        <a href={call.href} className="rounded-lg bg-[#0b1f17] px-8 py-5 text-xl font-medium text-[#d9f7e8] hover:bg-black focus-visible:outline-3 focus-visible:outline-offset-4">{call.action}</a>
       </div>
-    </article>
+      <p className="mt-20 text-base">Ilse Okonkwo, her clients and their bad nights are made up. The phone number is reserved for fiction.</p>
+    </section>
   );
 }
 
-/** A 4:3 render with live HTML on top. The inner box keeps the picture and the overlay together when the outer one crops. */
-function Scene({ name, alt, className, children }: { name: string; alt: string; className?: string; children?: ReactNode }) {
-  return (
-    <div className={cn("relative overflow-hidden", className)}>
-      <div className="@container absolute top-1/2 left-1/2 aspect-[4/3] w-[150%] -translate-1/2 sm:w-full">
-        <img src={object(name)} alt={alt} width={1800} height={1350} className="size-full object-cover" />
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Experiment({ title, href, className, note, children }: { title: string; href: string; className?: string; note: string; children: ReactNode }) {
-  const { ref, inView } = useInView<HTMLDivElement>({ margin: "300px" });
-  return (
-    <article className="min-w-0">
-      <div ref={ref} className={cn("relative overflow-hidden", className)}>
-        {inView ? <Suspense fallback={null}>{children}</Suspense> : null}
-      </div>
-      <h3 className="mt-3 font-semibold"><Link to={href} className={link}>{title}</Link></h3>
-      <p className="text-[var(--muted)]">{note}</p>
-    </article>
-  );
-}
-
-/** Four projects shown as objects. Two of them have working screens. */
+/** A reliability engineer whose opening is a small live website you are asked to break. */
 export function DeveloperPortfolioTemplate() {
   return (
     <TemplatePage
       name="Developer Portfolio"
-      fonts={["Familjen+Grotesk:wght@400..700"]}
-      className="font-[Familjen_Grotesk,sans-serif] text-lg leading-normal"
-      theme={{
-        "--background": "#ffffff",
-        "--surface": "#eef0f2",
-        "--surface-2": "#ffffff",
-        "--surface-3": "#dfe3e7",
-        "--foreground": "#15181b",
-        "--muted": "#5c646c",
-        "--border": "rgba(21,24,27,.14)",
-        "--border-strong": "rgba(21,24,27,.35)",
-        "--primary": "#1c6ea4",
-        "--secondary": "#d9480f",
-      }}
+      fonts={["Red+Hat+Mono:wght@400..700"]}
+      className="font-[Red_Hat_Mono,monospace] text-[17px] leading-relaxed tracking-[-0.02em]"
+      theme={{ "--background": "#b9e5cf", "--foreground": "#0b1f17", "--border": "rgba(11,31,23,.3)", "--primary": "#0b1f17" }}
     >
-      <nav aria-label="Robin Ames" className="flex items-center gap-6 px-5 py-5 sm:px-8">
-        <span className="mr-auto font-semibold">Robin Ames</span>
-        <a href="#work" className={cn(link, "no-underline hover:underline")}>Work</a>
-        <a href="#contact" className={cn(link, "no-underline hover:underline")}>Contact</a>
-      </nav>
-
-      <header className="grid gap-6 px-5 pt-10 pb-10 sm:px-8 lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-16 lg:pt-16">
-        <h1 className="text-[clamp(2.6rem,6vw,5.75rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-balance">
-          I design and build apps, and small devices to run them on
-        </h1>
-        <div className="max-w-md lg:pb-2">
-          <p>
-            I work alone or join a team for a few months. I can take a project from the first drawing to the finished
-            code, and I build the hardware myself.
-          </p>
-          <p className="mt-3">
-            I can start in March. <a className={link} href="mailto:robin@example.com">robin@example.com</a>
-          </p>
-        </div>
-      </header>
-
       <main>
-        <section id="work" aria-label="Work" className="space-y-16 px-5 sm:px-8 lg:space-y-24">
-          <Project
-            title="Tide tables for a ferry crew"
-            meta="2025. Design and front end. Svelte, SQLite."
-            scene={
-              <Scene name="tide" alt="A phone lying on the blue deck of a boat" className="aspect-square sm:aspect-[16/9]">
-                <TideScreen />
-              </Scene>
-            }
-          >
-            It keeps a year of tides on the phone, so it opens with no signal. Drag across the screen to change the time.
-          </Project>
-
-          <div className="grid gap-x-6 gap-y-16 lg:grid-cols-[1fr_1.6fr]">
-            <Project
-              title="Bus times for a hallway"
-              meta="2023. Firmware and case. C, plywood."
-              scene={<img src={object("bus")} alt="A small plywood box. Its screen lists the next three buses" loading="lazy" className="aspect-square w-full object-cover object-[38%_50%] lg:aspect-auto lg:h-[42vw]" />}
-            >
-              A small screen that shows the next three buses from the stop outside. The red button switches to the other side of the road.
-            </Project>
-            <Project
-              title="Label printer for a seed library"
-              meta="2025. Case, software and printing. Go."
-              scene={<img src={object("printer")} alt="A cream label printer with seed labels for sweet peas, borage and runner beans in front of it" loading="lazy" className="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-[42vw]" />}
-            >
-              Volunteers pick a seed and press the orange button. The label says when to sow it and how deep.
-            </Project>
+        <section className="flex flex-col lg:min-h-svh">
+          <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-4 px-5 pt-6 sm:px-8">
+            <h1 className="max-w-[24ch] text-[clamp(1.9rem,3.7vw,3.6rem)] leading-[1.05] font-semibold tracking-[-0.055em]">Ilse Okonkwo keeps websites up. Try to take this one down.</h1>
+            <a href="#call" className="min-h-11 text-lg underline decoration-2 underline-offset-6 focus-visible:outline-2">Call me</a>
           </div>
-
-          <div className="grid gap-x-10 gap-y-16 lg:grid-cols-[1.6fr_1fr]">
-            <Project
-              title="A calendar that only shows today"
-              meta="2022. Design and code. HTML."
-              scene={
-                <Scene name="calendar" alt="A desk calendar on a wooden stand" className="aspect-square sm:aspect-[4/3]">
-                  <TodayScreen />
-                </Scene>
-              }
-            >
-              It has one page, and the page changes at midnight. The date above is today’s.
-            </Project>
-            <div className="lg:pt-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Client work</h2>
-              <dl className="mt-4">
-                {[
-                  ["Checkout for four bakeries", "2024. Front end. React, Stripe."],
-                  ["Booking system for a climbing wall", "2024. Design and code. Rails."],
-                  ["Stock list for a bicycle shop", "2023. Design and code. React, Postgres."],
-                  ["Timetable for a night school", "2021. Front end. Vue."],
-                ].map(([what, how]) => (
-                  <div key={what} className="border-t border-[var(--border)] py-4">
-                    <dt>{what}</dt>
-                    <dd className="text-[var(--muted)]">{how}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+          <Plug />
         </section>
-
-        <section className="mt-20 bg-[var(--surface)] px-5 py-14 sm:px-8 lg:mt-28 lg:py-20">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Interface experiments</h2>
-          <p className="mt-3 max-w-lg text-[var(--muted)]">These run in the page. Each title opens the component with its code.</p>
-          <div className="mt-8 grid gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr]">
-            <Experiment title="Kanban Board" href="/components/kanban-board" className="flex h-[26rem] items-center bg-white p-4 sm:p-6" note="Drag a card to another column.">
-              <KanbanBoard />
-            </Experiment>
-            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-1">
-              <Experiment title="Topographic Lines" href="/components/topographic-lines" className="h-40" note="Move the pointer to bend the lines.">
-                <TopographicLines className="size-full" color="#2f8fc4" secondaryColor="#a8e3ff" accentColor="#ffd84d" backgroundColor="#0d2b3d" speed={0.6} />
-              </Experiment>
-              <Experiment title="Globe" href="/components/globe" className="h-40 bg-[#15181b]" note="Drag to turn it.">
-                <Globe className="absolute inset-0" color="#ffb066" />
-              </Experiment>
-            </div>
-          </div>
+        <Nights />
+        <section className="px-5 py-20 sm:px-8 lg:py-32">
+          <p className="max-w-[44ch] text-[clamp(1.35rem,2.7vw,2.6rem)] leading-[1.25] font-medium tracking-[-0.045em]">
+            I spent nine years on call for other people’s systems. Now I visit for a few weeks, switch things off while
+            everyone is awake, and leave when the team can fix it without me. Mostly Linux, Postgres and Go. The tool I
+            use most is a whiteboard.
+          </p>
         </section>
+        <Call />
       </main>
-
-      <footer id="contact" className="bg-[#ff9f4a] px-5 pt-14 pb-28 text-[#1f1206] sm:px-8 lg:pt-20">
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Contact</h2>
-        <p className="mt-4 max-w-lg">Tell me what you need, when you need it and roughly what you can spend. I answer within two days.</p>
-        <a
-          href="mailto:robin@example.com"
-          className="mt-8 inline-block text-[clamp(1.7rem,6.5vw,6rem)] leading-none font-semibold tracking-[-0.035em] underline decoration-[0.05em] underline-offset-[0.14em] hover:decoration-[0.1em] focus-visible:outline-3 focus-visible:outline-offset-8 focus-visible:outline-current"
-        >
-          robin@example.com
-        </a>
-        <p className="mt-12 text-base">Robin and this work are made up. The pictures were made in Blender.</p>
-      </footer>
     </TemplatePage>
   );
 }

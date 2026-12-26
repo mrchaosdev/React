@@ -14,6 +14,7 @@ const SectionFramePage = lazy(() => import("@/pages/SectionFramePage"));
 const TemplatesPage = lazy(() => import("@/pages/TemplatesPage"));
 const TemplateDetailPage = lazy(() => import("@/pages/TemplateDetailPage"));
 const PlaygroundPage = lazy(() => import("@/pages/PlaygroundPage"));
+const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const LabPage = lazy(() => import("@/pages/LabPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
@@ -71,6 +72,7 @@ export function AppRoutes() {
         </Route>
 
         <Route path="templates" element={<TemplatesPage />} />
+        <Route path="saved" element={<SavedPage />} />
         <Route path="lab" element={<LabPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

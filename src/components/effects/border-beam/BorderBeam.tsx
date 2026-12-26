@@ -10,6 +10,8 @@ export type BorderBeamProps = {
   color?: string;
   secondaryColor?: string;
   borderWidth?: number;
+  /** Softness of the light thrown off the beam, in px. 0 draws the line alone. */
+  glow?: number;
   reverse?: boolean;
 };
 
@@ -25,6 +27,7 @@ export function BorderBeam({
   color = "var(--primary)",
   secondaryColor = "var(--secondary)",
   borderWidth = 1,
+  glow = 0,
   reverse = false,
 }: BorderBeamProps) {
   const style = {
@@ -43,7 +46,7 @@ export function BorderBeam({
     animationDirection: reverse ? "reverse" : "normal",
   } as CSSProperties;
 
-  return (
+  const beam = (
     <span
       aria-hidden
       style={style}
@@ -54,5 +57,16 @@ export function BorderBeam({
         className,
       )}
     />
+  );
+  if (!glow) return beam;
+
+  return (
+    <>
+      {/* The blur sits on a parent: on the beam itself the mask would cut it off again. */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ filter: `blur(${glow}px)` }}>
+        {beam}
+      </span>
+      {beam}
+    </>
   );
 }

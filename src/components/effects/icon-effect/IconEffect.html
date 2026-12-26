@@ -237,6 +237,24 @@
   }
 </style>
 
+<style data-chaos-demo>
+  /* Sample content only. Delete this block and use your own markup. */
+  .chaos-demo-frame { width: 100%; max-width: 36rem; margin: 0 auto; font-family: system-ui, sans-serif; }
+  .chaos-demo-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; border-radius: 20px; }
+  .chaos-demo-cell { display: grid; justify-items: center; gap: 12px; padding: 28px 0 16px; background: #fbdd74; color: #1a1a1a; }
+  .chaos-demo-cell:nth-child(2) { background: #4fc4cf; }
+  .chaos-demo-cell:nth-child(3) { background: #ff8a7a; }
+  .chaos-demo-cell:nth-child(4) { background: #fffffe; }
+  .chaos-demo-cell:nth-child(5) { background: #b98af5; }
+  .chaos-demo-cell:nth-child(6) { background: #2b2b2b; color: #fbdd74; }
+  .chaos-demo-cell:nth-child(7) { background: #8fd694; }
+  .chaos-demo-cell svg { width: 44px; height: 44px; }
+  .chaos-demo-caption { font-size: 15px; font-weight: 600; }
+  .chaos-demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .chaos-demo-hint { color: var(--muted, #a3a3a3); }
+  .chaos-demo-button { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 0; border-radius: 10px; background: #fbdd74; color: #1a1a1a; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+</style>
+
 <div class="chaos-demo-frame">
   <div class="chaos-demo-grid">
     <div class="chaos-demo-cell">
@@ -285,7 +303,7 @@
     </div>
 
     <div class="chaos-demo-cell">
-      <span class="chaos-icon-effect is-glow is-always" style="--icon-speed: 0.9s; --icon-color: var(--primary);">
+      <span class="chaos-icon-effect is-glow is-always" style="--icon-speed: 0.9s;">
         <span class="chaos-icon-effect__shape">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
         </span>
@@ -303,7 +321,7 @@
     </div>
 
     <div class="chaos-demo-cell">
-      <span class="chaos-icon-effect is-orbit is-always" style="--icon-speed: 2s; --icon-color: var(--primary);">
+      <span class="chaos-icon-effect is-orbit is-always" style="--icon-speed: 2s;">
         <span class="chaos-icon-effect__satellite" aria-hidden="true"></span>
         <span class="chaos-icon-effect__shape">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>
@@ -314,7 +332,7 @@
   </div>
 
   <div class="chaos-demo-bar">
-    <span class="chaos-demo-hint">the button below uses is-hover — point at the button, not the arrow</span>
+    <span class="chaos-demo-hint">Point at the button and the arrow moves</span>
     <button type="button" class="chaos-demo-button">
       Continue
       <span class="chaos-icon-effect is-nudge is-hover">

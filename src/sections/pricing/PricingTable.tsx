@@ -1,121 +1,71 @@
 import { useId, useState } from "react";
-import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button/Button";
-import { Container } from "@/components/ui/container/Container";
 
 export type PricingTableProps = {
   title?: string;
-  description?: string;
-  plans?: { name: string; price: string; cta: string }[];
-  /** `values` follows the order of `plans`: true, false, or a short string. */
-  rows?: { feature: string; values: (boolean | string)[] }[];
+  plans?: { name: string; price: string }[];
+  /** `values` follows the order of `plans`. */
+  rows?: { feature: string; values: string[] }[];
   onSelect?: (plan: string) => void;
 };
 
-const PLANS = [
-  { name: "Free", price: "$0", cta: "Start free" },
-  { name: "Team", price: "$00", cta: "Choose Team" },
-  { name: "Business", price: "$000", cta: "Choose Business" },
-];
-
+const PLANS = [{ name: "NIGHT", price: "$0" }, { name: "DAY", price: "$35" }, { name: "ALWAYS", price: "$120" }];
 const ROWS = [
-  { feature: "Projects", values: ["1", "10", "Unlimited"] },
-  { feature: "Seats", values: ["1", "5", "25"] },
-  { feature: "Source access", values: [true, true, true] },
-  { feature: "Private registry", values: [false, true, true] },
-  { feature: "Design tokens export", values: [false, true, true] },
-  { feature: "Single sign-on", values: [false, false, true] },
-  { feature: "Support", values: ["Community", "Email", "Priority"] },
+  { feature: "Jobs in the queue", values: ["10", "500", "no limit"] },
+  { feature: "When they run", values: ["after 22:00", "any time", "any time"] },
+  { feature: "Longest job", values: ["20 min", "6 hours", "3 days"] },
+  { feature: "People", values: ["1", "8", "no limit"] },
+  { feature: "Logs kept for", values: ["1 day", "30 days", "2 years"] },
+  { feature: "A person answers", values: ["-", "next day", "in 1 hour"] },
 ];
+const HOLES = "radial-gradient(circle at 50% 50%, #59806a 0 .42rem, transparent .46rem)";
 
-function Value({ value }: { value: boolean | string | undefined }) {
-  if (typeof value === "string") return <span className="break-words">{value}</span>;
-  const Icon = value ? Check : Minus;
-  return (
-    <>
-      <Icon aria-hidden className={cn("inline size-4", value ? "text-[var(--primary)]" : "text-[var(--muted)]")} />
-      <span className="sr-only">{value ? "Included" : "Not included"}</span>
-    </>
-  );
-}
-
-/** Feature comparison. On narrow screens a picker shows one plan column at a time. */
-export function PricingTable({
-  title = "Compare the plans",
-  description = "Placeholder plans and prices. Replace them with yours.",
-  plans = PLANS,
-  rows = ROWS,
-  onSelect,
-}: PricingTableProps) {
+/** A comparison table printed on green-bar computer paper. On a phone it prints one plan at a time. */
+export function PricingTable({ title = "PRICE LIST FOR THE BIG COMPUTER", plans = PLANS, rows = ROWS, onSelect }: PricingTableProps) {
   const id = useId();
-  const [selected, setSelected] = useState(Math.min(1, plans.length - 1));
-  const column = (index: number) => cn(index !== selected && "max-md:hidden");
-
+  const [at, setAt] = useState(1);
+  const column = (index: number) => cn("px-2 sm:px-4", index !== at && "max-md:hidden", index === at && "md:bg-[#17301f] md:text-[#d9f7d3]");
   return (
-    <section className="w-full py-10 md:py-16">
-      <Container>
-        <h2 className="font-display text-4xl font-bold tracking-tight text-balance break-words sm:text-5xl">{title}</h2>
-        <p className="mt-3 max-w-xl text-[var(--muted)]">{description}</p>
-
-        <fieldset className="mt-8 md:hidden">
-          <legend className="sr-only">Plan to show</legend>
-          <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-[var(--radius-md)] border border-[var(--border)] p-1">
-            {plans.map((plan, index) => (
-              <label
-                key={plan.name}
-                className="min-w-0 cursor-pointer truncate rounded-[var(--radius-sm)] px-2 py-2 text-center text-sm text-[var(--muted)] has-checked:bg-[var(--surface-3)] has-checked:text-[var(--foreground)] has-focus-visible:outline-2 has-focus-visible:outline-[var(--ring)]"
-              >
-                <input
-                  type="radio"
-                  name={id}
-                  checked={index === selected}
-                  onChange={() => setSelected(index)}
-                  className="sr-only"
-                />
-                {plan.name}
-              </label>
-            ))}
-          </div>
+    <section className="flex min-h-[45rem] items-center bg-[#59806a] font-[VT323,monospace] text-[#17301f] sm:px-6">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap" precedence="default" />
+      <div className="relative mx-auto w-full max-w-6xl bg-[#f7fbf4] px-9 py-9 shadow-[0_24px_40px_-18px_rgb(0_0_0/.5)] sm:px-16">
+        {["left-0", "right-0"].map((side) => <span key={side} aria-hidden className={cn("absolute inset-y-0 w-7 border-dashed border-[#9db8a3] sm:w-11", side, side === "left-0" ? "border-r-2" : "border-l-2")} style={{ backgroundImage: HOLES, backgroundSize: "100% 2.25rem" }} />)}
+        <fieldset className="mb-6 flex gap-5 text-2xl md:hidden">
+          <legend className="sr-only">Plan to print</legend>
+          {plans.map((plan, index) => <label key={plan.name} className="cursor-pointer px-1 has-checked:bg-[#17301f] has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"><input type="radio" name={id} className="sr-only" checked={index === at} onChange={() => setAt(index)} />{plan.name}</label>)}
         </fieldset>
-
-        <table className="mt-6 w-full table-fixed border-collapse text-left text-sm md:mt-12">
-          <caption className="sr-only">{title}</caption>
+        <table className="w-full table-fixed border-collapse text-left text-2xl leading-none sm:text-3xl">
+          <caption className="pb-7 text-left text-3xl leading-none sm:text-5xl">{title}</caption>
           <thead>
             <tr>
-              <td className="w-1/2 md:w-[40%]" />
+              <td className="w-1/2 md:w-[34%]" />
               {plans.map((plan, index) => (
-                <th key={plan.name} scope="col" className={cn("px-3 pb-5 align-bottom font-normal md:px-4", column(index))}>
-                  <span className="block font-medium break-words">{plan.name}</span>
-                  <span className="mt-1 block font-display text-4xl font-bold tabular-nums">{plan.price}</span>
-                  <Button
-                    size="sm"
-                    variant={index === 1 ? "primary" : "outline"}
-                    className="mt-4 h-auto min-h-8 w-full max-w-56 py-1.5 whitespace-normal"
-                    onClick={() => onSelect?.(plan.name)}
-                  >
-                    {plan.cta}
-                  </Button>
+                <th key={plan.name} scope="col" className={cn("pt-4 pb-5 font-normal", column(index))}>
+                  {plan.name}
+                  <span className="mt-1 block text-6xl leading-[0.9] sm:text-7xl">{plan.price}</span>
+                  <span className="block text-2xl">a month</span>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.feature} className="border-t border-[var(--border)] hover:bg-[var(--surface)]">
-                <th scope="row" className="py-4 pr-3 font-normal break-words">
-                  {row.feature}
-                </th>
-                {plans.map((plan, index) => (
-                  <td key={plan.name} className={cn("px-3 py-4 text-right md:px-4 md:text-left", column(index))}>
-                    <Value value={row.values[index]} />
-                  </td>
-                ))}
+            {rows.map((row, index) => (
+              <tr key={row.feature} className={index % 2 ? undefined : "bg-[#cfe8cf]"}>
+                <th scope="row" className="h-14 pr-2 pl-2 font-normal">{row.feature}</th>
+                {plans.map((plan, i) => <td key={plan.name} className={column(i)}>{row.values[i]}</td>)}
               </tr>
             ))}
+            <tr>
+              <td className="py-4 pl-2 max-md:hidden">Pick one with the keys</td>
+              {plans.map((plan, i) => (
+                <td key={plan.name} colSpan={i === at ? undefined : 1} className={cn("py-4", column(i))}>
+                  <button type="button" onFocus={() => setAt(i)} onPointerEnter={(event) => event.pointerType === "mouse" && setAt(i)} onClick={() => onSelect?.(plan.name)} className="min-h-11 whitespace-nowrap underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-current">&gt; RUN {plan.name}</button>
+                </td>
+              ))}
+            </tr>
           </tbody>
         </table>
-      </Container>
+      </div>
     </section>
   );
 }

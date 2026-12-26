@@ -21,6 +21,7 @@ export const borderBeamMeta: ComponentMeta = {
     { name: "delay", type: "number", default: "0" },
     { name: "color", type: "string", default: "var(--primary)" },
     { name: "borderWidth", type: "number", default: "1" },
+    { name: "glow", type: "number", default: "0", description: "Softness of the light around the beam, in px." },
     { name: "reverse", type: "boolean", default: "false" },
   ],
   notes: [

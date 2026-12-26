@@ -1,52 +1,69 @@
-import { ArrowUpRight } from "lucide-react";
-import { ScrollVelocity } from "@/components/scroll/scroll-velocity/ScrollVelocity";
+import { useEffect, useRef } from "react";
 
 export type CTAOversizedProps = {
-  /** Keep it to one or two short words; it is set at viewport scale. */
+  /** Four to eight letters fill the screen best. */
   word?: string;
   description?: string;
-  cta?: string;
   href?: string;
-  ticker?: string[];
 };
 
-/** Closing block where the type is the whole layout. */
-export function CTAOversized({
-  word = "Copy it.",
-  description = "Every block on this page is a folder you can paste into your own project.",
-  cta = "Open the library",
-  href = "#top",
-  ticker = ["Backgrounds", "Text", "Effects", "Cursor", "Scroll", "Navigation", "Media"],
-}: CTAOversizedProps) {
-  return (
-    <section className="@container w-full overflow-hidden border-t border-[var(--border)]">
-      <div className="border-b border-[var(--border)] py-3 text-sm text-[var(--muted)]">
-        <ScrollVelocity baseSpeed={30} gap={40}>
-          {ticker.map((item) => (
-            <span key={item} className="flex items-center gap-10 whitespace-nowrap">
-              {item}
-              <span aria-hidden className="size-1.5 rounded-full bg-[var(--primary)]" />
-            </span>
-          ))}
-        </ScrollVelocity>
-      </div>
+/** One word across the whole screen. Letters fatten under the pointer and their neighbours make room. */
+export function CTAOversized({ word = "DANCE", description = "Beginners, Tuesdays at seven. Bring shoes you can slide in.", href = "#book" }: CTAOversizedProps) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const link = ref.current!;
+    const letters = [...link.querySelectorAll<HTMLElement>("[data-letter]")];
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let goal = 0.3;
+    let at = 0.3;
+    let held = false;
+    let seen = false;
+    const draw = (time: number) => {
+      if (!held && !still) goal = 0.5 + Math.sin(time / 1500) * 0.42;
+      at += (goal - at) * 0.1;
+      letters.forEach((letter, index) => {
+        const far = Math.abs((index + 0.5) / letters.length - at);
+        const near = Math.exp(-((far * 3.1) ** 2));
+        letter.style.flexGrow = String(0.35 + near * 1.9);
+        letter.style.fontVariationSettings = `"wdth" ${25 + near * 126}, "wght" ${280 + near * 720}`;
+      });
+      if (seen && !still) raf = requestAnimationFrame(draw);
+    };
+    const watch = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (seen) raf = requestAnimationFrame(draw);
+    });
+    watch.observe(link);
+    const move = (event: PointerEvent) => {
+      held = true;
+      const box = link.getBoundingClientRect();
+      goal = (event.clientX - box.left) / box.width;
+    };
+    const leave = () => {
+      held = false;
+    };
+    link.addEventListener("pointermove", move);
+    link.addEventListener("pointerleave", leave);
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(raf);
+      link.removeEventListener("pointermove", move);
+      link.removeEventListener("pointerleave", leave);
+    };
+  }, [word]);
 
-      <a
-        href={href}
-        className="group block px-5 pt-10 pb-12 transition-colors duration-200 hover:bg-[var(--surface)] focus-visible:-outline-offset-4 sm:px-8"
-      >
-        <h2 className="font-display text-[23cqw] leading-[0.82] font-extrabold tracking-[-0.05em] break-words">
-          {word}
+  return (
+    <section className="@container bg-[#ff3d8b] font-[Roboto_Flex,sans-serif] text-[#2a0014]">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" precedence="default" />
+      <a ref={ref} href={href} className="flex min-h-[45rem] flex-col justify-between overflow-hidden px-4 pt-4 pb-8 focus-visible:outline-6 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-8">
+        <h2 aria-label={word} className="flex flex-1 items-center text-[min(46cqw,33rem)] leading-[0.8]">
+          {[...word].map((letter, index) => <span key={index} data-letter aria-hidden className="block min-w-0 basis-0 text-center" style={{ flexGrow: 1 }}>{letter}</span>)}
         </h2>
-        <span className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <span className="max-w-sm leading-relaxed text-[var(--muted)]">{description}</span>
-          <span className="flex items-center gap-2 text-xl font-medium underline decoration-[var(--primary)] decoration-2 underline-offset-8">
-            {cta}
-            <ArrowUpRight
-              aria-hidden
-              className="size-6 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:-translate-y-1"
-            />
-          </span>
+        <span className="flex flex-wrap items-end justify-between gap-6 text-2xl leading-tight font-medium sm:text-3xl">
+          <span className="max-w-[26ch]">{description}</span>
+          <span className="underline decoration-3 underline-offset-8">Save me a place</span>
         </span>
       </a>
     </section>

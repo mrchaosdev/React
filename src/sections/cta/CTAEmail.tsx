@@ -1,32 +1,17 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button/Button";
-import { Container } from "@/components/ui/container/Container";
-import { Spinner } from "@/components/loaders/spinner/Spinner";
+import { cn } from "@/lib/cn";
 
 export type CTAEmailProps = {
   title?: string;
   description?: string;
-  label?: string;
-  cta?: string;
-  successMessage?: string;
-  /** Throw (or reject) to show the error state. Without it the form only demos its states. */
+  /** Throw or reject to show the error state. Without it the form only shows its states. */
   onSubmit?: (email: string) => void | Promise<void>;
 };
-
-type Status = "idle" | "sending" | "done" | "failed";
-
+type Status = "idle" | "sending" | "done";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** One field, one button, every state spelled out. */
-export function CTAEmail({
-  title = "Hear about new components",
-  description = "Placeholder copy: say what you send, how often, and how to stop it.",
-  label = "Email address",
-  cta = "Subscribe",
-  successMessage = "You are on the list.",
-  onSubmit,
-}: CTAEmailProps) {
+/** The form is an envelope: write your address on it, and it drops into the letterbox. */
+export function CTAEmail({ title = "One letter a month, from a lighthouse", description = "Weather, visitors and what the sea brought in. Stop whenever you like with one press.", onSubmit }: CTAEmailProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
@@ -36,74 +21,50 @@ export function CTAEmail({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (status === "sending") return;
-    const value = email.trim();
-    if (!EMAIL.test(value)) {
-      setError(value ? "That address is incomplete. Use the form name@domain.com." : "Enter your email address.");
+    if (!EMAIL.test(email.trim())) {
+      setError(email.trim() ? "Something is missing. It should look like name@place.com" : "Write your email address on the envelope first");
       input.current?.focus();
       return;
     }
     setError("");
     setStatus("sending");
     try {
-      await (onSubmit ? onSubmit(value) : new Promise((resolve) => setTimeout(resolve, 900)));
+      await Promise.all([onSubmit?.(email.trim()), new Promise((resolve) => setTimeout(resolve, 900))]);
       setStatus("done");
     } catch {
-      setStatus("failed");
-      setError("The request did not go through. Check your connection and try again.");
+      setStatus("idle");
+      setError("It did not go through. Check your connection and post it again");
     }
   }
 
   return (
-    <section className="w-full py-10 md:py-16">
-      <Container className="grid gap-10 md:grid-cols-2 md:items-end md:gap-16">
-        <div>
-          <h2 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-balance break-words sm:text-5xl">
-            {title}
-          </h2>
-          <p className="mt-4 max-w-md leading-relaxed text-[var(--muted)]">{description}</p>
+    <section className="relative flex min-h-[45rem] flex-col items-center overflow-hidden bg-[#9cc9ea] px-4 pt-12 font-[Atkinson_Hyperlegible,sans-serif] text-[#10294a]">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" precedence="default" />
+      <h2 className="max-w-[20ch] text-center text-[clamp(2.2rem,4.8vw,4.6rem)] leading-[1] font-bold tracking-[-0.04em] text-balance">{title}</h2>
+      <p className="mt-4 max-w-lg text-center text-lg leading-snug">{description}</p>
+      <div className="relative mt-8 w-full max-w-[40rem] flex-1">
+        <div className="absolute inset-x-0 top-[17.5rem] mx-auto h-[30rem] w-[min(100%,30rem)] rounded-t-[7rem] bg-[#cf2f2a] shadow-[inset_-26px_0_0_#a92320] sm:top-[18.5rem]">
+          <div className="mx-auto mt-14 h-6 w-3/4 rounded-full bg-[#2b0706]" />
+          <p role="status" className="mx-auto mt-5 w-3/4 text-center text-xl font-bold text-white">{status === "done" ? "Posted. Look out on the 1st." : status === "sending" ? "Dropping it in" : "Next collection: the 1st"}</p>
         </div>
-
-        {status === "done" ? (
-          <p role="status" className="flex items-center gap-3 border-b-2 border-[var(--primary)] pb-4 text-lg">
-            <Check aria-hidden className="size-5 shrink-0 text-[var(--primary)]" />
-            <span className="min-w-0 break-words">
-              {successMessage} <span className="text-[var(--muted)]">{email.trim()}</span>
-            </span>
-          </p>
-        ) : (
-          <form onSubmit={submit} noValidate>
-            <label htmlFor={id} className="text-sm font-medium">
-              {label}
-            </label>
-            <div className="mt-2 flex flex-col gap-3 border-b-2 border-[var(--border-strong)] pb-3 transition-colors focus-within:border-[var(--primary)] sm:flex-row sm:items-center">
-              <input
-                ref={input}
-                id={id}
-                name="email"
-                type="email"
-                autoComplete="email"
-                spellCheck={false}
-                placeholder="name@domain.com…"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setError("");
-                }}
-                aria-invalid={Boolean(error)}
-                aria-describedby={`${id}-message`}
-                className="min-w-0 flex-1 bg-transparent py-2 text-xl placeholder:text-[var(--muted)]"
-              />
-              <Button type="submit" size="lg" aria-busy={status === "sending"}>
-                {status === "sending" ? <Spinner size={16} color="currentColor" /> : null}
-                {cta}
-              </Button>
-            </div>
-            <p id={`${id}-message`} aria-live="polite" className="mt-3 min-h-5 text-sm">
-              {error}
-            </p>
-          </form>
-        )}
-      </Container>
+        {/* cut off level with the slot, so the envelope disappears into it */}
+        <div className={cn("relative h-[21.75rem] sm:h-[22.75rem]", status !== "idle" && "pointer-events-none overflow-clip")}>
+        <form
+          onSubmit={submit}
+          noValidate
+          inert={status !== "idle"}
+          className={cn("relative mx-auto w-full bg-[repeating-linear-gradient(135deg,#d63a35_0_22px,#fff_22px_44px,#26509c_44px_66px,#fff_66px_88px)] p-3 shadow-[0_18px_30px_-14px_rgb(16_41_74/.5)] transition-[translate,scale] duration-[850ms] ease-in motion-reduce:transition-none", status !== "idle" && "translate-y-[26rem] scale-50")}
+        >
+          <div className="grid grid-cols-[1fr_auto] gap-x-5 gap-y-6 bg-[#fdfdfb] p-5 sm:p-7">
+            <label htmlFor={id} className="self-end text-lg">Your email address</label>
+            <svg viewBox="0 0 80 96" aria-hidden className="w-16 sm:w-20"><path d="M0 0H80V96H0Z" fill="#f4c542" /><path d="M7 7H73V89H7Z" fill="#17305e" /><path d="M46 27 73 14V44Z" fill="#fbe58d" /><path d="M7 74q8-6 16 0t16 0 16 0 18 0V89H7Z" fill="#5fa8d8" /><path d="M29 80 34 37H46L51 80Z" fill="#fff" /><path d="M32.8 48 33.7 40H46.3L47.2 48ZM30.7 66 31.8 56H48.2L49.3 66Z" fill="#d63a35" /><path d="M30 33H50V38H30Z" fill="#d63a35" /><path d="M35 22H45V33H35Z" fill="#fbe58d" /><path d="M32 22 40 13 48 22Z" fill="#d63a35" /></svg>
+            <input ref={input} id={id} type="email" autoComplete="email" spellCheck={false} placeholder="name@place.com" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} aria-invalid={Boolean(error)} aria-describedby={`${id}-error`} className="col-span-2 min-w-0 border-b-2 border-[#10294a] bg-transparent pb-2 text-2xl outline-none placeholder:text-[#5f7391] focus-visible:border-[#d63a35] sm:text-3xl" />
+            <p id={`${id}-error`} aria-live="polite" className="min-h-12 self-center text-base leading-snug text-[#b3231e]">{error}</p>
+            <button type="submit" className="min-h-12 bg-[#10294a] px-7 text-lg font-bold text-white hover:bg-black focus-visible:outline-3 focus-visible:outline-offset-3">Post it</button>
+          </div>
+        </form>
+        </div>
+      </div>
     </section>
   );
 }

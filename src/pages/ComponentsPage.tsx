@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { registry, counts } from "@/registry/components";
+import { counts } from "@/registry/components";
 import { categories } from "@/registry/categories";
 import { ComponentCard } from "@/components/site/ComponentCard";
 import {
@@ -57,13 +57,13 @@ export default function ComponentsPage() {
   const active = { ...filters, q: query };
   // Category counts ignore the category filter, so each tab says what it would show.
   const pool = useMemo(
-    () => filterEntries(registry, { q: query, engine, cost, category: undefined }),
+    () => filterEntries({ q: query, engine, cost, category: undefined }),
     [query, engine, cost],
   );
   const results = category
     ? pool.filter((entry) => entry.meta.category === category.id)
     : pool;
-  const groups = groupEntries(results, sort);
+  const groups = groupEntries(results, sort, Boolean(query.trim()));
 
   const applied = [
     active.q && { key: "q" as const, label: `“${active.q}”` },
@@ -95,7 +95,7 @@ export default function ComponentsPage() {
             autoComplete="off"
             value={query}
             onChange={(event) => update({ q: event.target.value })}
-            placeholder="Search name, description or tag…"
+            placeholder="What do you need? Try “hover button”"
             className={cn(FIELD, "w-full pl-9")}
           />
         </label>

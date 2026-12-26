@@ -12,8 +12,8 @@ const STORIES = [
   { page: 57, title: "What the marker marks", by: "An essay about distance", image: "sea-marker", alt: "A single marker standing in flat water" },
 ];
 
-const REEL = ["long-pier", "pier-rails", "flat-sea", "sea-marker", "surf-rocks", "harbour-steps"];
-const REEL_LABELS = ["The long pier at slack water", "Rails, looking out", "Low cloud, no wind", "The marker", "Rocks in surf", "Harbour steps, half tide"];
+const REEL = ["long-pier", "surf-rocks", "red-boat", "dawn-sea"];
+const REEL_LABELS = ["The long pier at slack water", "Rocks in surf", "One boat, nobody in it", "First light, still cold"];
 
 const link = "underline decoration-1 underline-offset-[5px] hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4";
 
@@ -157,7 +157,8 @@ export function CoastJournalTemplate() {
       <footer className="border-t border-[var(--border)] px-5 pt-5 pb-24 text-base text-[var(--muted)] sm:px-8">
         <p>
           Leeward is a made-up journal with sample writing. Photographs by Tony Naccarato, Elisabetta Foco, Ireneuilia,
-          Cristian Moscoso, Billy Lam, Chris Adams, Christopher Sardegna and Angelina Odemchuk.
+          Cristian Moscoso, Billy Lam, Chris Adams, Christopher Sardegna, Angelina Odemchuk,
+          Anton Sulsky and Kelly Sikkema.
         </p>
       </footer>
     </TemplatePage>

@@ -3,12 +3,12 @@
  *
  * The React card on every component page claims a package that runs. This is
  * the evidence behind that claim: it walks the real dependency graph for all
- * 96 components — the same module the site ships, loaded through Vite so
+ * components — the same module the site ships, loaded through Vite so
  * `import.meta.glob` resolves — and fails when a package would arrive at
  * somebody's project with a dangling import.
  *
  * It also prints, per format, how many components can actually deliver, so
- * "96/96" is a number somebody measured rather than a number somebody hoped.
+ * "all of them" is a number somebody measured rather than a number somebody hoped.
  *
  *   node scripts/audit-delivery.mjs
  */
@@ -122,6 +122,36 @@ for (const entry of registry) {
   }
 }
 
+// What people actually install and download: every item has to pack, name its
+// packages, and bring its own colours under names that cannot clash.
+const { listEntries, registryItem, projectManifest } = await server.ssrLoadModule("/scripts/pack/pack.ts");
+let packed = 0;
+for (const entry of await listEntries()) {
+  const label = `${entry.kind}/${entry.id}`;
+  try {
+    const project = projectManifest(entry);
+    for (const [name, version] of Object.entries(project.packages)) {
+      if (!version) failures.push(`${label}: imports "${name}", which package.json does not declare`);
+    }
+    if (entry.kind !== "templates") {
+      const item = registryItem(entry);
+      const tokens = new Set(Object.keys(item.css?.[":root"] ?? {}));
+      // some components set variables of their own, and those travel in the code
+      const code = item.files.map((file) => file.content).join("\n");
+      const own = (name) => new RegExp(`${name}("|\\s*:)`).test(code);
+      for (const { path, content } of item.files) {
+        for (const [, name] of content.matchAll(/var\((--chaos-(?!pan)[\w-]+)/g)) {
+          if (!tokens.has(name) && !own(name)) failures.push(`${label}: ${path} reads ${name}, which does not ship with it`);
+        }
+        if (/var\(--(background|foreground|muted|primary|surface|border)\b/.test(content)) failures.push(`${label}: ${path} still reads this site's own colour names`);
+      }
+    }
+    packed += 1;
+  } catch (error) {
+    failures.push(`${label}: ${error.message}`);
+  }
+}
+
 await server.close();
 
 const total = registry.length;
@@ -132,6 +162,7 @@ console.log(
 console.log(
   `html:   ${counts.html.verified} verified · ${counts.html["in-review"]} in review · ${counts.html.unavailable} not available`,
 );
+console.log(`packed: ${packed} items to install or download`);
 console.log(`ai:     ${counts.ai.verified} verified · ${counts.ai.generated} generated`);
 
 if (warnings.length) {

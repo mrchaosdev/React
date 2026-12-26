@@ -9,14 +9,14 @@ const base = import.meta.env.BASE_URL;
 type Piece = { src: string; name: string; what: string; text: string; x: number; y: number; tilt: number; wide?: boolean };
 
 const PIECES: Piece[] = [
-  { src: "covers/cord", name: "Long Distance", what: "Record sleeve", text: "The singer wrote every song on the phone, so the sleeve is one phone cord. It took nine tries to find a loop that looked like a letter.", x: 3, y: 4, tilt: -7 },
-  { src: "objects/calendar", name: "Tear-off calendar", what: "Packaging", text: "A desk calendar with a wooden foot. The sheets are glued along the top, so there is no plastic in it.", x: 16, y: 42, tilt: 5 },
-  { src: "covers/cups", name: "Please Don’t Breathe", what: "Record sleeve", text: "Music played on kitchen things, so I stacked the kitchen. The tower stood for four seconds.", x: 29, y: 1, tilt: 4 },
-  { src: "covers/staircase", name: "The Wrong Floor", what: "Record sleeve", text: "A staircase to a door nobody could fit through. Printed with two spot inks and no black.", x: 67, y: 40, tilt: -4 },
-  { src: "objects/printer", name: "Seed labels", what: "Packaging", text: "Labels for a seed shop that prints them one at a time. The type is large enough to read with muddy glasses on.", x: 55, y: 5, tilt: -9 },
-  { src: "covers/planes", name: "Fold Here", what: "Record sleeve", text: "The inner sleeve has fold lines on it. Follow them and you get the red plane from the front.", x: 42, y: 44, tilt: -5 },
-  { src: "covers/clementine", name: "One Blue Orange", what: "Record sleeve", text: "Forty-two oranges and some blue paint. The spine is blue too, so you can find it on a shelf.", x: 79, y: 3, tilt: 8 },
-  { src: "covers/balloon", name: "Hold Still", what: "Record sleeve", text: "The record is about waiting. I wanted a picture that makes you wait for the bang.", x: 81, y: 50, tilt: 6 },
+  { src: "prints/lido.svg", name: "Lido", what: "Poster for a swimming club", text: "Everyone else swims up and down. The club wanted new members, so I drew the one who goes across.", x: 3, y: 4, tilt: -7 },
+  { src: "objects/calendar.webp", name: "Tear-off calendar", what: "Packaging", text: "A desk calendar with a wooden foot. The sheets are glued along the top, so there is no plastic in it.", x: 16, y: 42, tilt: 5 },
+  { src: "prints/swallows.svg", name: "Wires", what: "Poster for a concert season", text: "Eight birds on five wires. If you read music you can hum it, and the orchestra did on opening night.", x: 29, y: 1, tilt: 4 },
+  { src: "prints/regatta.svg", name: "Sunday Regatta", what: "Poster for a sailing school", text: "The school teaches beginners. One of them had to be in the water.", x: 67, y: 40, tilt: -4 },
+  { src: "objects/printer.webp", name: "Seed labels", what: "Packaging", text: "Labels for a seed shop that prints them one at a time. The type is large enough to read with muddy glasses on.", x: 55, y: 5, tilt: -9 },
+  { src: "prints/lemons.svg", name: "Lemon Week", what: "Poster for a street market", text: "The market sells forty kinds. I drew two views of one, whole and cut, and let them roll off the edge.", x: 42, y: 44, tilt: -5 },
+  { src: "prints/sardines.svg", name: "Fish on Friday", what: "Wrapping paper", text: "Paper for a fish shop on the old port. Unroll enough of it and you find the yellow one.", x: 79, y: 3, tilt: 8 },
+  { src: "prints/lanterns.svg", name: "Late Opening", what: "Poster for a museum", text: "The museum stays open until midnight in August. The lights are the only thing on the poster.", x: 81, y: 50, tilt: 6 },
 ];
 
 function Card({ piece, index, stage, tidy, top, onTop, onOpen }: { piece: Piece; index: number; stage: { w: number; h: number }; tidy: boolean; top: number; onTop: () => void; onOpen: () => void }) {
@@ -58,7 +58,7 @@ function Card({ piece, index, stage, tidy, top, onTop, onOpen }: { piece: Piece;
       aria-label={`${piece.name}, ${piece.what.toLowerCase()}. Open`}
       className="absolute top-0 left-0 block shadow-[0_2px_3px_rgb(0_0_0/.25),0_18px_30px_-10px_rgb(0_0_0/.4)] outline-offset-4 focus-visible:outline-4 md:cursor-grab md:active:cursor-grabbing"
     >
-      <img src={`${base}images/${piece.src}.webp`} alt="" draggable={false} className="block aspect-square w-full object-cover" />
+      <img src={`${base}images/${piece.src}`} alt="" draggable={false} className="block aspect-square w-full object-cover" />
     </motion.button>
   );
 }
@@ -107,7 +107,7 @@ export function Designer() {
 
       <dialog ref={dialog} aria-label={piece.name} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()} className="m-auto max-h-[92dvh] w-[min(68rem,94vw)] max-w-none overflow-auto bg-white p-0 text-[#111] backdrop:bg-black/70 open:animate-[pk-pop_.28s_cubic-bezier(.2,.8,.2,1)]">
         <div className="grid md:grid-cols-[1.35fr_1fr]">
-          <img src={`${base}images/${piece.src}.webp`} alt={piece.name} className="aspect-square w-full object-cover" />
+          <img src={`${base}images/${piece.src}`} alt={piece.name} className="aspect-square w-full object-cover" />
           <div className="flex flex-col justify-between gap-8 p-6 md:p-9">
             <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className="grid size-11 place-items-center self-end rounded-full hover:bg-black/10"><X /></button>
             <div>

@@ -18,6 +18,7 @@
     --beam-duration  one lap (default 6s)
     --beam-delay     negative value starts it mid-lap (default 0s)
     --beam-width     ring thickness (default 1px)
+    --beam-glow      softness of the light, set on .chaos-border-beam-glow (default 14px)
     --beam-color     head colour (default var(--primary))
     --beam-color-2   tail colour (default var(--secondary))
   For the reverse direction add style="animation-direction: reverse".
@@ -46,6 +47,15 @@
     syntax: "<angle>";
     inherits: false;
     initial-value: 0deg;
+  }
+
+  /* The blur sits on a parent: on the beam itself the mask would cut it off again. */
+  .chaos-border-beam-glow {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    filter: blur(var(--beam-glow, 14px));
   }
 
   .chaos-border-beam {
@@ -88,51 +98,23 @@
 
 <style data-chaos-demo>
   /* Sample content only. Delete this block and use your own markup. */
-  .chaos-demo-card {
-    box-sizing: border-box;
-    position: relative;
-    width: 100%;
-    max-width: 24rem;
-    margin: 0 auto;
-    padding: 28px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-
-  .chaos-demo-eyebrow {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .chaos-demo-title {
-    margin: 14px 0 0;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--foreground);
-  }
-
-  .chaos-demo-text {
-    margin: 10px 0 0;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--muted);
-  }
+  .chaos-demo-card { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 24px; width: 100%; max-width: 36rem; margin: 0 auto; padding: 20px; border-radius: 28px; background: #1d1c2c; color: #fff; font-family: system-ui, sans-serif; }
+  .chaos-demo-cover { flex: none; width: 45%; aspect-ratio: 1; border-radius: 16px; background: radial-gradient(circle at 42% 45%, #eceae2 0 38%, transparent 38.5%), #2e2f45; }
+  .chaos-demo-title { margin: 0; font-size: 30px; line-height: 1; letter-spacing: -0.02em; }
+  .chaos-demo-text { margin: 12px 0 0; font-size: 18px; color: #ffffffbf; }
 </style>
 
 <div class="chaos-demo-card">
-  <span
-    class="chaos-border-beam"
-    aria-hidden="true"
-    style="--beam-size: 28%; --beam-duration: 6s; --beam-width: 1px;"
-  ></span>
+  <!-- put your picture here -->
+  <div class="chaos-demo-cover"></div>
+  <div>
+    <h3 class="chaos-demo-title">Ladder Included</h3>
+    <p class="chaos-demo-text">Night Bus</p>
+  </div>
 
-  <p class="chaos-demo-eyebrow">Chaos UI</p>
-  <h3 class="chaos-demo-title">Border Beam</h3>
-  <p class="chaos-demo-text">A light that travels around the border of the nearest positioned parent.</p>
+  <!-- the soft light: a second beam inside a blurred box. Leave it out for a plain line. -->
+  <span class="chaos-border-beam-glow" aria-hidden="true" style="--beam-glow: 14px;">
+    <span class="chaos-border-beam" style="--beam-size: 30%; --beam-duration: 5s; --beam-width: 4px;"></span>
+  </span>
+  <span class="chaos-border-beam" aria-hidden="true" style="--beam-size: 30%; --beam-duration: 5s; --beam-width: 4px;"></span>
 </div>

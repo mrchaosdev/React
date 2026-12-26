@@ -21,5 +21,5 @@ export const animatedGradientMeta: ComponentMeta = {
     { name: "opacity", type: "number", default: "0.7" },
     { name: "blur", type: "number", default: "0" },
   ],
-  notes: ["Mesh mode animates transform only; linear animates background-position."],
+  notes: ["Mesh mode animates transform only; linear animates background-position; conic turns a square inside a clipped frame, so it fills any shape."],
 };

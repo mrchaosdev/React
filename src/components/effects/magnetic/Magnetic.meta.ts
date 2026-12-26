@@ -4,7 +4,7 @@ export const magneticMeta: ComponentMeta = {
   id: "magnetic",
   name: "Magnetic",
   description:
-    "Spring-pulls its child toward the pointer, with an invisible padding that widens the hit area.",
+    "Pulls its child toward the pointer on a spring, from a padded edge or from a set distance away.",
   category: "effects",
   tags: ["magnetic", "hover", "cursor", "button", "spring"],
   engine: "motion",
@@ -19,6 +19,7 @@ export const magneticMeta: ComponentMeta = {
     { name: "children", type: "ReactNode", description: "The element to wrap." },
     { name: "strength", type: "number", default: "0.35" },
     { name: "padding", type: "number", default: "24", description: "Extra hit area in px." },
+    { name: "reach", type: "number", default: "0", description: "Feel the pointer from this many px away. Replaces padding, and lets neighbours react together." },
     { name: "stiffness", type: "number", default: "220" },
     { name: "damping", type: "number", default: "18" },
   ],

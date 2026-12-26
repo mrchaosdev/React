@@ -163,7 +163,7 @@ function Grade() {
 const CREW = [["Camera", "Ada Lindqvist"], ["Sound", "Marek Oduya"], ["Production design", "Fern Castellan"], ["Music", "Paper Round"], ["Edit", "Joon Ibarra"]];
 export function Filmmaker() {
   return (
-    <div className="font-[Hanken_Grotesk,sans-serif] [&_h1]:font-[Antonio,sans-serif] [&_h1]:font-bold [&_h1]:uppercase [&_h2]:font-[Antonio,sans-serif] [&_h2]:font-bold [&_h2]:uppercase">
+    <div className="font-[Figtree,sans-serif] [&_h1]:font-[Antonio,sans-serif] [&_h1]:font-bold [&_h1]:uppercase [&_h2]:font-[Antonio,sans-serif] [&_h2]:font-bold [&_h2]:uppercase">
       <header className="flex flex-col justify-between gap-6 px-5 pt-7 pb-6 sm:px-8 md:flex-row md:items-end">
         <T k="name" as="h1" className="block text-[clamp(3.6rem,10vw,10rem)] leading-[1.04]" />
         <T k="intro" as="p" className="max-w-[34ch] text-lg leading-snug" />

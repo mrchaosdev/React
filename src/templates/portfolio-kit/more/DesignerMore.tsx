@@ -9,9 +9,9 @@ const PLATES = [
   { name: "Yellow", ink: "#ffd800" },
   { name: "Black", ink: "#1a1a1a" },
 ];
-const SHEETS = ["clementine", "cups", "marbles", "matches"];
+const SHEETS = ["lemons", "lido", "sardines", "lanterns"];
 
-/** Splits a cover into its four printing plates and lays the chosen ones back on white paper, slightly out of line if you like. */
+/** Splits a print into its four printing plates and lays the chosen ones back on white paper, slightly out of line if you like. */
 export function Separations() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [on, setOn] = useState([true, true, true, true]);
@@ -22,7 +22,7 @@ export function Separations() {
   useEffect(() => {
     let live = true;
     const image = new Image();
-    image.src = `${base}images/covers/${SHEETS[sheet]}.webp`;
+    image.src = `${base}images/prints/${SHEETS[sheet]}.svg`;
     void image.decode().then(() => {
       if (!live) return;
       const size = 720;
@@ -68,14 +68,14 @@ export function Separations() {
   return (
     <section className="grid gap-10 bg-white px-5 py-20 text-[#111] sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20 lg:py-28">
       <div className="lg:order-2">
-        <canvas ref={canvas} width={720} height={720} role="img" aria-label="A record sleeve built up from its printing plates" className="w-full" />
+        <canvas ref={canvas} width={720} height={720} role="img" aria-label="A poster built up from its printing plates" className="w-full" />
         <div className="mt-3 flex gap-2">
-          {SHEETS.map((name, i) => <button key={name} type="button" aria-label={`Print the ${name} sleeve`} aria-pressed={i === sheet} onClick={() => setSheet(i)} className="w-16 outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-black"><img src={`${base}images/covers/${name}.webp`} alt="" loading="lazy" /></button>)}
+          {SHEETS.map((name, i) => <button key={name} type="button" aria-label={`Print the ${name} sheet`} aria-pressed={i === sheet} onClick={() => setSheet(i)} className="w-16 outline-offset-2 aria-pressed:outline-3 aria-pressed:outline-black"><img src={`${base}images/prints/${name}.svg`} alt="" loading="lazy" /></button>)}
         </div>
       </div>
       <div>
         <T k="print" as="h2" className="block [font-family:Big_Shoulders_Display,sans-serif] text-[clamp(3.6rem,8vw,8rem)] leading-[0.84] text-balance uppercase">See it as the printer sees it</T>
-        <T k="printtext" as="p" className="mt-6 max-w-[38ch] text-xl leading-snug font-medium">Every sleeve is four sheets of ink on top of each other. Take one off, or let the paper slip, and you see why I stand next to the press.</T>
+        <T k="printtext" as="p" className="mt-6 max-w-[38ch] text-xl leading-snug font-medium">Every poster is four sheets of ink on top of each other. Take one off, or let the paper slip, and you see why I stand next to the press.</T>
         <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {PLATES.map((plate, i) => (
             <button key={plate.name} type="button" aria-pressed={on[i]} onClick={() => setOn((all) => all.map((value, j) => (i === j ? !value : value)))} className={cn("flex h-20 items-end p-3 text-left text-xl font-bold transition-colors", !on[i] && "ring-2 ring-black/25 ring-inset")} style={on[i] ? { background: plate.ink, color: i === 2 ? "#111" : "#fff" } : undefined}>{plate.name}</button>
@@ -88,16 +88,15 @@ export function Separations() {
 }
 
 const INDEX = [
-  ["2026", "Strike Anywhere", "Record sleeve", "Kiln", "covers/matches"],
-  ["2026", "After You", "Record sleeve", "Tall Order", "covers/dominoes"],
-  ["2026", "Power Cut", "Record sleeve", "Choir of One", "covers/candles"],
-  ["2025", "Seed labels", "Packaging", "Row & Furrow", "objects/printer"],
-  ["2025", "Fold Here", "Record sleeve", "Paper Round", "covers/planes"],
-  ["2025", "One Blue Orange", "Record sleeve", "Paloma Field", "covers/clementine"],
-  ["2024", "Bus clock", "Product", "Tick Transit", "objects/bus"],
-  ["2024", "No Lifeguard", "Record sleeve", "Deep End", "covers/pool"],
-  ["2023", "Cat’s Eye", "Record sleeve", "Ines Okafor", "covers/marbles"],
-  ["2023", "Ladder Included", "Record sleeve", "Night Bus", "covers/moon"],
+  ["2026", "Late Opening", "Poster", "Museum of the Port", "prints/lanterns.svg"],
+  ["2026", "Fish on Friday", "Wrapping paper", "Chez Bruna", "prints/sardines.svg"],
+  ["2025", "Seed labels", "Packaging", "Row & Furrow", "objects/printer.webp"],
+  ["2025", "Lemon Week", "Poster", "Cours Market", "prints/lemons.svg"],
+  ["2025", "Wires", "Poster", "Harbour Orchestra", "prints/swallows.svg"],
+  ["2024", "Bus clock", "Product", "Tick Transit", "objects/bus.webp"],
+  ["2024", "Lido", "Poster", "Endoume Swimmers", "prints/lido.svg"],
+  ["2023", "Tear-off calendar", "Packaging", "Atelier Pli", "objects/calendar.webp"],
+  ["2023", "Sunday Regatta", "Poster", "First Wind", "prints/regatta.svg"],
 ];
 
 /** The full list. The picture under your pointer comes along with it. */
@@ -111,13 +110,13 @@ export function WorkIndex() {
         {INDEX.map(([year, name, kind, client, src], i) => (
           <li key={name} onPointerEnter={(event) => event.pointerType === "mouse" && setAt(i)} className={cn("grid grid-cols-[4rem_1fr_auto] items-center gap-4 border-b-2 border-current py-3 text-xl font-semibold transition-opacity lg:grid-cols-[8rem_1.4fr_1fr_1fr] lg:text-3xl", at >= 0 && at !== i && "opacity-45")}>
             <span className="tabular-nums">{year}</span><span className="font-bold">{name}</span><span className="max-lg:hidden">{kind}</span><span className="max-lg:hidden">{client}</span>
-            <img src={`${base}images/${src}.webp`} alt="" loading="lazy" className="size-14 object-cover lg:hidden" />
+            <img src={`${base}images/${src}`} alt="" loading="lazy" className="size-14 object-cover lg:hidden" />
           </li>
         ))}
       </ul>
       <div ref={float} aria-hidden="true" className={cn("pointer-events-none fixed top-0 left-0 z-40 max-lg:hidden", at < 0 && "invisible")}>
         <div className="size-72 -translate-x-1/2 -translate-y-[108%] overflow-hidden shadow-2xl">
-          {INDEX.map(([, name, , , src], i) => <img key={name} src={`${base}images/${src}.webp`} alt="" loading="lazy" className={cn("absolute inset-0 size-full object-cover", i !== at && "invisible")} />)}
+          {INDEX.map(([, name, , , src], i) => <img key={name} src={`${base}images/${src}`} alt="" loading="lazy" className={cn("absolute inset-0 size-full object-cover", i !== at && "invisible")} />)}
         </div>
       </div>
     </section>
@@ -125,7 +124,7 @@ export function WorkIndex() {
 }
 
 const JOBS = [
-  ["Record sleeve", "Front, back, spine and labels", "3 weeks", "from €900"],
+  ["Wrapping paper", "A pattern that joins up, and a sample roll", "3 weeks", "from €900"],
   ["Poster", "One idea, ready for offset or screen print", "10 days", "from €450"],
   ["Packaging", "Box, bottle or bag, with a dummy you can hold", "5 weeks", "from €2,400"],
   ["Standing at the press", "I come to the printer and check the first sheets", "1 day", "€350"],

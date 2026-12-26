@@ -4,7 +4,7 @@ export const spotlightMeta: ComponentMeta = {
   id: "spotlight",
   name: "Spotlight",
   description:
-    "Pointer-tracking radial light with a matching border highlight. Wraps any content.",
+    "A light that follows the pointer. It can tint a card, or be the only light on dark content.",
   category: "effects",
   tags: ["spotlight", "hover", "cursor", "card", "light"],
   engine: "css",
@@ -21,6 +21,7 @@ export const spotlightMeta: ComponentMeta = {
     { name: "size", type: "number", default: "380", description: "Diameter of the light, in px." },
     { name: "intensity", type: "number", default: "0.16" },
     { name: "border", type: "boolean", default: "true" },
+    { name: "reveal", type: "number", default: "0", description: "Darkens everything outside the light, 0 to 1. The light stays where the pointer left it." },
     { name: "disabled", type: "boolean", default: "false" },
   ],
   notes: [

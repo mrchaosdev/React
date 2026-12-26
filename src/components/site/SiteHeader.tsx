@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Github, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Bookmark, Github, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { navigation, repoUrl, site } from "@/config/site";
 import { useThemeContext } from "@/app/providers";
+import { saved } from "@/lib/stored-list";
 import { Container } from "@/components/ui/container/Container";
 import { CommandPalette } from "./CommandPalette";
 import { PresetMenu } from "./home/PresetMenu";
@@ -17,6 +18,7 @@ export function SiteHeader() {
   // SSR and first paint say Ctrl; Apple platforms switch after mount
   const [modKey, setModKey] = useState("Ctrl ");
   const navigate = useNavigate();
+  const savedCount = saved.use().length;
 
   useEffect(() => {
     if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setModKey("⌘");
@@ -47,6 +49,12 @@ export function SiteHeader() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
+      }
+      // "/" opens it too, unless somebody is typing a slash
+      const typing = (event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]");
+      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        setPaletteOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -120,6 +128,15 @@ export function SiteHeader() {
               >
                 <Search aria-hidden className="size-4" />
               </button>
+
+              <Link
+                to="/saved"
+                aria-label={`Saved, ${savedCount}`}
+                className="flex h-9 min-w-9 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs text-[var(--muted)] tabular-nums transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+              >
+                <Bookmark aria-hidden className={cn("size-4", savedCount > 0 && "fill-[var(--primary)] stroke-[var(--primary-text)]")} />
+                {savedCount || null}
+              </Link>
 
               <PresetMenu preset={preset} onChange={setPreset} />
 

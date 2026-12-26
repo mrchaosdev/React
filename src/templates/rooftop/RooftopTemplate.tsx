@@ -186,8 +186,8 @@ export function RooftopTemplate() {
   return (
     <TemplatePage
       name="Rooftop"
-      fonts={["Familjen+Grotesk:wght@400..700"]}
-      className="font-[Familjen_Grotesk,sans-serif] text-[17px] leading-relaxed"
+      fonts={["Gabarito:wght@400..700"]}
+      className="font-[Gabarito,sans-serif] text-[17px] leading-relaxed"
       theme={{
         "--background": "#eef4f6",
         "--surface": "#dfe9ec",

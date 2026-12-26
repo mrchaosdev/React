@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ChevronRight, LayoutGrid, Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { createSearch } from "@/lib/search";
 import { navFor, navMeta, type NavKind } from "@/registry/navigation";
 
 const STATUS_DOT: Record<string, string> = {
@@ -34,20 +35,21 @@ export function DocsSidebar({
   // The components overview has its own search; two boxes side by side
   // would leave the visitor guessing which one does what.
   const searchable = !(kind === "components" && pathname === "/components");
-  const query = searchable ? filter.trim().toLowerCase() : "";
+  const query = searchable ? filter.trim() : "";
+  const search = useMemo(
+    () => createSearch(groups.flatMap((group) => group.items), (item) => ({ name: item.label, labels: [], tags: [item.search], text: "" })),
+    [groups],
+  );
   const filtered = useMemo(() => {
     if (!query) return groups;
+    const found = new Set(search(query).hits);
     return groups
       .map((group) => ({
         ...group,
-        items: group.items.filter(
-          (item) =>
-            item.label.toLowerCase().includes(query) ||
-            item.search.includes(query),
-        ),
+        items: group.items.filter((item) => found.has(item)),
       }))
       .filter((group) => group.items.length > 0);
-  }, [groups, query]);
+  }, [groups, query, search]);
 
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
 

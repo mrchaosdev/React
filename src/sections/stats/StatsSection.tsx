@@ -1,45 +1,53 @@
-import { CountUp } from "@/components/data/count-up/CountUp";
-import { Container } from "@/components/ui/container/Container";
+import { useMemo, useState } from "react";
 
-export type StatsSectionProps = {
-  stats?: { label: string; value: number; suffix?: string; decimals?: number }[];
-};
+type Part = { label: string; count: number; color: string; note: string };
+export type StatsSectionProps = { title?: string; parts?: Part[] };
 
-const DEFAULT_STATS = [
-  { label: "Placeholder: your headline figure", value: 1234 },
-  { label: "Placeholder: second figure", value: 56 },
-  { label: "Placeholder: third figure", value: 78, suffix: "%" },
-  { label: "Placeholder: fourth figure", value: 9.1, decimals: 1 },
+/** Counts must add up to 1,000. These are sample figures. */
+const PARTS: Part[] = [
+  { label: "came on the day we said", count: 951, color: "#f7a8b8", note: "Between the hours on your message, not just the right day." },
+  { label: "came a day late", count: 38, color: "#ffd166", note: "Mostly snow. We send the delivery fee back without being asked." },
+  { label: "came broken", count: 9, color: "#5ec8d8", note: "A new one went out the same afternoon, and you kept the pieces." },
+  { label: "never came", count: 2, color: "#ffffff", note: "One was found a year later behind a radiator in Leeds." },
 ];
 
-/** A ruled ledger of numbers: one large lead figure, the rest as rows. */
-export function StatsSection({ stats = DEFAULT_STATS }: StatsSectionProps) {
-  const [lead, ...rest] = stats;
-  if (!lead) return null;
+/** One dot for each of a thousand parcels, so a small number still looks like what it is. */
+export function StatsSection({ title = "Our last 1,000 parcels", parts = PARTS }: StatsSectionProps) {
+  const [at, setAt] = useState(0);
+  const part = parts[at];
+  const dots = useMemo(() => {
+    const all = parts.flatMap((item, index) => Array.from({ length: item.count }, () => index));
+    // scatter the rare ones with a fixed shuffle, so they land in the same place on every visit
+    let seed = 7;
+    for (let i = all.length - 1; i > 0; i--) {
+      seed = (seed * 16807) % 2147483647;
+      const j = seed % (i + 1);
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    return all;
+  }, [parts]);
 
   return (
-    <section className="w-full py-10 md:py-16">
-      <Container className="grid gap-10 md:grid-cols-2 md:items-end md:gap-16">
-        <div className="min-w-0">
-          <CountUp
-            to={lead.value}
-            suffix={lead.suffix}
-            decimals={lead.decimals ?? 0}
-            className="font-display text-8xl leading-none font-extrabold tracking-tight tabular-nums sm:text-9xl"
-          />
-          <p className="mt-3 text-lg break-words text-[var(--muted)]">{lead.label}</p>
-        </div>
-        <dl className="border-t border-[var(--border)]">
-          {rest.map((stat) => (
-            <div key={stat.label} className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] py-4">
-              <dt className="min-w-0 break-words text-[var(--muted)]">{stat.label}</dt>
-              <dd className="font-display text-3xl font-bold tabular-nums">
-                <CountUp to={stat.value} suffix={stat.suffix} decimals={stat.decimals ?? 0} />
-              </dd>
-            </div>
+    <section className="grid min-h-[45rem] items-center gap-x-14 gap-y-10 bg-[#3a0b26] px-5 py-12 font-[Darker_Grotesque,sans-serif] text-white sm:px-10 lg:grid-cols-[1fr_1.4fr]">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500..900&display=swap" precedence="default" />
+      <div>
+        <p aria-live="polite" className="min-h-[3.3em] text-[clamp(2.8rem,5vw,5.6rem)] leading-[0.82] font-extrabold tracking-[-0.03em] text-balance">
+          {title}: {part.count} {part.label}
+        </p>
+        <p className="mt-4 min-h-[3.3em] max-w-[30ch] text-2xl leading-[1.1] font-medium">{part.note}</p>
+        <div role="group" aria-label="Show" className="mt-6 flex flex-col items-start gap-1 text-2xl leading-none font-semibold">
+          {parts.map((item, index) => (
+            <button key={item.label} type="button" aria-pressed={index === at} onClick={() => setAt(index)} className="flex items-center gap-3 border-b-3 border-transparent py-2 aria-pressed:border-current focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <span aria-hidden className="size-4 rounded-full" style={{ background: item.color }} />{item.count} {item.label}
+            </button>
           ))}
-        </dl>
-      </Container>
+        </div>
+      </div>
+      <div aria-hidden className="grid grid-cols-[repeat(25,1fr)] gap-[3px] sm:grid-cols-[repeat(40,1fr)] sm:gap-1">
+        {dots.map((index, i) => (
+          <span key={i} onPointerEnter={() => setAt(index)} className="aspect-square rounded-full transition-[scale,opacity] duration-300 motion-reduce:transition-none" style={{ background: parts[index].color, opacity: index === at ? 1 : 0.22, scale: index === at ? "1" : ".6" }} />
+        ))}
+      </div>
     </section>
   );
 }

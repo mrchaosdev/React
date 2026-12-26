@@ -85,7 +85,7 @@ export default function PortfolioKitTemplate() {
   return (
     <TemplatePage
       name="Portfolio Kit"
-      fonts={["Archivo+Narrow:wght@500..700", "Big+Shoulders+Display:wght@900", "Familjen+Grotesk:wght@400..700", "Martian+Mono:wght@400", "Schibsted+Grotesk:wght@400..700", "Literata:ital,opsz,wght@0,7..72,300..500;1,7..72,400", "Sora:wght@400..600", "Antonio:wght@700", "Hanken+Grotesk:wght@400..700", "Bowlby+One", "Albert+Sans:wght@400..600"]}
+      fonts={["Archivo+Narrow:wght@500..700", "Big+Shoulders+Display:wght@900", "Familjen+Grotesk:wght@400..700", "Martian+Mono:wght@400", "Schibsted+Grotesk:wght@400..700", "Literata:ital,opsz,wght@0,7..72,300..500;1,7..72,400", "Sora:wght@400..600", "Antonio:wght@700", "Figtree:wght@400..700", "Bowlby+One", "Albert+Sans:wght@400..600"]}
       scheme={ink === "#ffffff" ? "dark" : "light"}
       theme={{
         "--background": page.paper,

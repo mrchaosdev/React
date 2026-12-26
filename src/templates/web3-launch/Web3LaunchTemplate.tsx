@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { cn } from "@/lib/cn";
 import { TemplatePage } from "../shared/TemplatePage";
+import { Cost } from "./Cost";
 import { quote, split, type Pool } from "./split";
 import splitSource from "./split.ts?raw";
 
@@ -83,7 +84,7 @@ function Routes({ amount, sent }: { amount: number; sent: number[] }) {
   let left = 205;
   return (
     <figure className="flex min-h-full flex-col">
-      <svg viewBox="0 0 900 600" className="w-full flex-1" role="img" aria-label={`Order split: ${POOLS.map((pool, i) => `${pool.name} ${Math.round(share[i] * 100)} percent`).join(", ")}`}>
+      <svg viewBox="0 0 900 600" className="mt-5 aspect-[3/2] w-full lg:mt-0 lg:aspect-auto lg:flex-1" role="img" aria-label={`Order split: ${POOLS.map((pool, i) => `${pool.name} ${Math.round(share[i] * 100)} percent`).join(", ")}`}>
         {POOLS.map((pool, index) => {
           const thick = share[index] * total;
           const y0 = left + thick / 2;
@@ -113,8 +114,8 @@ export function Web3LaunchTemplate() {
     <TemplatePage
       name="Web3 Launch"
       scheme="dark"
-      fonts={["Familjen+Grotesk:wght@400..700"]}
-      className="font-[Familjen_Grotesk,sans-serif] text-lg leading-relaxed"
+      fonts={["Instrument+Sans:wght@400..700"]}
+      className="font-[Instrument_Sans,sans-serif] text-lg leading-relaxed"
       theme={{
         "--background": "#1a2bdb",
         "--surface": "#0b0f2a",
@@ -137,13 +138,15 @@ export function Web3LaunchTemplate() {
       <main>
         <section id="swap" className="grid lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[minmax(22rem,30rem)_1fr]">
           <Swap text={text} setText={setText} result={result} />
-          <div className="flex min-w-0 flex-col px-5 pt-8 sm:px-0">
+          <div className="flex min-w-0 flex-col px-5 pt-8 pb-8 sm:px-0 lg:pb-0">
             <h1 className="max-w-2xl text-[clamp(1.75rem,3vw,2.9rem)] leading-[1.1] font-semibold tracking-tight text-balance sm:pl-10">
               Big orders move the price. Nova splits yours so it moves less.
             </h1>
             <Routes amount={amount} sent={result.sent} />
           </div>
         </section>
+
+        <Cost pools={POOLS} amount={amount} setAmount={(value) => setText(String(value))} />
 
         <section id="pools" className="overflow-x-auto bg-[var(--surface)] px-5 py-12 sm:px-8 lg:py-16" tabIndex={0} aria-label="Pools">
           <table className="w-full min-w-[46rem] text-left tabular-nums">

@@ -15,6 +15,9 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ComponentCard } from "@/components/site/ComponentCard";
 import { CopyButton } from "@/components/site/gallery/CopyButton";
 import { PropTable } from "@/components/site/gallery/PropTable";
+import { InstallBox } from "@/components/site/InstallBox";
+import { SaveButton } from "@/components/site/SaveButton";
+import { rememberOpened } from "@/lib/stored-list";
 import NotFoundPage from "./NotFoundPage";
 import type { RegistryEntry, SourceFile } from "@/types/registry";
 
@@ -80,6 +83,8 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
     };
   }, [entry]);
 
+  useEffect(() => rememberOpened(`components/${entry.meta.id}`), [entry]);
+
   const loadDemo = useCallback(() => entry.loadDemo(), [entry]);
 
   const { meta } = entry;
@@ -123,7 +128,7 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <CopyButton primary label="Copy code" text={main?.code ?? ""} disabled={!main} />
-          {install ? <CopyButton label="Copy install" text={install} /> : null}
+          <SaveButton id={`components/${meta.id}`} name={meta.name} />
           {playground ? (
             <Link
               to={`/playground/${meta.id}`}
@@ -138,6 +143,7 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
 
       <PreviewFrame load={loadDemo} minHeight={420} />
       <MetaChips meta={meta} className="mt-2" />
+      <InstallBox name={meta.id} items={[{ kind: "components", id: meta.id }]} className="mt-6" />
 
       {failed ? null : (
         <DeliveryPanel meta={meta} dir={entry.dir} file={entry.file} sources={sources} graph={graph} />
@@ -190,7 +196,7 @@ function ComponentDetail({ entry }: { entry: RegistryEntry }) {
         </div>
 
         <aside className="min-w-0 space-y-6">
-          <Note title="Install">
+          <Note title="Copying by hand">
             {install ? (
               <CodeBlock code={install} lang="bash" filename="Terminal" />
             ) : (

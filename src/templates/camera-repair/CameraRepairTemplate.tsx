@@ -13,11 +13,11 @@ const CAMERAS = [
 ];
 
 const FAULTS = [
-  { id: "service", label: "Full clean and service", price: 60, days: 7 },
-  { id: "shutter", label: "Shutter sticks or runs slow", price: 75, days: 6 },
-  { id: "seals", label: "Light leaks on the film", price: 25, days: 2 },
-  { id: "meter", label: "Light meter is dead", price: 45, days: 5 },
-  { id: "fungus", label: "Fungus or haze in the lens", price: 55, days: 6 },
+  { id: "service", label: "Full clean and service", say: "needs a full clean", price: 60, days: 7 },
+  { id: "shutter", label: "Shutter sticks or runs slow", say: "has a shutter that sticks", price: 75, days: 6 },
+  { id: "seals", label: "Light leaks on the film", say: "leaks light onto the film", price: 25, days: 2 },
+  { id: "meter", label: "Light meter is dead", say: "has a dead light meter", price: 45, days: 5 },
+  { id: "fungus", label: "Fungus or haze in the lens", say: "has fungus in the lens", price: 55, days: 6 },
 ];
 
 // Where each part sits in camera-parts.webp, in percent.
@@ -52,68 +52,48 @@ function Estimate() {
     setFaults((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
 
   return (
-    <section id="estimate" className="grid lg:grid-cols-[1fr_26rem]">
-      <div className="px-5 py-12 sm:px-8 lg:py-16">
-        <h2 className="text-3xl font-semibold tracking-tight">What will it cost?</h2>
-        <fieldset className="mt-8">
-          <legend className="font-medium">Your camera</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {CAMERAS.map((item) => (
-              <label
-                key={item.id}
-                className="cursor-pointer border border-[var(--border-strong)] px-4 py-2.5 text-[15px] has-checked:border-[var(--foreground)] has-checked:bg-[var(--foreground)] has-checked:text-[var(--background)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-              >
-                <input
-                  type="radio"
-                  name="camera"
-                  className="sr-only"
-                  checked={camera.id === item.id}
-                  onChange={() => setCamera(item)}
-                />
-                {item.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="mt-8">
-          <legend className="font-medium">What is wrong with it</legend>
-          <div className="mt-3 border-t border-[var(--border-strong)]">
-            {FAULTS.map((fault) => (
-              <label
-                key={fault.id}
-                className="flex cursor-pointer items-center gap-4 border-b border-[var(--border)] py-3.5 hover:bg-[var(--surface)]"
-              >
-                <input
-                  type="checkbox"
-                  className="size-5 accent-[var(--primary)]"
-                  checked={faults.includes(fault.id)}
-                  onChange={() => toggle(fault.id)}
-                />
-                <span className="flex-1">{fault.label}</span>
-                <span className="text-[var(--muted)] tabular-nums">${fault.price}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <section id="estimate" className="px-5 py-20 sm:px-8 lg:py-32">
+      <h2 className="text-xl text-[var(--muted)]">Finish the sentence and you have a price</h2>
+      <div className="mt-6 text-[clamp(2rem,5.6vw,5.9rem)] leading-[1.16] font-semibold tracking-[-0.045em]">
+        My{" "}
+        <span className="relative inline-block border-b-[0.07em] border-[var(--primary)] has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
+          {camera.label}
+          <span aria-hidden className="ml-[0.18em] inline-block size-[0.34em] translate-y-[-0.12em] rotate-45 border-r-[0.08em] border-b-[0.08em] border-[var(--primary)]" />
+          <select
+            aria-label="Your camera"
+            value={camera.id}
+            onChange={(event) => setCamera(CAMERAS.find((item) => item.id === event.target.value)!)}
+            className="absolute inset-0 size-full cursor-pointer text-lg tracking-normal opacity-0"
+          >
+            {CAMERAS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </span>{" "}
+        {FAULTS.map((fault, index) => (
+          <span key={fault.id}>
+            <button
+              type="button"
+              aria-pressed={faults.includes(fault.id)}
+              onClick={() => toggle(fault.id)}
+              className="inline text-left text-[#6a7378] line-through decoration-[0.04em] transition-colors hover:text-[var(--foreground)] focus-visible:outline-3 focus-visible:outline-offset-4 aria-pressed:text-[var(--primary)] aria-pressed:no-underline"
+            >
+              {fault.say}
+            </button>
+            {index < FAULTS.length - 2 ? ", " : index === FAULTS.length - 2 ? " and " : "."}{" "}
+          </span>
+        ))}
       </div>
-      <div className="flex flex-col bg-[var(--primary)] px-5 py-10 text-white sm:px-8 lg:py-16" aria-live="polite">
-        <p className="text-lg">{camera.label}, {chosen.length === 1 ? "one job" : `${chosen.length} jobs`}</p>
-        <p className="mt-1 text-7xl font-semibold tracking-tight tabular-nums">${total}</p>
-        <dl className="mt-8 space-y-2 border-t border-white/40 pt-4 text-[15px]">
-          <div className="flex justify-between"><dt>Bench time</dt><dd className="tabular-nums">${chosen.length ? camera.base : 0}</dd></div>
-          {chosen.map((fault) => (
-            <div key={fault.id} className="flex justify-between gap-6"><dt>{fault.label}</dt><dd className="tabular-nums">${fault.price}</dd></div>
-          ))}
-        </dl>
-        <p className="mt-6">
-          {chosen.length ? `Back with you in about ${days} working days.` : "Tick what is wrong and the price appears here."}
+      <div className="mt-14 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+        <p aria-live="polite" className="max-w-[44ch] text-xl leading-snug">
+          {chosen.length ? (
+            <>
+              <b className="font-semibold">That is ${total}</b>, back with you in about {days} working days. ${camera.base} is
+              for opening it up, then {chosen.map((fault) => `$${fault.price}`).join(" + ")} for the {chosen.length === 1 ? "repair" : "repairs"}.
+            </>
+          ) : (
+            "Nothing wrong with it? Press any part of the sentence that is true."
+          )}
         </p>
-        <a
-          href="#visit"
-          className={cn("mt-8 bg-white px-5 py-3.5 text-center font-medium text-[var(--primary)] hover:bg-white/90 lg:mt-auto", focus)}
-        >
-          Book it in
-        </a>
+        <a href="#visit" className={cn("bg-[var(--primary)] px-8 py-4 text-xl font-medium text-white hover:bg-[#8f1d13]", focus)}>Bring it in</a>
       </div>
     </section>
   );
@@ -160,13 +140,36 @@ function PartsMap() {
   );
 }
 
-/** A repair shop: photo-led, with a working price estimate and a clickable bench photo. */
+const WEEK: [string, number, number][] = [["Mon", 0, 0], ["Tue", 10, 18], ["Wed", 10, 18], ["Thu", 10, 18], ["Fri", 10, 18], ["Sat", 10, 16], ["Sun", 0, 0]];
+
+/** The week as shutters: tall when the shop is open for longer, a flat line when it is closed. */
+function Week() {
+  const today = (new Date().getDay() + 6) % 7;
+  return (
+    <ul aria-label="Opening hours" className="grid max-w-xl grid-cols-7 items-end gap-1.5 text-center text-[15px] leading-tight tabular-nums">
+      {WEEK.map(([day, from, to], index) => (
+        <li key={day}>
+          <span
+            className={cn("flex flex-col justify-between py-2", index === today ? "bg-[var(--primary)] text-white" : "bg-[var(--foreground)] text-[var(--background)]")}
+            style={to ? { height: `${(to - from) * 1.25}rem` } : { height: 4, padding: 0 }}
+          >
+            {to ? <><span>{from}:00</span><span>{to}:00</span></> : <span className="sr-only">Closed</span>}
+          </span>
+          <span className={cn("mt-2 block", index === today && "font-semibold")}>{day}</span>
+          <span className="block text-[13px] text-[var(--muted)]">{index === today ? "today" : to ? "\u00a0" : "shut"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A repair shop: photo-led, with a price you get by finishing a sentence and a clickable bench photo. */
 export function CameraRepairTemplate() {
   return (
     <TemplatePage
       name="Camera Repair"
-      fonts={["Schibsted+Grotesk:wght@400..700"]}
-      className="font-[Schibsted_Grotesk,sans-serif] text-[17px] leading-relaxed"
+      fonts={["Libre+Franklin:wght@400..700"]}
+      className="font-[Libre_Franklin,sans-serif] text-[17px] leading-relaxed"
       theme={{
         "--background": "#e8eaea",
         "--surface": "#dde0e0",
@@ -227,21 +230,7 @@ export function CameraRepairTemplate() {
                 and charge nothing for looking.
               </p>
             </div>
-            <table className="w-full max-w-md text-left tabular-nums">
-              <caption className="sr-only">Opening hours</caption>
-              <tbody>
-                {[
-                  ["Tuesday to Friday", "10:00 to 18:00"],
-                  ["Saturday", "10:00 to 16:00"],
-                  ["Sunday and Monday", "Closed"],
-                ].map(([day, hours]) => (
-                  <tr key={day} className="border-t border-[var(--border)]">
-                    <th scope="row" className="py-3 font-normal">{day}</th>
-                    <td className="py-3 text-right">{hours}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Week />
             <address className="not-italic">
               14 Sample Street, back door
               <br />

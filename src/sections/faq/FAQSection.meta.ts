@@ -1,11 +1,10 @@
 import type { SectionMeta } from "@/registry/sections";
 
-export const faqSectionMeta: SectionMeta = {
+export const fAQSectionMeta: SectionMeta = {
   id: "faq-section",
   name: "FAQ Section",
   description:
-    "Single-open accordion with the heading pinned beside the list.",
+    "Questions as a text conversation. Press one to send it and the shop writes back.",
   group: "faq",
-  tags: ["faq", "accordion", "content"],
-  uses: ["container"],
+  tags: ["faq", "chat", "content"],
 };

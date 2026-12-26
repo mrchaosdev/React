@@ -1,11 +1,10 @@
 import type { SectionMeta } from "@/registry/sections";
 
-export const ctaOversizedMeta: SectionMeta = {
+export const cTAOversizedMeta: SectionMeta = {
   id: "cta-oversized",
   name: "CTA Oversized",
   description:
-    "Closing block set in viewport-scale type under a scroll-reactive ticker. The whole panel is the link.",
+    "One word across the screen. Letters fatten under the pointer and the others make room.",
   group: "cta",
-  tags: ["cta", "typography", "footer-cta", "marquee"],
-  uses: ["scroll-velocity"],
+  tags: ["cta", "typography", "variable-font"],
 };

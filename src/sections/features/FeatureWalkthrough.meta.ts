@@ -4,8 +4,7 @@ export const featureWalkthroughMeta: SectionMeta = {
   id: "feature-walkthrough",
   name: "Feature Walkthrough",
   description:
-    "Scrolling steps beside a pinned live visual that follows the step being read.",
+    "A bean grows as you scroll: roots, stem, leaves and pods, with the text keeping pace.",
   group: "features",
-  tags: ["features", "sticky", "scroll", "walkthrough"],
-  uses: ["dot-grid", "particles", "image-compare", "container"],
+  tags: ["features", "sticky", "scroll", "svg"],
 };

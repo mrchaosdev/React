@@ -107,6 +107,7 @@ const PAGES = [
   "/src/pages/TemplatesPage.tsx",
   "/src/pages/TemplateDetailPage.tsx",
   "/src/pages/PlaygroundPage.tsx",
+  "/src/pages/SavedPage.tsx",
   "/src/pages/LabPage.tsx",
   "/src/pages/NotFoundPage.tsx",
 ];

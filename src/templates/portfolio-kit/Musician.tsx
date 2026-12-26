@@ -124,7 +124,7 @@ export function Musician() {
 
   const big = "font-[Bowlby_One,sans-serif] uppercase tracking-[-0.03em] text-[clamp(2.2rem,6.6vw,7rem)] leading-[1]";
   return (
-    <div className="font-[Hanken_Grotesk,sans-serif]">
+    <div className="font-[Figtree,sans-serif]">
       <section className="flex min-h-[calc(100dvh-3.5rem)] flex-col justify-between overflow-hidden pt-8 pb-20">
         <div className="flex flex-col justify-between gap-6 px-5 sm:px-8 md:flex-row">
           <T k="intro" as="p" className="max-w-[34ch] text-2xl leading-tight font-semibold" />

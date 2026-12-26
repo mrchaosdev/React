@@ -9,7 +9,7 @@ export type NavItem = {
   label: string;
   to: string;
   status?: Status;
-  /** Lowercased haystack for the sidebar filter. */
+  /** Words the sidebar filter looks through, besides the label. */
   search: string;
 };
 
@@ -59,7 +59,7 @@ export function componentNav(): NavGroup[] {
           label: entry.meta.name,
           to: `/components/${entry.meta.id}`,
           status: entry.meta.status,
-          search: `${entry.meta.name} ${entry.meta.tags.join(" ")} ${entry.meta.engine}`.toLowerCase(),
+          search: `${entry.meta.name} ${entry.meta.tags.join(" ")} ${entry.meta.engine} ${category.label}`,
         })),
     }))
     .filter((group) => group.items.length > 0);
@@ -82,7 +82,7 @@ export function sectionNav(): NavGroup[] {
       id: section.id,
       label: section.name,
       to: `/sections/${section.id}`,
-      search: `${section.name} ${section.tags.join(" ")}`.toLowerCase(),
+      search: `${section.name} ${section.tags.join(" ")} ${section.group}`,
     });
   }
 
@@ -105,7 +105,7 @@ export function playgroundNav(): NavGroup[] {
       id: config.id,
       label: config.name,
       to: `/playground/${config.id}`,
-      search: `${config.name} ${config.tag}`.toLowerCase(),
+      search: `${config.name} ${config.tag}`,
     });
   }
 

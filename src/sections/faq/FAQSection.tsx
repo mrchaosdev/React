@@ -1,92 +1,60 @@
-import { useId, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/container/Container";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export type FAQItem = { question: string; answer: string };
+export type FAQSectionProps = { title?: string; items?: FAQItem[] };
 
-const DEFAULT_ITEMS: FAQItem[] = [
-  {
-    question: "Is this a component library I install?",
-    answer:
-      "No. It is a source library — you copy the folder into your project and own the code from that point on. No versioned package to fight with.",
-  },
-  {
-    question: "Why not just use one of the big animation kits?",
-    answer:
-      "Because most of them bundle an engine you do not need for the effect you want. Here a hover glow stays CSS, and only a globe is allowed to pull in WebGL.",
-  },
-  {
-    question: "Does it respect reduced motion?",
-    answer:
-      "Every registry entry declares whether it does, and the ones that animate check the media query before they move anything.",
-  },
-  {
-    question: "What about mobile?",
-    answer:
-      "Each component states full, reduced or disabled for mobile. Cursor effects turn themselves off on touch instead of running an idle RAF loop.",
-  },
+const ITEMS: FAQItem[] = [
+  { question: "Do you cut children’s hair?", answer: "Yes, from the first haircut on. We have a chair shaped like a fire engine and a jar of biscuits." },
+  { question: "Can I just turn up?", answer: "Before eleven, usually. After that it is safer to send a message and ask how long the wait is." },
+  { question: "What if I hate it?", answer: "Tell us within a week and we fix it for free. It happens about twice a year and we do not sulk." },
+  { question: "Do you take cards?", answer: "Cards, cash and, once, a very good cheese." },
+  { question: "Is there somewhere to park?", answer: "Behind the bakery, free for an hour. Tell the baker you are with us." },
 ];
 
-/** Accordion with height animation. One item open at a time; heading sits beside the list. */
-export function FAQSection({ items = DEFAULT_ITEMS }: { items?: FAQItem[] }) {
-  const [open, setOpen] = useState<number | null>(0);
-  const id = useId();
-  const reduced = useReducedMotion();
+/** Questions as a text conversation. Press one to send it, and the shop writes back. */
+export function FAQSection({ title = "Ask Gino’s Barber Shop", items = ITEMS }: FAQSectionProps) {
+  const [asked, setAsked] = useState([0]);
+  const [typing, setTyping] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!typing) return;
+    const wait = setTimeout(() => setTyping(false), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+    return () => clearTimeout(wait);
+  }, [typing]);
+  useEffect(() => {
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [asked, typing]);
+  const left = items.map((_, index) => index).filter((index) => !asked.includes(index));
+  const bubble = "w-fit max-w-[88%] rounded-[1.7rem] px-6 py-4 text-xl leading-snug sm:max-w-[34rem] sm:text-2xl";
 
   return (
-    <section id="faq" className="w-full py-10 md:py-16">
-      <Container className="grid gap-8 md:grid-cols-[1fr_2fr] md:gap-12">
-        <h2 className="font-display text-4xl font-bold tracking-tight text-balance break-words md:sticky md:top-24 md:self-start">
-          Questions
-        </h2>
-        <div className="min-w-0 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-          {items.map((item, index) => {
-            const isOpen = open === index;
-            return (
-              <div key={item.question}>
-                <h3>
-                  <button
-                    type="button"
-                    id={`${id}-q${index}`}
-                    onClick={() => setOpen(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? `${id}-a${index}` : undefined}
-                    className="flex w-full items-center justify-between gap-6 py-5 text-left hover:text-[var(--primary)]"
-                  >
-                    <span className="min-w-0 font-medium break-words">{item.question}</span>
-                    <Plus
-                      aria-hidden
-                      className={cn(
-                        "size-4 shrink-0 text-[var(--muted)] transition-transform duration-[var(--dur-base)]",
-                        isOpen && "rotate-45 text-[var(--primary)]",
-                      )}
-                    />
-                  </button>
-                </h3>
-                <AnimatePresence initial={false}>
-                  {isOpen ? (
-                    <motion.div
-                      id={`${id}-a${index}`}
-                      role="region"
-                      aria-labelledby={`${id}-q${index}`}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: reduced ? 0 : 0.22, ease: [0.23, 1, 0.32, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-5 max-w-2xl leading-relaxed break-words text-[var(--muted)]">{item.answer}</p>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+    <section className="flex min-h-[45rem] flex-col bg-[#ffc8a8] px-4 py-10 font-[Varela_Round,sans-serif] text-[#3a1220] sm:px-10">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" precedence="default" />
+      <h2 className="text-center text-3xl sm:text-4xl">{title}</h2>
+      <div aria-live="polite" className="mx-auto mt-8 flex h-[27rem] w-full max-w-4xl flex-col overflow-y-auto pb-4" tabIndex={0} role="log" aria-label="Conversation">
+        <div className="mt-auto space-y-3">
+          {asked.map((index, order) => (
+            <div key={index} className="space-y-3">
+              <p className={cn(bubble, "ml-auto rounded-br-md bg-[#7a1f3d] text-white")}>{items[index].question}</p>
+              {typing && order === asked.length - 1 ? (
+                <p className={cn(bubble, "flex h-[4.1rem] items-center gap-2 rounded-bl-md bg-white")}>
+                  <span className="sr-only">Writing</span>
+                  {[0, 1, 2].map((dot) => <i key={dot} className="size-3 animate-bounce rounded-full bg-[#c98a9c]" style={{ animationDelay: `${dot * 120}ms` }} />)}
+                </p>
+              ) : <p className={cn(bubble, "rounded-bl-md bg-white")}>{items[index].answer}</p>}
+            </div>
+          ))}
         </div>
-      </Container>
+        <div ref={end} />
+      </div>
+      <div className="mx-auto mt-6 flex min-h-32 w-full max-w-4xl flex-wrap content-start justify-end gap-2.5">
+        {left.map((index) => (
+          <button key={index} type="button" disabled={typing} onClick={() => { setAsked([...asked, index]); setTyping(true); }} className="min-h-12 rounded-full border-2 border-[#7a1f3d] px-5 py-2.5 text-lg text-[#7a1f3d] hover:bg-[#7a1f3d] hover:text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#7a1f3d]">{items[index].question}</button>
+        ))}
+        {left.length ? null : <p className="text-lg">That was everything. For the rest, ring 01632 960 233.</p>}
+      </div>
     </section>
   );
 }

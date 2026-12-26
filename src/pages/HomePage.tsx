@@ -20,7 +20,12 @@ const SHOWCASE = [
   { id: "marquee", hint: "Hover to pause", span: "lg:col-span-7" },
   { id: "spotlight", hint: "Move over a box", span: "lg:col-span-7" },
   { id: "rotating-words", hint: "Runs on its own", span: "lg:col-span-5" },
+  { id: "swipe-deck", hint: "Throw a card left or right", span: "lg:col-span-5" },
+  { id: "tag-input", hint: "Type olives and press Enter", span: "lg:col-span-7" },
 ];
+
+/** Things people ask for in their own words. The search understands them. */
+const ASKS = ["hover button", "text effect", "loading", "file upload", "starry background", "drag", "3d card", "password", "carousel"];
 
 /** One big, two medium, two wide: the newest page leads. */
 const PAGES = [
@@ -76,7 +81,16 @@ export default function HomePage() {
         </Link>
       </Section>
 
-      <Section title="Find by category">
+      <Section title="Find what you need" description="Say it your way, in English or Vietnamese. Press / on any page to search everything.">
+        <ul className="mb-8 flex flex-wrap gap-2">
+          {ASKS.map((ask) => (
+            <li key={ask}>
+              <Link to={`/components?q=${encodeURIComponent(ask)}`} className={buttonVariants({ variant: "secondary" })}>
+                {ask}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {categories
             .filter((category) => counts.byCategory[category.id])

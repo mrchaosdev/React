@@ -11,6 +11,8 @@ export type GlowBorderProps = {
   radius?: number;
   blur?: number;
   intensity?: number;
+  /** Seconds for the colours to go round once. 0 keeps them still. */
+  speed?: number;
   /** Show the glow only while hovered. */
   hoverOnly?: boolean;
   disabled?: boolean;
@@ -29,10 +31,15 @@ export function GlowBorder({
   radius = 14,
   blur = 18,
   intensity = 0.7,
+  speed = 0,
   hoverOnly = false,
   disabled = false,
 }: GlowBorderProps) {
-  const gradient = `conic-gradient(from var(--glow-angle, 0deg), ${color}, ${secondaryColor}, ${color})`;
+  const light: CSSProperties = {
+    // --beam-angle is registered as an angle in animations.css, so it can be tweened
+    background: `conic-gradient(from var(${speed ? "--beam-angle" : "--glow-angle"}, 0deg), ${color}, ${secondaryColor}, ${color})`,
+    animation: speed ? `chaos-beam-spin ${speed}s linear infinite` : undefined,
+  };
 
   const style = {
     "--glow-radius": `${radius}px`,
@@ -58,7 +65,7 @@ export function GlowBorder({
                 ? "opacity-0 group-hover/glow:opacity-[var(--glow-opacity)]"
                 : "opacity-[var(--glow-opacity)]",
             )}
-            style={{ background: gradient }}
+            style={light}
           />
           <span
             aria-hidden
@@ -69,7 +76,7 @@ export function GlowBorder({
                 ? "opacity-0 group-hover/glow:opacity-[var(--glow-opacity)]"
                 : "opacity-[var(--glow-opacity)]",
             )}
-            style={{ background: gradient }}
+            style={light}
           />
         </>
       ) : null}

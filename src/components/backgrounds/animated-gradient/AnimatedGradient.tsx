@@ -52,25 +52,40 @@ export function AnimatedGradient({
     );
   }
 
-  const image =
-    variant === "conic"
-      ? `conic-gradient(from 0deg, ${[...colors, colors[0]].join(", ")})`
-      : `linear-gradient(110deg, ${[...colors, colors[0]].join(", ")})`;
+  const stops = [...colors, colors[0]].join(", ");
+
+  if (variant === "conic") {
+    // The frame stays put and clips. What turns is a square with sides of width + height, which is
+    // longer than the diagonal, so no corner is ever left bare. The blur sits inside the clip too.
+    return (
+      <div
+        aria-hidden
+        className={cn("pointer-events-none absolute inset-0 overflow-hidden [container-type:size]", className)}
+        style={{ opacity }}
+      >
+        <span
+          className="absolute top-1/2 left-1/2 aspect-square w-[calc(100cqw+100cqh)] -translate-1/2 animate-[chaos-spin_var(--gradient-speed)_linear_infinite] motion-reduce:animate-none"
+          style={{
+            filter: base.filter,
+            backgroundImage: `conic-gradient(${stops})`,
+            ["--gradient-speed" as string]: `${speed}s`,
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
       aria-hidden
       className={cn(
-        "pointer-events-none absolute inset-0",
-        variant === "conic"
-          ? "animate-[chaos-spin_var(--gradient-speed)_linear_infinite]"
-          : "animate-[chaos-gradient-pan_var(--gradient-speed)_ease-in-out_infinite]",
+        "pointer-events-none absolute inset-0 animate-[chaos-gradient-pan_var(--gradient-speed)_ease-in-out_infinite]",
         className,
       )}
       style={{
         ...base,
-        backgroundImage: image,
-        backgroundSize: variant === "conic" ? "100% 100%" : "300% 100%",
+        backgroundImage: `linear-gradient(110deg, ${stops})`,
+        backgroundSize: "300% 100%",
         ["--gradient-speed" as string]: `${speed}s`,
       }}
     />

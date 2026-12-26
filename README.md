@@ -17,13 +17,13 @@ npm run verify   # typecheck + render smoke test + delivery audit + production b
 
 | Layer | Count | Where |
 |---|---|---|
-| Components | 105 | `src/components/**` |
+| Components | 117 | `src/components/**` |
 | Sections | 19 | `src/sections/**` |
-| Templates | 14 | `src/templates/**` |
+| Templates | 17 | `src/templates/**` |
 | Playground presets | 20 | `src/registry/playground.ts` |
 
 Categories: primitives, text, effects, backgrounds, cursor, scroll, cards,
-buttons, navigation, media, loaders, data, 3D. An effect only goes in 3D when it
+buttons, forms, overlays, navigation, media, loaders, data, 3D. An effect only goes in 3D when it
 actually needs Three.js.
 
 ## The one rule
@@ -60,7 +60,7 @@ sidebar (`src/components/site/DocsLayout.tsx`), so the tree keeps working as
 the library grows:
 
 ```
-/components          grid + filters      sidebar: every category, 105 entries
+/components          grid + filters      sidebar: every category, 117 entries
 /components/:id      detail page         sidebar stays mounted, keeps its scroll
 /sections            grouped overview    sidebar: 10 section families
 /sections/:id        preview + source
@@ -83,6 +83,30 @@ wrapping the overview in a persistent sidebar would not carry across into that
 immersive view the way it does for components and sections. Lab is small
 enough on purpose (experiments + a backlog list) that a filterable tree would
 add navigation weight without anything to navigate between.
+
+## Search
+
+One engine (`src/lib/search.ts`) runs the `Ctrl K` or `/` search, the sidebar filter and the boxes on
+the overview pages. It ranks by name, tags, category and description, forgives typos, knows synonyms
+("carousel" finds sliders) and reads Vietnamese with or without accents. New words go in the two
+tables at the top of that file.
+
+## Getting code out
+
+`scripts/pack` works out the files, packages and pictures each item needs and serves them:
+
+```
+/r/<id>.json               component, for  npx shadcn@latest add <site>/r/<id>.json
+/r/sections/<id>.json      section, same command
+/r/project/<kind>/<id>.json   what the "Download project" button zips into a Vite app
+```
+
+In dev they are made on request, and `npm run build` writes them all. Installed code carries only the
+colours and keyframes it uses, renamed to `--chaos-*` so they cannot clash with the project's own
+(`src/lib/portable.ts`). `npm run audit:delivery` packs every item and fails if one is incomplete.
+
+Bookmarks are kept in the browser. `/saved` installs or downloads all of them at once, and its link
+shares the list.
 
 ## Source viewer
 

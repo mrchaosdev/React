@@ -8,6 +8,9 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { SectionFrame, frameSrc } from "@/components/site/sections/SectionFrame";
+import { InstallBox } from "@/components/site/InstallBox";
+import { SaveButton } from "@/components/site/SaveButton";
+import { rememberOpened } from "@/lib/stored-list";
 import NotFoundPage from "./NotFoundPage";
 
 const DEVICES = {
@@ -39,6 +42,8 @@ function Detail({ id }: { id: string }) {
   const [file, setFile] = useState("Section.tsx");
   const [failed, setFailed] = useState(false);
   const { copied, copy } = useCopyToClipboard();
+
+  useEffect(() => rememberOpened(`sections/${id}`), [id]);
 
   useEffect(() => {
     let alive = true;
@@ -79,6 +84,8 @@ function Detail({ id }: { id: string }) {
           <h1 className="font-display text-4xl font-bold tracking-tight break-words">{section.name}</h1>
           <p className="mt-2 max-w-xl leading-relaxed text-[var(--muted)]">{section.description}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <SaveButton id={`sections/${section.id}`} name={section.name} className="h-10" />
         <button
           type="button"
           disabled={code === null}
@@ -88,6 +95,7 @@ function Detail({ id }: { id: string }) {
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           <span aria-live="polite">{copied ? "Copied" : "Copy source"}</span>
         </button>
+        </div>
       </header>
 
       <div className="mt-6 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -132,12 +140,14 @@ function Detail({ id }: { id: string }) {
         on a screen that size; scroll inside the frame.
       </p>
 
+      <InstallBox name={section.id} items={[{ kind: "sections", id: section.id }]} className="mt-6" />
+
+      {uses.length ? (
       <section aria-labelledby="built-from" className="mt-10">
         <h2 id="built-from" className="font-display text-2xl font-bold tracking-tight">
           Library components used
         </h2>
-        {uses.length ? (
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
             {uses.map((entry) => (
               <li key={entry.meta.id}>
                 <Link
@@ -149,13 +159,8 @@ function Detail({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-3 text-sm text-[var(--muted)]">None. This block stands on its own.</p>
-        )}
-        <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
-          The source imports these from your project, so copy their folders along with it.
-        </p>
       </section>
+      ) : null}
 
       <section aria-labelledby="source" className="mt-10">
         <h2 id="source" className="mb-3 font-display text-2xl font-bold tracking-tight">

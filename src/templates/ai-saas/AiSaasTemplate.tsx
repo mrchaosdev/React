@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Check, Copy, FileText, Inbox, CalendarDays, Plus, Search, Users } from "lucide-react";
+import { Check, Copy, FileText, Inbox, CalendarDays, Search, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { TemplatePage } from "../shared/TemplatePage";
 
@@ -246,21 +246,89 @@ function Year() {
   );
 }
 
-function Signup() {
-  const [sent, setSent] = useState(false);
+const PLANS = [
+  { name: "Small", price: "$49 a month", limit: "50 contracts and three people", files: "in the EU" },
+  { name: "Company", price: "$240 a month", limit: "1,000 contracts and everyone who works for you", files: "in the EU or the US, as you choose" },
+  { name: "Group", price: "a yearly price we agree with you", limit: "any number of contracts and people", files: "on your own storage" },
+];
+const hl = "bg-[#ffe58a] box-decoration-clone px-1 text-black";
+
+/** The company's own agreement, marked up by its own product. Prices, answers and sign-up in one sheet. */
+function OwnContract() {
+  const [plan, setPlan] = useState(PLANS[1]);
+  const [signed, setSigned] = useState(false);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setSent(true);
+    setSigned(true);
   };
-  if (sent) return <p role="status" className="text-lg">This is a sample form, so nothing was sent. Connect your own here.</p>;
+  const clauses = [
+    {
+      title: "What you pay",
+      text: <>The Customer shall pay <mark className={hl}>{plan.price}</mark> for {plan.limit}. The first fourteen (14) days are free of charge.</>,
+      note: `Pick a size above and this sentence changes. That is the whole price list.`,
+    },
+    {
+      title: "Ending it",
+      text: <>This agreement runs from month to month and <mark className={hl}>may be ended by the Customer on any day, by email</mark>, without giving a reason.</>,
+      note: "We sell a tool for escaping renewals. It would be odd to have one.",
+    },
+    {
+      title: "Your files",
+      text: <>Files are kept {plan.files}. The Supplier <mark className={hl}>shall not use them to train any model</mark>, nor for any purpose other than answering the Customer’s own questions.</>,
+      note: "Scanned paper is fine too, if a person could read the scan.",
+    },
+    {
+      title: "Mistakes",
+      text: <>The Supplier’s summaries <mark className={hl}>may be wrong</mark>. Each one shall show the page and the sentence it was taken from.</>,
+      note: "It does not replace a lawyer. It tells you which page to show them.",
+    },
+    {
+      title: "Letters",
+      text: <>The Supplier prepares drafts only. <mark className={hl}>Nothing is sent until a person at the Customer sends it.</mark></>,
+      note: "You read it, you change it, you post it.",
+    },
+  ];
   return (
-    <form onSubmit={submit} className="flex max-w-md flex-col gap-2">
-      <label htmlFor="work-email" className="font-medium">Work email</label>
-      <div className="flex gap-2">
-        <input id="work-email" type="email" required autoComplete="email" className={cn("h-12 min-w-0 flex-1 rounded-md border border-[var(--border-strong)] bg-white px-3", focus)} />
-        <button type="submit" className={cn("rounded-md bg-[var(--foreground)] px-5 font-medium text-white hover:bg-black", focus)}>Start a trial</button>
-      </div>
-    </form>
+    <section id="agreement" className="bg-[#b4c4ff] px-3 py-16 sm:px-8 lg:py-28">
+      <h2 className="mx-auto max-w-[62rem] px-2 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">Here is our own contract. We ran it through Vector first.</h2>
+      <form onSubmit={submit} className="mx-auto mt-10 max-w-[62rem] bg-white shadow-[0_2px_3px_rgb(20_30_70/.18),0_50px_80px_-40px_rgb(20_30_70/.6)]">
+        <fieldset className="grid border-b border-[var(--border)] px-5 pt-8 pb-6 sm:px-12 md:grid-cols-[1fr_17rem] md:gap-x-12">
+          <legend className="sr-only">Size of plan</legend>
+          <div className="flex flex-wrap gap-x-7 gap-y-1 text-2xl font-semibold tracking-tight">
+            {PLANS.map((item) => (
+              <label key={item.name} className="cursor-pointer border-b-3 border-transparent py-1 text-[var(--muted)] hover:text-[var(--foreground)] has-checked:border-[var(--primary)] has-checked:text-[var(--foreground)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4">
+                <input type="radio" name="plan" checked={item === plan} onChange={() => setPlan(item)} className="sr-only" />
+                {item.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <ol className="px-5 py-10 sm:px-12">
+          {clauses.map((clause, index) => (
+            <li key={clause.title} className="grid gap-x-12 gap-y-3 pb-9 md:grid-cols-[1fr_17rem]">
+              <div className="font-[Georgia,serif] text-lg leading-8 text-[#262c3f]">
+                <h3 className="font-bold">{index + 1}. {clause.title}</h3>
+                <p>{clause.text}</p>
+              </div>
+              <p className="border-[var(--primary)] md:pt-9 text-[15px] leading-snug text-[#2238a8] max-md:border-l-3 max-md:pl-4">{clause.note}</p>
+            </li>
+          ))}
+        </ol>
+        <div id="trial" className="px-5 pb-12 sm:px-12">
+          {signed ? (
+            <p role="status" className="border-t-2 border-[var(--foreground)] pt-5 text-xl font-medium">Signed. This is a sample page, so nothing was sent.</p>
+          ) : (
+            <div className="grid items-end gap-x-12 gap-y-6 md:grid-cols-[1fr_17rem]">
+              <div>
+                <input id="work-email" type="email" required autoComplete="email" placeholder="you@company.com" className="h-16 w-full border-b-2 border-[var(--foreground)] bg-transparent font-[Georgia,serif] text-2xl italic outline-none placeholder:text-[#767c92] focus-visible:border-[var(--primary)] sm:text-3xl" />
+                <label htmlFor="work-email" className="mt-2 block text-[15px] text-[var(--muted)]">Signed for the Customer, with a work email</label>
+              </div>
+              <button type="submit" className={cn("h-16 rounded-md bg-[var(--foreground)] px-5 text-lg font-medium text-white hover:bg-black", focus)}>Start 14 free days</button>
+            </div>
+          )}
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -293,7 +361,7 @@ export function AiSaasTemplate() {
           <nav aria-label="Vector" className="flex items-center gap-6 px-5 py-5 text-[15px] sm:px-8">
             <a href="#demo" className={cn("mr-auto text-lg font-semibold", focus)}>Vector</a>
             <a href="#dates" className={cn("hidden hover:underline sm:block", focus)}>Dates</a>
-            <a href="#pricing" className={cn("hover:underline", focus)}>Pricing</a>
+            <a href="#agreement" className={cn("hover:underline", focus)}>Price and terms</a>
           </nav>
         <div className="px-5 pt-10 pb-12 sm:px-8 lg:w-[46%] lg:pt-[9vh]">
           <h1 className="text-[clamp(2.6rem,4.9vw,5rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance">
@@ -326,66 +394,9 @@ export function AiSaasTemplate() {
           <Year />
         </section>
 
-        <section className="grid gap-x-16 gap-y-8 bg-[var(--foreground)] px-5 py-16 text-white sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:py-24">
-          <h2 className="max-w-sm text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Questions people ask before they upload anything</h2>
-          <div>
-            {[
-              ["Does it read scanned paper?", "Yes, if a person can read the scan. When a word is unclear, Vector marks it and asks you."],
-              ["Can it get a contract wrong?", "Yes. That is why every answer shows the page and the sentence it came from. It does not replace a lawyer."],
-              ["Do you train on our contracts?", "No. Your files are used to answer your own questions and for nothing else."],
-              ["Does it send letters by itself?", "No. It writes a draft. Someone on your team reads it and sends it."],
-            ].map(([question, answer]) => (
-              <details key={question} name="vector-questions" className="group border-t border-white/20 last:border-b">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
-                  {question}
-                  <Plus aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none" />
-                </summary>
-                <p className="max-w-xl pb-6 text-white/75">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section id="pricing" className="px-5 py-16 sm:px-8 lg:py-24">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Pricing</h2>
-          <div className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Pricing">
-            <table className="w-full min-w-[40rem] border-collapse bg-white text-left">
-              <thead>
-                <tr className="align-top">
-                  <td className="w-1/4 border border-[var(--border)] p-5" />
-                  {[["Small", "$49", "a month"], ["Company", "$240", "a month"], ["Group", "Ask us", "yearly"]].map(([name, price, per]) => (
-                    <th key={name} scope="col" className="w-1/4 border border-[var(--border)] p-5 font-normal">
-                      <span className="font-medium">{name}</span>
-                      <span className="mt-2 block text-3xl font-semibold tracking-tight">{price}</span>
-                      <span className="text-sm text-[var(--muted)]">{per}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ["Contracts", "50", "1,000", "No limit"],
-                  ["People", "3", "Everyone", "Everyone"],
-                  ["Drafts notices", "Yes", "Yes", "Yes"],
-                  ["Approval steps", "One", "Up to five", "Your own rules"],
-                  ["Where files are kept", "EU", "EU or US", "Your own storage"],
-                ].map(([label, ...cells]) => (
-                  <tr key={label}>
-                    <th scope="row" className="border border-[var(--border)] px-5 py-3.5 font-medium">{label}</th>
-                    {cells.map((cell, index) => <td key={index} className="border border-[var(--border)] px-5 py-3.5">{cell}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="trial" className="grid gap-8 border-t border-[var(--border)] bg-white px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
-          <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Try it free for 14 days with your own contracts</h2>
-          <div className="lg:justify-self-end"><Signup /></div>
-        </section>
+        <OwnContract />
       </main>
-      <footer className="bg-white px-5 pt-5 pb-24 text-sm text-[var(--muted)] sm:px-8">
+      <footer className="bg-[#b4c4ff] px-5 pt-5 pb-24 text-sm sm:px-8">
         <p>Vector, Marlow and every contract here are made up. The picture was made in Blender.</p>
       </footer>
     </TemplatePage>
